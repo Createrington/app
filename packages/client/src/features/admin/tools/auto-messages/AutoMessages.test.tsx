@@ -292,7 +292,7 @@ describe("AutoMessages", () => {
     ).toBeTruthy();
   });
 
-  it.fails("names the edit and delete buttons of a config", async () => {
+  it("names the edit and delete buttons of a config", async () => {
     renderPage();
     await screen.findByRole("heading", { name: "Rails Tips" });
 
