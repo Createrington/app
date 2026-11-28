@@ -314,18 +314,15 @@ describe("AdminPlayerDetail", () => {
     ).toBeTruthy();
   });
 
-  it.fails(
-    "dates the expiry of a lifted temporary ban instead of repeating the word",
-    async () => {
-      const { user } = renderDetail(DETAIL);
+  it("dates the expiry of a lifted temporary ban instead of repeating the word", async () => {
+    const { user } = renderDetail(DETAIL);
 
-      await screen.findByRole("heading", { name: "Steve" });
-      await user.click(screen.getByRole("tab", { name: "Bans" }));
+    await screen.findByRole("heading", { name: "Steve" });
+    await user.click(screen.getByRole("tab", { name: "Bans" }));
 
-      const lifted = screen.getByText("Duping").parentElement!;
-      expect(within(lifted).getByText(/^Expired: .*2026/)).toBeTruthy();
-    },
-  );
+    const lifted = screen.getByText("Duping").parentElement!;
+    expect(within(lifted).getByText(/^Expired: .*2026/)).toBeTruthy();
+  });
 
   it("opens the unban dialog for the picked ban", async () => {
     const { user } = renderDetail(DETAIL);
