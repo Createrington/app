@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import type { Catalog } from "../engine/assets";
-import { composeOutput } from "../engine/output";
-import { prepareLayers } from "../engine/pipeline";
-import { renderTitle } from "../engine/render";
+import type { Catalog } from "@/features/admin/tools/title-generator/engine/assets";
+import { composeOutput } from "@/features/admin/tools/title-generator/engine/output";
+import { prepareLayers } from "@/features/admin/tools/title-generator/engine/pipeline";
+import { renderTitle } from "@/features/admin/tools/title-generator/engine/render";
 import type {
   OutputSettings,
   RenderSettings,
   TitleLayer,
-} from "../engine/types";
+} from "@/features/admin/tools/title-generator/engine/types";
 
 const RENDER_DEBOUNCE_MS = 200;
 

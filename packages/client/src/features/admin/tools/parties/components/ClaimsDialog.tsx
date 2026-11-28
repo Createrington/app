@@ -50,7 +50,7 @@ import {
   blockMatches,
   parseCoordinateSearch,
   type ClaimBlock,
-} from "../claims";
+} from "@/features/admin/tools/parties/claims";
 import { ClaimBlockGrid } from "./ClaimBlockGrid";
 import { useQuery } from "@tanstack/react-query";
 

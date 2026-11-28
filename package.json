@@ -1,10 +1,17 @@
 {
   "name": "createrington",
-  "version": "1.83.3",
+  "version": "1.84.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "packageManager": "pnpm@11.15.0",
+  "packageManager": "pnpm@12.23.0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.13.1",
+      "onFail": "download"
+    }
+  },
   "scripts": {
     "generate": "pnpm --filter @createrington/server generate && pnpm build:shared && pnpm typecheck",
     "generate:ci": "pnpm --filter @createrington/server generate && pnpm build:shared",

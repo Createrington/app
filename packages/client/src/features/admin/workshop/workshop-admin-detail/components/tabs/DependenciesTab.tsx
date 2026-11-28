@@ -15,8 +15,11 @@ import {
   DEPENDENCY_COVERAGE_STYLES,
   dependencyIsCovered,
 } from "@/features/workshop/format";
-import type { WorkshopDependency } from "../../types";
-import { ModCell, ModCellSkeleton } from "../ModCell";
+import type { WorkshopDependency } from "@/features/admin/workshop/workshop-admin-detail/types";
+import {
+  ModCell,
+  ModCellSkeleton,
+} from "@/features/admin/workshop/workshop-admin-detail/components/ModCell";
 import { useQuery } from "@tanstack/react-query";
 
 const DEPS_PER_PAGE = 10;

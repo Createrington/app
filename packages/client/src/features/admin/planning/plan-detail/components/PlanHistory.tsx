@@ -6,10 +6,13 @@ import { useMutationToast } from "@/hooks/use-mutation-toast";
 import { formatRelativeDate } from "@/lib/format";
 import { queryClient, trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
-import { PersonChip } from "../../components/PersonChip";
-import { PlanMarkdown } from "../../components/PlanMarkdown";
-import { describeRevision } from "../../format";
-import type { PlanningRevision, PlanningSubcategory } from "../../types";
+import { PersonChip } from "@/features/admin/planning/components/PersonChip";
+import { PlanMarkdown } from "@/features/admin/planning/components/PlanMarkdown";
+import { describeRevision } from "@/features/admin/planning/format";
+import type {
+  PlanningRevision,
+  PlanningSubcategory,
+} from "@/features/admin/planning/types";
 
 interface PlanHistoryProps {
   itemId: number;

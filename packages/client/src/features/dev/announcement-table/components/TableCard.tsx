@@ -5,7 +5,7 @@ import {
   type CellAlign,
   type CellSegment,
   type ParsedTable,
-} from "../parse";
+} from "@/features/dev/announcement-table/parse";
 
 const ALIGN_CLASS: Record<CellAlign, string> = {
   left: "text-left",

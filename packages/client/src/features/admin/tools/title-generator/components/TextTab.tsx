@@ -1,11 +1,14 @@
 import { useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { useToastActions } from "@/hooks/use-toast";
-import { assetUrl, thumbnailPath } from "../engine/assets";
-import { normalizeTitleText } from "../engine/geometry";
-import { fontSwitchPatch } from "../engine/settings";
-import type { TextType } from "../engine/types";
-import { useFontCharacters } from "../hooks/use-title-assets";
+import {
+  assetUrl,
+  thumbnailPath,
+} from "@/features/admin/tools/title-generator/engine/assets";
+import { normalizeTitleText } from "@/features/admin/tools/title-generator/engine/geometry";
+import { fontSwitchPatch } from "@/features/admin/tools/title-generator/engine/settings";
+import type { TextType } from "@/features/admin/tools/title-generator/engine/types";
+import { useFontCharacters } from "@/features/admin/tools/title-generator/hooks/use-title-assets";
 import { ChoiceField } from "@/components/choice-field";
 import { AssetGrid, Section, SliderField } from "./fields";
 import type { LayerTabProps } from "./types";

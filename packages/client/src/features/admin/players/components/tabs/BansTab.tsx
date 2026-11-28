@@ -149,7 +149,7 @@ export function BansTab({ player, onIssueBan, onUnban }: BansTabProps) {
                   </Badge>
                   {ban.banType === "temporary" && (
                     <Badge variant="outline">
-                      Expired: {formatExpiry(ban.expiresAt)}
+                      Expired: {formatDate(ban.expiresAt)}
                     </Badge>
                   )}
                   <Badge variant="outline">Lifted</Badge>

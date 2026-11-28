@@ -3,7 +3,7 @@ import {
   decodeStatParam,
   encodeStatParam,
 } from "@createrington/shared/minecraft-stats";
-import type { Stat } from "../components/StatPicker";
+import type { Stat } from "@/features/leaderboards/components/StatPicker";
 
 export type Board = "records" | "playtime" | "balance";
 

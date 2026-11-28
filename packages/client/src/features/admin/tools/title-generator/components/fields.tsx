@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select";
 import { ClampedNumberInput } from "@/components/clamped-number-input";
 import { cn } from "@/lib/utils";
-import type { BlendMode } from "../engine/types";
+import type { BlendMode } from "@/features/admin/tools/title-generator/engine/types";
 
 const BLEND_MODES: { value: BlendMode; label: string }[] = [
   { value: "multiply", label: "Multiply" },

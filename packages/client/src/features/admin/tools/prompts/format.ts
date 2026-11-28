@@ -83,7 +83,7 @@ export function describeEntryRules(rules: EntryRules): string {
   const parts = [
     rules.maxEntries === null
       ? "Unlimited entries per player"
-      : `Up to ${rules.maxEntries} entries per player`,
+      : `Up to ${pluralize(rules.maxEntries, "entry", "entries")} per player`,
   ];
   if (rules.cooldownSeconds) {
     parts.push(`${formatCooldown(rules.cooldownSeconds)} between entries`);

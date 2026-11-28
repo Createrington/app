@@ -9,14 +9,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { hasFixedLayout } from "../engine/output";
-import { MAX_RENDER_SIZE } from "../engine/render";
-import { OUTPUT_MODES } from "../engine/settings";
+import { hasFixedLayout } from "@/features/admin/tools/title-generator/engine/output";
+import { MAX_RENDER_SIZE } from "@/features/admin/tools/title-generator/engine/render";
+import { OUTPUT_MODES } from "@/features/admin/tools/title-generator/engine/settings";
 import type {
   MinecraftMode,
   OutputMode,
   OutputSettings,
-} from "../engine/types";
+} from "@/features/admin/tools/title-generator/engine/types";
 import { ColourField, Section, SliderField, ToggleField } from "./fields";
 
 const LAYOUT_LABELS: Record<OutputMode, string> = {

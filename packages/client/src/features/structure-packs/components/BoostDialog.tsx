@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ClampedNumberInput } from "@/components/clamped-number-input";
 import { Label } from "@/components/ui/label";
 import { useToastActions } from "@/hooks/use-toast";
 import { useMutationToast } from "@/hooks/use-mutation-toast";
@@ -110,6 +110,7 @@ export function BoostDialog({
             </Label>
             <div className="flex items-center gap-2">
               <Button
+                aria-label="Fewer units"
                 variant="outline"
                 size="icon"
                 className="size-8 border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white disabled:opacity-40"
@@ -118,21 +119,16 @@ export function BoostDialog({
               >
                 <Minus className="size-3.5" />
               </Button>
-              <Input
-                type="number"
+              <ClampedNumberInput
                 min={1}
                 max={100}
+                integer
                 value={units}
-                onChange={(e) => {
-                  const val = Math.max(
-                    1,
-                    Math.min(100, Number(e.target.value) || 1),
-                  );
-                  setUnits(val);
-                }}
+                onValueChange={setUnits}
                 className="w-20 border-white/15 bg-white/5 text-center font-mono text-white"
               />
               <Button
+                aria-label="More units"
                 variant="outline"
                 size="icon"
                 className="size-8 border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white disabled:opacity-40"

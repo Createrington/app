@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { RepoSuggestion } from "@createrington/shared/admin-chat";
 import { trpc } from "@/lib/trpc";
-import type { MentionState } from "../types";
+import type { MentionState } from "@/features/admin-chat/types";
 
 export function detectMention(
   value: string,

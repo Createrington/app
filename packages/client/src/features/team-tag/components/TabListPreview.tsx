@@ -10,11 +10,14 @@ import {
   RANKS,
   type Backdrop,
   type GuiScale,
-} from "../presets";
-import type { Bitmap, PlateAssets } from "../render/assets";
-import { renderTabList, type TabRow } from "../render/tab-list";
-import { useLoadedImage } from "../hooks/use-loaded-image";
-import { useHeadBitmaps } from "../hooks/use-head-bitmaps";
+} from "@/features/team-tag/presets";
+import type { Bitmap, PlateAssets } from "@/features/team-tag/render/assets";
+import {
+  renderTabList,
+  type TabRow,
+} from "@/features/team-tag/render/tab-list";
+import { useLoadedImage } from "@/features/team-tag/hooks/use-loaded-image";
+import { useHeadBitmaps } from "@/features/team-tag/hooks/use-head-bitmaps";
 
 type BoardParty = { tag: string; preset: number };
 

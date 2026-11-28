@@ -14,8 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
-import { ActivityChart } from "../charts/ActivityChart";
-import { HeatmapChart } from "../charts/HeatmapChart";
+import { ActivityChart } from "@/features/admin/servers/components/charts/ActivityChart";
+import { HeatmapChart } from "@/features/admin/servers/components/charts/HeatmapChart";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, CalendarClock } from "lucide-react";
 import {

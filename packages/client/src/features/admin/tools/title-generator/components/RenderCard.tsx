@@ -4,9 +4,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ClampedNumberInput } from "@/components/clamped-number-input";
 import { Label } from "@/components/ui/label";
-import { MAX_ANTIALIAS_RESOLUTION, MAX_RENDER_SIZE } from "../engine/render";
-import { DEFAULT_CAMERA_DISTANCE, RENDER_VIEWS } from "../engine/settings";
-import type { RenderSettings, RenderView } from "../engine/types";
+import {
+  MAX_ANTIALIAS_RESOLUTION,
+  MAX_RENDER_SIZE,
+} from "@/features/admin/tools/title-generator/engine/render";
+import {
+  DEFAULT_CAMERA_DISTANCE,
+  RENDER_VIEWS,
+} from "@/features/admin/tools/title-generator/engine/settings";
+import type {
+  RenderSettings,
+  RenderView,
+} from "@/features/admin/tools/title-generator/engine/types";
 import { ChoiceField } from "@/components/choice-field";
 import { Section, SliderField, ToggleField } from "./fields";
 

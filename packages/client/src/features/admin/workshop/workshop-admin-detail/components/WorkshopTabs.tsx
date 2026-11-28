@@ -9,7 +9,7 @@ import {
   type ModTabId,
   type TopTabId,
   type WorkshopTabId,
-} from "../tabs";
+} from "@/features/admin/workshop/workshop-admin-detail/tabs";
 
 const TOP_TAB_CONFIG: Record<
   TopTabId,

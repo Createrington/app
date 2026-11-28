@@ -8,16 +8,20 @@ import {
 } from "react";
 import { SkinViewer as SkinViewerLib, type PlayerAnimation } from "skinview3d";
 import { cn } from "@/lib/utils";
-import type { HoverAnimation } from "../data";
-import type { TeamEffect } from "../effects/core/effect";
-import { BlendedAnimation, capturePose, type Pose } from "../effects/core/pose";
-import { stage, type GuestAnimation } from "../effects/core/stage";
-import { BASE_BLEED, frameViewer } from "../effects/core/view";
+import type { HoverAnimation } from "@/features/team/data";
+import type { TeamEffect } from "@/features/team/effects/core/effect";
+import {
+  BlendedAnimation,
+  capturePose,
+  type Pose,
+} from "@/features/team/effects/core/pose";
+import { stage, type GuestAnimation } from "@/features/team/effects/core/stage";
+import { BASE_BLEED, frameViewer } from "@/features/team/effects/core/view";
 import {
   createIdleAnimation,
   type LookAroundIdleAnimation,
-} from "../effects/idle";
-import { createEffect } from "../effects/registry";
+} from "@/features/team/effects/idle";
+import { createEffect } from "@/features/team/effects/registry";
 import { Spinner } from "@/components/ui/spinner";
 
 export type SkinViewerHandle = {

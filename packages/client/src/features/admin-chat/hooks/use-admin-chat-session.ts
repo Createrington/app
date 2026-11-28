@@ -8,8 +8,8 @@ import type {
 } from "@createrington/shared/admin-chat";
 import { useToastActions } from "@/hooks/use-toast";
 import { queryClient, trpc } from "@/lib/trpc";
-import { keepStreamOpen } from "../stream";
-import type { PageContext } from "../types";
+import { keepStreamOpen } from "@/features/admin-chat/stream";
+import type { PageContext } from "@/features/admin-chat/types";
 
 interface UseAdminChatSessionArgs {
   isAdmin: boolean;

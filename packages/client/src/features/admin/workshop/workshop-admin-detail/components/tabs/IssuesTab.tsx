@@ -17,7 +17,7 @@ import {
   EnvironmentCell,
   type EnvironmentDisplay,
 } from "@/features/workshop/components/EnvironmentCell";
-import type { AttentionItem } from "../../types";
+import type { AttentionItem } from "@/features/admin/workshop/workshop-admin-detail/types";
 import { useMutation } from "@tanstack/react-query";
 import { pluralize } from "@/lib/format";
 

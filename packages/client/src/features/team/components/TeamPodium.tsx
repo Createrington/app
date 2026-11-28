@@ -2,10 +2,10 @@ import { useEffect } from "react";
 import { useElementSize } from "@/hooks/use-element-size";
 import { cn } from "@/lib/utils";
 import { TeamMemberCard } from "./TeamMemberCard";
-import { PODIUM } from "../data";
-import { fx } from "../effects/core/fx-layer";
-import { stage } from "../effects/core/stage";
-import { preloadEffectSkins } from "../effects/registry";
+import { PODIUM } from "@/features/team/data";
+import { fx } from "@/features/team/effects/core/fx-layer";
+import { stage } from "@/features/team/effects/core/stage";
+import { preloadEffectSkins } from "@/features/team/effects/registry";
 
 type PodiumLayout = "row" | "stacked" | "compact";
 

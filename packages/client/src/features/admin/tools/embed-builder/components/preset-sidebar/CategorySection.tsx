@@ -87,6 +87,7 @@ export function CategorySection({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
+                aria-label="Category actions"
                 variant="ghost"
                 size="sm"
                 className="size-6 shrink-0 p-0 text-muted-foreground pointer-coarse:size-9"

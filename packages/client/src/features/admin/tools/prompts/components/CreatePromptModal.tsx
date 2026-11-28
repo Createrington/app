@@ -24,7 +24,7 @@ import {
   COOLDOWN_OPTIONS,
   DURATION_OPTIONS,
   ENTRY_MODE_OPTIONS,
-} from "../format";
+} from "@/features/admin/tools/prompts/format";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -102,20 +102,8 @@ export function CreatePromptModal({ open, onClose }: Props) {
     }
 
     const trimmedMaxEntries = maxEntries.trim();
-    let maxEntriesValue: number | undefined;
-    if (isMulti && trimmedMaxEntries) {
-      maxEntriesValue = Number(trimmedMaxEntries);
-      if (
-        !Number.isInteger(maxEntriesValue) ||
-        maxEntriesValue < MIN_ENTRIES_PER_PLAYER ||
-        maxEntriesValue > MAX_ENTRIES_PER_PLAYER
-      ) {
-        toast.error(
-          `Max entries must be between ${MIN_ENTRIES_PER_PLAYER} and ${MAX_ENTRIES_PER_PLAYER}`,
-        );
-        return;
-      }
-    }
+    const maxEntriesValue =
+      isMulti && trimmedMaxEntries ? Number(trimmedMaxEntries) : undefined;
 
     const cooldownSeconds = isMulti
       ? COOLDOWN_OPTIONS.find((option) => option.value === cooldownPreset)

@@ -3,7 +3,7 @@ import { Swords } from "lucide-react";
 import { useAuth } from "@/contexts/auth";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { compareHref } from "../compare/headToHead";
+import { compareHref } from "@/features/leaderboards/compare/headToHead";
 import { HeldRecords } from "./HeldRecords";
 import { PlayerActivity } from "./PlayerActivity";
 import type { Stat } from "./StatPicker";

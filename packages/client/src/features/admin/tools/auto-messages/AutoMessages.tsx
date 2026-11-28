@@ -176,6 +176,7 @@ export function AutoMessages() {
                     <Button
                       size="sm"
                       variant="outline"
+                      aria-label="Edit config"
                       onClick={() => setConfigTarget({ config })}
                     >
                       <Pencil className="size-4" />
@@ -183,6 +184,7 @@ export function AutoMessages() {
                     <Button
                       size="sm"
                       variant="destructive"
+                      aria-label="Delete config"
                       onClick={() => setDeleteConfigTarget(config)}
                     >
                       <Trash2 className="size-4" />
@@ -277,6 +279,7 @@ export function AutoMessages() {
                                 size="sm"
                                 variant="ghost"
                                 className="size-8 p-0"
+                                aria-label="Edit message"
                                 onClick={() =>
                                   setMessageTarget({
                                     configId: config.id,
@@ -290,6 +293,7 @@ export function AutoMessages() {
                                 size="sm"
                                 variant="ghost"
                                 className="size-8 p-0 text-destructive hover:text-destructive"
+                                aria-label="Delete message"
                                 onClick={() => setDeleteMessageId(msg.id)}
                               >
                                 <Trash2 className="size-3.5" />

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { RouterOutput } from "@/lib/trpc";
 import { PlayerLabel } from "@/components/player-label";
-import { ProjectThumb } from "../../components/ProjectThumb";
-import { SocialLinks } from "../../components/SocialLinks";
-import { projectCategories } from "../../format";
+import { ProjectThumb } from "@/features/workshop/components/ProjectThumb";
+import { SocialLinks } from "@/features/workshop/components/SocialLinks";
+import { projectCategories } from "@/features/workshop/format";
 
 export type PackMod =
   RouterOutput["user"]["workshops"]["getPack"]["mods"][number];

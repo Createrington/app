@@ -6,7 +6,7 @@ import {
   tabGroup,
   type TopTabId,
   type WorkshopTabId,
-} from "../tabs";
+} from "@/features/admin/workshop/workshop-admin-detail/tabs";
 
 const BLOCKING_SELECTOR =
   "input, textarea, select, [contenteditable=true], [role=dialog], [role=listbox], [role=menu], [role=combobox]";

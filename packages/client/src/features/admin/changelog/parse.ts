@@ -161,7 +161,7 @@ export function filterSections(
   sections: ChangelogSection[],
   filters: ChangelogFilters,
 ): ChangelogSection[] {
-  const q = filters.search.trim() ? filters.search.toLowerCase() : null;
+  const q = filters.search.trim().toLowerCase() || null;
   return sections
     .map((s) => {
       let entries = s.entries;

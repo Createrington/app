@@ -3,13 +3,23 @@ import { ImageUp, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/search-input";
 import { useToastActions } from "@/hooks/use-toast";
-import { assetUrl, thumbnailPath, tileablePath } from "../engine/assets";
+import {
+  assetUrl,
+  thumbnailPath,
+  tileablePath,
+} from "@/features/admin/tools/title-generator/engine/assets";
 import { loadImage } from "@/lib/image";
-import { readFileAsDataUrl } from "../engine/canvas";
-import { getLayerTexture } from "../engine/pipeline";
-import { DEFAULT_GRADIENT, styleDefaults } from "../engine/settings";
-import type { TextureSource, TitleLayer } from "../engine/types";
-import { useFontTextures } from "../hooks/use-title-assets";
+import { readFileAsDataUrl } from "@/features/admin/tools/title-generator/engine/canvas";
+import { getLayerTexture } from "@/features/admin/tools/title-generator/engine/pipeline";
+import {
+  DEFAULT_GRADIENT,
+  styleDefaults,
+} from "@/features/admin/tools/title-generator/engine/settings";
+import type {
+  TextureSource,
+  TitleLayer,
+} from "@/features/admin/tools/title-generator/engine/types";
+import { useFontTextures } from "@/features/admin/tools/title-generator/hooks/use-title-assets";
 import { ChoiceField } from "@/components/choice-field";
 import {
   AssetGrid,

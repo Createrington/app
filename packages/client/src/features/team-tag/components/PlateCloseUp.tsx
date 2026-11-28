@@ -1,5 +1,5 @@
 import type { PlateDesign } from "@createrington/shared/team-tag";
-import type { Bitmap, PlateAssets } from "../render/assets";
+import type { Bitmap, PlateAssets } from "@/features/team-tag/render/assets";
 import { PlateCanvas } from "./PlateCanvas";
 
 export function PlateCloseUp({
