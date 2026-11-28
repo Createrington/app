@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   coerceAction,
+  describeAction,
   parseActionsFromMessage,
 } from "@/features/admin-chat/actions";
 
@@ -43,6 +44,15 @@ describe("coerceAction", () => {
     ).toBeNull();
     expect(coerceAction({ type: "unknown" })).toBeNull();
     expect(coerceAction(null)).toBeNull();
+  });
+
+  it("keeps how long a highlight lasts only when it is a number", () => {
+    expect(
+      coerceAction({ type: "highlight", selector: "#bans", ttlMs: 5000 }),
+    ).toEqual({ type: "highlight", selector: "#bans", ttlMs: 5000 });
+    expect(
+      coerceAction({ type: "highlight", selector: "#bans", ttlMs: "5s" }),
+    ).toEqual({ type: "highlight", selector: "#bans" });
   });
 
   it("keeps a new plan with its title, categories and body", () => {
@@ -128,5 +138,92 @@ describe("parseActionsFromMessage", () => {
       content: "Here you go",
       actions: [{ type: "navigate", path: "/admin" }],
     });
+  });
+});
+
+describe("parseActionsFromMessage more cases", () => {
+  it("lifts a json fence that holds a valid action", () => {
+    expect(
+      parseActionsFromMessage(
+        'Done.\n```json\n{"type":"highlight","selector":"#bans"}\n```',
+      ),
+    ).toEqual({
+      content: "Done.",
+      actions: [{ type: "highlight", selector: "#bans" }],
+    });
+  });
+
+  it("leaves a json fence that is not an action in the text", () => {
+    const raw = 'The row:\n```json\n{"id":4,"name":"Steve"}\n```';
+
+    expect(parseActionsFromMessage(raw)).toEqual({ content: raw, actions: [] });
+  });
+
+  it("keeps an action fence it cannot read so the admin still sees it", () => {
+    const raw = "Try this:\n```action\n{broken\n```";
+
+    expect(parseActionsFromMessage(raw)).toEqual({ content: raw, actions: [] });
+  });
+
+  it("lifts several actions in the order they appear", () => {
+    const raw = [
+      "```action",
+      '{"type":"navigate","path":"/admin/bans"}',
+      "```",
+      "and",
+      "```action",
+      '{"type":"navigate","path":"/admin/players"}',
+      "```",
+    ].join("\n");
+
+    expect(parseActionsFromMessage(raw)).toEqual({
+      content: "and",
+      actions: [
+        { type: "navigate", path: "/admin/bans" },
+        { type: "navigate", path: "/admin/players" },
+      ],
+    });
+  });
+});
+
+describe("describeAction", () => {
+  it("prefers the label the assistant gave", () => {
+    expect(
+      describeAction({ type: "navigate", path: "/admin", label: "Go home" }),
+    ).toBe("Go home");
+  });
+
+  it("describes each kind of action when there is no label", () => {
+    expect(describeAction({ type: "highlight", selector: "#bans" })).toBe(
+      "Highlight #bans",
+    );
+    expect(describeAction({ type: "navigate", path: "/admin/bans" })).toBe(
+      "Go to /admin/bans",
+    );
+    expect(
+      describeAction({
+        type: "insert_components",
+        components: [
+          { type: "text", content: "One" },
+          { type: "text", content: "Two" },
+        ],
+      }),
+    ).toBe("Insert components message (2 components)");
+    expect(
+      describeAction({
+        type: "plan_create",
+        title: "Rework the economy",
+        categories: ["modpack"],
+      }),
+    ).toBe("New plan: Rework the economy");
+    expect(
+      describeAction({ type: "plan_update", id: 12, status: "open" }),
+    ).toBe("Edit plan #12");
+    expect(
+      describeAction({ type: "insert_embed", embed: { title: "Restart" } }),
+    ).toBe("Insert embed: Restart");
+    expect(
+      describeAction({ type: "insert_embed", embed: { description: "Hi" } }),
+    ).toBe("Insert embed: untitled");
   });
 });
