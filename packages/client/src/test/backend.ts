@@ -93,13 +93,10 @@ async function settle(answer: Answer, input: unknown): Promise<unknown> {
   return value;
 }
 
-function trpcInputsOf(url: URL, body: string | null): unknown[] {
+function trpcInputsOf(url: URL, body: string | null, count: number): unknown[] {
   const raw = body ?? url.searchParams.get("input");
-  if (!raw) return [];
-  const parsed = JSON.parse(raw) as Record<string, unknown>;
-  return Object.keys(parsed)
-    .sort((a, b) => Number(a) - Number(b))
-    .map((key) => parsed[key]);
+  const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+  return Array.from({ length: count }, (_, index) => parsed[String(index)]);
 }
 
 async function bodyOf(request: Request): Promise<string | null> {
@@ -131,7 +128,7 @@ export function mockBackend(answers: Answers = {}): Backend {
 
   async function answerTrpc(url: URL, body: string | null) {
     const procedures = url.pathname.replace(/^\/trpc\//, "").split(",");
-    const inputs = trpcInputsOf(url, body);
+    const inputs = trpcInputsOf(url, body, procedures.length);
     const results = await Promise.all(
       procedures.map(async (procedure, index) => {
         const value = await answerOne(procedure, inputs[index]);
@@ -160,9 +157,19 @@ export function mockBackend(answers: Answers = {}): Backend {
     return json(results, status);
   }
 
-  async function answerRest(request: Request, url: URL, body: string | null) {
+  async function restInputOf(request: Request, url: URL): Promise<unknown> {
+    const type = request.headers.get("content-type") ?? "";
+    if (type.includes("multipart/form-data")) return request.formData();
+    const body = await bodyOf(request);
+    if (body === null) return url.searchParams;
+    return type.includes("json") || /^[[{]/.test(body)
+      ? (JSON.parse(body) as unknown)
+      : body;
+  }
+
+  async function answerRest(request: Request, url: URL) {
     const route = `${request.method} ${url.pathname}`;
-    const input = body ? (JSON.parse(body) as unknown) : url.searchParams;
+    const input = await restInputOf(request, url);
     const value = await answerOne(route, input);
     if (isFailure(value)) {
       return json(
@@ -179,18 +186,17 @@ export function mockBackend(answers: Answers = {}): Backend {
   vi.stubGlobal(
     "fetch",
     async (resource: RequestInfo | URL, init?: RequestInit) => {
-      const request = new Request(
-        new URL(
-          resource instanceof Request ? resource.url : String(resource),
-          window.location.origin,
-        ),
-        resource instanceof Request ? resource : init,
-      );
-      const url = new URL(request.url);
-      const body = await bodyOf(request);
+      const request =
+        resource instanceof Request
+          ? resource.clone()
+          : new Request(
+              new URL(String(resource), window.location.origin),
+              init,
+            );
+      const url = new URL(request.url, window.location.origin);
       return url.pathname.startsWith("/trpc/")
-        ? answerTrpc(url, body)
-        : answerRest(request, url, body);
+        ? answerTrpc(url, await bodyOf(request))
+        : answerRest(request, url);
     },
   );
 

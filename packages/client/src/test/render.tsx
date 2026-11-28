@@ -18,7 +18,7 @@ import type {
   OnlinePlayer,
   PlayerDataContextType,
 } from "@/contexts/player-data/types";
-import { ToastProvider } from "@/components/ui/toast";
+import { Toaster } from "sonner";
 import { mockBackend, resetBackend, type Answers } from "./backend";
 import { fakeSocket, type FakeSocket } from "./socket";
 
@@ -31,11 +31,16 @@ queryClient.setDefaultOptions({
   queries: { ...queryClient.getDefaultOptions().queries, retry: false },
 });
 
+function nextTask(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 afterEach(async () => {
+  await nextTask();
   cleanup();
+  await nextTask();
   queryClient.clear();
   setAccessToken(null);
-  await Promise.resolve();
   const unanswered = resetBackend();
   if (unanswered.length > 0) {
     throw new Error(
@@ -129,18 +134,17 @@ function wrapperOf(options: RenderOptions) {
               <PlayerDataContext.Provider
                 value={playerDataOf(options.players ?? [])}
               >
-                <ToastProvider>
-                  <MemoryRouter initialEntries={[path]}>
-                    {options.route ? (
-                      <Routes>
-                        <Route path={options.route} element={children} />
-                        <Route path="*" element={null} />
-                      </Routes>
-                    ) : (
-                      children
-                    )}
-                  </MemoryRouter>
-                </ToastProvider>
+                <Toaster />
+                <MemoryRouter initialEntries={[path]}>
+                  {options.route ? (
+                    <Routes>
+                      <Route path={options.route} element={children} />
+                      <Route path="*" element={null} />
+                    </Routes>
+                  ) : (
+                    children
+                  )}
+                </MemoryRouter>
               </PlayerDataContext.Provider>
             </ServerDataContext.Provider>
           </WebSocketContext.Provider>
