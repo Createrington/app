@@ -32,7 +32,7 @@ describe("describeEntryRules", () => {
     ).toBe("Up to 3 entries per player • 5 minutes between entries");
   });
 
-  it.fails("names a limit of one entry in the singular", () => {
+  it("names a limit of one entry in the singular", () => {
     expect(
       describeEntryRules({
         entryMode: "multi",
