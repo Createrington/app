@@ -70,19 +70,16 @@ describe("IssueStrikeModal", () => {
     expect(confirmButton().disabled).toBe(true);
   });
 
-  it.fails(
-    "does not issue a strike whose description is only spaces",
-    async () => {
-      const { user } = renderWith(
-        <IssueStrikeModal open onClose={vi.fn()} playerId={UUID} />,
-        { user: ADMIN },
-      );
+  it("does not issue a strike whose description is only spaces", async () => {
+    const { user } = renderWith(
+      <IssueStrikeModal open onClose={vi.fn()} playerId={UUID} />,
+      { user: ADMIN },
+    );
 
-      await user.type(screen.getByLabelText("Description"), "   ");
+    await user.type(screen.getByLabelText("Description"), "   ");
 
-      expect(confirmButton().disabled).toBe(true);
-    },
-  );
+    expect(confirmButton().disabled).toBe(true);
+  });
 
   it("stays open when the server refuses the strike", async () => {
     const onClose = vi.fn();
