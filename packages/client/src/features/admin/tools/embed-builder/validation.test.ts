@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { ComponentNode } from "@createrington/shared/api/embed";
+import type {
+  ComponentNode,
+  EmbedActionButton,
+  EmbedData,
+} from "@createrington/shared/api/embed";
 import { findPayloadIssue } from "@/features/admin/tools/embed-builder/validation";
 import { DEFAULT_EMBED } from "@/features/admin/tools/embed-builder/payload";
 
@@ -48,6 +52,67 @@ describe("findPayloadIssue for an embed", () => {
     ).toBe(
       "Fields #1, #3 are empty. Fill in both name and value, or remove them.",
     );
+  });
+});
+
+const buttonIssue = (embed: Partial<EmbedData>) =>
+  findPayloadIssue({ kind: "embed", embed: { ...DEFAULT_EMBED, ...embed } });
+
+const action: EmbedActionButton = {
+  label: "Open ticket",
+  action: "create_thread",
+  channelId: "123",
+  threadName: "{username}'s ticket",
+  threadMessage: "Hi {user}",
+};
+
+describe("findPayloadIssue for embed buttons", () => {
+  it("accepts complete link and action buttons", () => {
+    expect(
+      buttonIssue({
+        buttons: [{ label: "Site", url: "https://createrington.com" }],
+        actionButtons: [action],
+      }),
+    ).toBeNull();
+  });
+
+  it("asks for a label and a URL on a link button", () => {
+    expect(buttonIssue({ buttons: [{ label: " ", url: "https://a.b" }] })).toBe(
+      "A link button is missing a label.",
+    );
+    expect(buttonIssue({ buttons: [{ label: "Site", url: "" }] })).toBe(
+      "A link button is missing a URL.",
+    );
+  });
+
+  it("asks for a full web address on a link button", () => {
+    expect(
+      buttonIssue({ buttons: [{ label: "Site", url: "createrington.com" }] }),
+    ).toBe("A link button URL must be a full http:// or https:// address.");
+  });
+
+  it("names the first part an action button is missing", () => {
+    expect(buttonIssue({ actionButtons: [{ ...action, label: "" }] })).toBe(
+      "An action button is missing a label.",
+    );
+    expect(buttonIssue({ actionButtons: [{ ...action, channelId: "" }] })).toBe(
+      "An action button is missing a channel.",
+    );
+    expect(
+      buttonIssue({ actionButtons: [{ ...action, threadName: " " }] }),
+    ).toBe("An action button is missing a thread name.");
+    expect(
+      buttonIssue({ actionButtons: [{ ...action, threadMessage: "" }] }),
+    ).toBe("An action button is missing a thread message.");
+  });
+
+  it("reports empty fields before broken buttons", () => {
+    expect(
+      buttonIssue({
+        fields: [{ name: "", value: "", inline: false }],
+        buttons: [{ label: "", url: "" }],
+      }),
+    ).toBe("Field #1 is empty. Fill in both name and value, or remove it.");
   });
 });
 

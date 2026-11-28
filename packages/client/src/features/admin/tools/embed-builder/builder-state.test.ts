@@ -121,6 +121,79 @@ describe("builderReducer", () => {
       INITIAL_STATE,
     );
   });
+
+  it("leaves a message without a preset alone when asked to move it", () => {
+    expect(
+      builderReducer(INITIAL_STATE, { type: "movePreset", categoryId: 3 }),
+    ).toBe(INITIAL_STATE);
+  });
+
+  it("takes the newer version of an unedited preset that changed elsewhere", () => {
+    const unedited = {
+      ...loaded,
+      savedSnapshot: snapshotOf(payloadOf(loaded)),
+    };
+    const latest = {
+      kind: "embed" as const,
+      embed: { ...DEFAULT_EMBED, title: "Rules v2" },
+    };
+
+    const next = builderReducer(unedited, {
+      type: "presetChanged",
+      presetId: preset.id,
+      payload: latest,
+      snapshot: snapshotOf(latest),
+    });
+
+    expect(next.embed.title).toBe("Rules v2");
+    expect(next.savedSnapshot).toBe(snapshotOf(latest));
+  });
+
+  it("keeps the admin's edits when their preset changed elsewhere", () => {
+    const latest = {
+      kind: "embed" as const,
+      embed: { ...DEFAULT_EMBED, title: "Rules v2" },
+    };
+
+    const next = builderReducer(loaded, {
+      type: "presetChanged",
+      presetId: preset.id,
+      payload: latest,
+      snapshot: "latest",
+    });
+
+    expect(next.embed.title).toBe("Rules");
+    expect(next.savedSnapshot).toBe("latest");
+  });
+
+  it("ignores a change to a preset that is not open", () => {
+    expect(
+      builderReducer(loaded, {
+        type: "presetChanged",
+        presetId: 99,
+        payload: { kind: "embed", embed: DEFAULT_EMBED },
+        snapshot: "other",
+      }),
+    ).toBe(loaded);
+  });
+
+  it("keeps the message as a new one when its preset is deleted", () => {
+    const next = builderReducer(loaded, {
+      type: "presetDeleted",
+      presetId: preset.id,
+    });
+
+    expect(next.embed.title).toBe("Rules");
+    expect(next.activePreset).toBeNull();
+    expect(next.presetName).toBe("");
+    expect(next.savedSnapshot).toBe("");
+  });
+
+  it("ignores the deletion of a preset that is not open", () => {
+    expect(
+      builderReducer(loaded, { type: "presetDeleted", presetId: 99 }),
+    ).toBe(loaded);
+  });
 });
 
 describe("payloadOf", () => {
