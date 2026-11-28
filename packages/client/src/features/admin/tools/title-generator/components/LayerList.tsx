@@ -17,8 +17,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import type { Catalog } from "../engine/assets";
-import type { TextType, TitleLayer } from "../engine/types";
+import type { Catalog } from "@/features/admin/tools/title-generator/engine/assets";
+import type {
+  TextType,
+  TitleLayer,
+} from "@/features/admin/tools/title-generator/engine/types";
 
 const TYPE_LABELS: Record<TextType, string> = {
   top: "Top",

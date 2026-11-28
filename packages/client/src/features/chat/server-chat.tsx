@@ -82,6 +82,14 @@ export function ServerChat() {
     new Set(),
   );
 
+  const [messagesServerId, setMessagesServerId] = useState(serverId);
+  if (messagesServerId !== serverId) {
+    setMessagesServerId(serverId);
+    setMessages([]);
+    setUnreadCount(0);
+    setHighlightedMessages(new Set());
+  }
+
   const [playerListOpen, setPlayerListOpen] = useState(false);
 
   const lastMessageIdRef = useRef<string | null>(null);

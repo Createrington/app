@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { loadPlateAssets, type PlateAssets } from "../render/assets";
+import {
+  loadPlateAssets,
+  type PlateAssets,
+} from "@/features/team-tag/render/assets";
 
 let pending: Promise<PlateAssets> | null = null;
 let loaded: PlateAssets | null = null;

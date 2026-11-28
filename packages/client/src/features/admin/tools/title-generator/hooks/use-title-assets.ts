@@ -5,8 +5,8 @@ import {
   loadCharacters,
   loadFontTextures,
   tileablePath,
-} from "../engine/assets";
-import type { Tileable } from "../engine/types";
+} from "@/features/admin/tools/title-generator/engine/assets";
+import type { Tileable } from "@/features/admin/tools/title-generator/engine/types";
 
 const KEY = "title-generator";
 

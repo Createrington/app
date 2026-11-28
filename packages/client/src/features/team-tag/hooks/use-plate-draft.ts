@@ -5,7 +5,7 @@ import {
   type PlateDesign,
 } from "@createrington/shared/team-tag";
 import { localStore } from "@/lib/storage";
-import { PLATE_PRESETS } from "../presets";
+import { PLATE_PRESETS } from "@/features/team-tag/presets";
 
 export type PlateDraft = {
   tag: string;

@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { AdminChatModel } from "@createrington/shared/admin-chat";
-import { ADMIN_CHAT_MODEL_LABELS } from "../types";
+import { ADMIN_CHAT_MODEL_LABELS } from "@/features/admin-chat/types";
 
 interface ModelChipProps {
   value: AdminChatModel;

@@ -9,6 +9,7 @@ import type { RouterOutput } from "@/lib/trpc";
 import { playerPoseUrl } from "@/lib/playerImages";
 import { formatDimension, tpCommand } from "@/lib/minecraft";
 import { formatDate } from "@createrington/shared/format";
+import { pluralize } from "@/lib/format";
 
 type PlayerDetail =
   RouterOutput["admin"]["players"]["players"]["get"]["player"];
@@ -16,6 +17,7 @@ type PlayerDetail =
 interface PlayerHeaderProps {
   player: PlayerDetail;
   isOnline: boolean;
+  activeStrikes: number;
   currentServerName: string | null;
   onEdit: () => void;
   onDelete: () => void;
@@ -24,12 +26,11 @@ interface PlayerHeaderProps {
 export function PlayerHeader({
   player,
   isOnline,
+  activeStrikes,
   currentServerName,
   onEdit,
   onDelete,
 }: PlayerHeaderProps) {
-  const activeStrikes = 0;
-
   return (
     <Card className="gap-0 overflow-hidden py-0">
       <div className="flex">
@@ -64,7 +65,7 @@ export function PlayerHeader({
                     variant="destructive"
                     className="text-[10px] px-1.5 py-0"
                   >
-                    {activeStrikes} Strike{activeStrikes > 1 ? "s" : ""}
+                    {pluralize(activeStrikes, "Strike")}
                   </Badge>
                 )}
               </>

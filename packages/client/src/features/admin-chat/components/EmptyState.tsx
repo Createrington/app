@@ -1,8 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ModelChip } from "./ModelChip";
-import { readingColumnClass, type ChatLayout } from "../layout";
-import { DEFAULT_ADMIN_CHAT_MODEL } from "../types";
+import {
+  readingColumnClass,
+  type ChatLayout,
+} from "@/features/admin-chat/layout";
+import { DEFAULT_ADMIN_CHAT_MODEL } from "@/features/admin-chat/types";
 import { Spinner } from "@/components/ui/spinner";
 
 const QUICK_PROMPTS: string[] = [

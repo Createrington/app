@@ -5,7 +5,7 @@ import {
   RANKS,
   type Backdrop,
   type GuiScale,
-} from "../presets";
+} from "@/features/team-tag/presets";
 import { localStore } from "@/lib/storage";
 
 export type PreviewSettings = {

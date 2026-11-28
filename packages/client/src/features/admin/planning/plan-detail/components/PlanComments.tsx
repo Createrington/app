@@ -6,10 +6,10 @@ import { useMutationToast } from "@/hooks/use-mutation-toast";
 import { formatRelativeDate } from "@/lib/format";
 import { queryClient, trpc } from "@/lib/trpc";
 import { PLANNING_COMMENT_MAX_LENGTH } from "@createrington/shared/planning";
-import { PersonChip } from "../../components/PersonChip";
-import { PlanMarkdown } from "../../components/PlanMarkdown";
-import { SourceLink } from "../../components/SourceLink";
-import type { PlanningComment } from "../../types";
+import { PersonChip } from "@/features/admin/planning/components/PersonChip";
+import { PlanMarkdown } from "@/features/admin/planning/components/PlanMarkdown";
+import { SourceLink } from "@/features/admin/planning/components/SourceLink";
+import type { PlanningComment } from "@/features/admin/planning/types";
 
 interface PlanCommentsProps {
   itemId: number;

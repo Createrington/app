@@ -5,8 +5,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { personName } from "../format";
-import type { PlanningPerson } from "../types";
+import { personName } from "@/features/admin/planning/format";
+import type { PlanningPerson } from "@/features/admin/planning/types";
 
 export function PersonAvatar({
   person,

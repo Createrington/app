@@ -11,8 +11,13 @@ import { PlayerLabel } from "@/components/player-label";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { formatRelativeDate } from "@/lib/format";
-import { aspectRatio, altText, creditName, type GalleryItem } from "../format";
-import type { LightboxDirection } from "../hooks/use-gallery-lightbox";
+import {
+  aspectRatio,
+  altText,
+  creditName,
+  type GalleryItem,
+} from "@/features/gallery/format";
+import type { LightboxDirection } from "@/features/gallery/hooks/use-gallery-lightbox";
 
 interface GalleryLightboxProps {
   item: GalleryItem | null;

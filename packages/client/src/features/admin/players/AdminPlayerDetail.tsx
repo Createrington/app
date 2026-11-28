@@ -112,6 +112,7 @@ function PlayerDetail({ id }: { id: string }) {
       <PlayerHeader
         player={player.player}
         isOnline={isPlayerOnline(playerId)}
+        activeStrikes={player.strikes.activeCount}
         currentServerName={
           currentServerId !== null ? getServerName(currentServerId) : null
         }

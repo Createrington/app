@@ -20,15 +20,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useClipboard } from "@/hooks/use-clipboard";
 import { useToastActions } from "@/hooks/use-toast";
 import { downloadBlob } from "@/lib/download";
-import type { Catalog } from "../engine/assets";
+import type { Catalog } from "@/features/admin/tools/title-generator/engine/assets";
 import {
   applyPreset,
   createLayer,
   exportPreset,
   parsePreset,
-} from "../engine/settings";
-import type { TitleLayer } from "../engine/types";
-import type { LayerUpdate } from "../hooks/use-title-project";
+} from "@/features/admin/tools/title-generator/engine/settings";
+import type { TitleLayer } from "@/features/admin/tools/title-generator/engine/types";
+import type { LayerUpdate } from "@/features/admin/tools/title-generator/hooks/use-title-project";
 import { OverlayTab } from "./OverlayTab";
 import { PresetImportDialog } from "./PresetImportDialog";
 import { SettingsTab } from "./SettingsTab";

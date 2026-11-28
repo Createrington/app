@@ -58,6 +58,7 @@ export function IssueStrikeModal({
 }: IssueStrikeModalProps) {
   const [draft, update] = useDialogDraft(open, EMPTY_DRAFT);
   const { classification, description, severity } = draft;
+  const trimmedDescription = description.trim();
   const parsedSeverity = parseSeverity(severity);
 
   const issueStrike = useMutation(
@@ -73,12 +74,12 @@ export function IssueStrikeModal({
   );
 
   const handleSubmit = () => {
-    if (!description || parsedSeverity === null) return;
+    if (!trimmedDescription || parsedSeverity === null) return;
 
     issueStrike.mutate({
       id: playerId,
       classification,
-      description,
+      description: trimmedDescription,
       severity: parsedSeverity,
     });
   };
@@ -91,7 +92,7 @@ export function IssueStrikeModal({
       onConfirm={handleSubmit}
       confirmLabel="Issue Strike"
       loading={issueStrike.isPending}
-      disabled={!description || parsedSeverity === null}
+      disabled={!trimmedDescription || parsedSeverity === null}
     >
       <Field>
         <FieldLabel htmlFor="strike-classification">Classification</FieldLabel>

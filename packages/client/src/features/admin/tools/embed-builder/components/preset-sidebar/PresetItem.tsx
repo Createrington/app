@@ -62,6 +62,7 @@ export function PresetItem({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              aria-label="Duplicate"
               variant="ghost"
               size="sm"
               className="size-6 p-0 text-muted-foreground hover:text-foreground pointer-coarse:size-9"
@@ -78,6 +79,7 @@ export function PresetItem({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
+              aria-label="Preset actions"
               variant="ghost"
               size="sm"
               className="size-6 p-0 text-muted-foreground hover:text-foreground pointer-coarse:size-9"

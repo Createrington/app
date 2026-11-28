@@ -5,7 +5,10 @@ import { MinecraftAvatar } from "@/components/minecraft-avatar";
 import { useClipboard } from "@/hooks/use-clipboard";
 import { formatClockTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { coerceAction, parseActionsFromMessage } from "../actions";
+import {
+  coerceAction,
+  parseActionsFromMessage,
+} from "@/features/admin-chat/actions";
 import { ActionCard } from "./ActionCard";
 import { AssistantMarkdown } from "./AssistantMarkdown";
 import type { ChatMessage } from "@createrington/shared/admin-chat";

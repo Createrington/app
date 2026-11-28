@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { NavLink, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { ChevronRight } from "lucide-react";
 import { type AnimatedIcon, useAnimatedHover } from "@createrington/icons";
 import {
@@ -41,15 +41,16 @@ function SubRow({
   return (
     <SidebarMenuSubItem>
       <SidebarMenuSubButton asChild>
-        <NavLink
+        <Link
           to={item.url}
+          aria-current={isActive ? "page" : undefined}
           className={cn(
             "transition-colors duration-150",
             isActive && NAV_TONES[tone].subActive,
           )}
         >
           <span>{item.title}</span>
-        </NavLink>
+        </Link>
       </SidebarMenuSubButton>
     </SidebarMenuSubItem>
   );
@@ -70,8 +71,9 @@ function SubCollapsed({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <NavLink
+        <Link
           to={item.url}
+          aria-current={isActive ? "page" : undefined}
           {...hoverHandlers}
           className={cn(
             NAV_COLLAPSED_ITEM_CLASS,
@@ -86,7 +88,7 @@ function SubCollapsed({
               className="block shrink-0 transition-colors"
             />
           )}
-        </NavLink>
+        </Link>
       </TooltipTrigger>
       <TooltipContent side="right">
         <p className={cn("font-semibold", NAV_TONES[tone].text)}>

@@ -1,6 +1,6 @@
 import astronautSkinUrl from "@/assets/skins/astronaut.png";
 import hulkSkinUrl from "@/assets/skins/hulk.png";
-import type { HoverAnimation } from "../data";
+import type { HoverAnimation } from "@/features/team/data";
 import type { TeamEffect, EffectContext } from "./core/effect";
 import { loadSkinPixels } from "./core/skin-dissolve";
 import { ExplodeEffect } from "./explode";

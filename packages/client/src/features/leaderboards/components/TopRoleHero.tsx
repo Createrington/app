@@ -2,8 +2,8 @@ import { useState, type CSSProperties } from "react";
 import { useCountdown } from "@/hooks/use-countdown";
 import { trpc, type RouterOutput } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
-import { useBoardParams } from "../hooks/use-board-params";
-import { usePreloadedImages } from "../hooks/use-preloaded-images";
+import { useBoardParams } from "@/features/leaderboards/hooks/use-board-params";
+import { usePreloadedImages } from "@/features/leaderboards/hooks/use-preloaded-images";
 import {
   figureSrc,
   BOARD_SECTION_ID,
@@ -13,7 +13,7 @@ import {
   HERO_BACKDROP,
   HERO_ORDER,
   topRoleStyle,
-} from "../top-roles";
+} from "@/features/leaderboards/top-roles";
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 type TopRole = RouterOutput["public"]["leaderboards"]["hero"][number];

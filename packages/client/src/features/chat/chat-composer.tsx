@@ -101,6 +101,7 @@ export function ChatComposer({ serverId }: { serverId: number | null }) {
         />
 
         <Button
+          aria-label="Attach an image"
           variant="secondary"
           size="icon-lg"
           onClick={() => fileInputRef.current?.click()}
@@ -121,6 +122,7 @@ export function ChatComposer({ serverId }: { serverId: number | null }) {
         />
 
         <Button
+          aria-label="Send message"
           size="icon-lg"
           onClick={sendMessage}
           disabled={!canSend || !hasContent}

@@ -13,8 +13,8 @@ import {
   RANKS,
   type Backdrop,
   type GuiScale,
-} from "../presets";
-import type { PreviewSettings as Settings } from "../hooks/use-preview-settings";
+} from "@/features/team-tag/presets";
+import type { PreviewSettings as Settings } from "@/features/team-tag/hooks/use-preview-settings";
 
 const LAYOUTS = {
   row: {

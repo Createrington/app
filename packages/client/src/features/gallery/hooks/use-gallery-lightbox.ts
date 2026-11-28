@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { trpc, queryClient } from "@/lib/trpc";
 import { useToastActions } from "@/hooks/use-toast";
-import { GALLERY_PAGE_SIZE, type GalleryItem } from "../format";
+import { GALLERY_PAGE_SIZE, type GalleryItem } from "@/features/gallery/format";
 
 export type LightboxDirection = -1 | 1;
 

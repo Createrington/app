@@ -4,7 +4,7 @@ import type { PlateDesign } from "@createrington/shared/team-tag";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { cn } from "@/lib/utils";
-import type { Bitmap, PlateAssets } from "../render/assets";
+import type { Bitmap, PlateAssets } from "@/features/team-tag/render/assets";
 import { PlateCanvas } from "./PlateCanvas";
 
 const BAR_ZOOM = 2;
