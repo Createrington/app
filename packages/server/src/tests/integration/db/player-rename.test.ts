@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
-import { Q, playerRepo } from "@/db";
+import { Q, db, playerRepo } from "@/db";
 import { launcherSessionService } from "@/services/auth/launcher/launcher-session.service";
 import { isLauncherTokenDenied } from "@/services/auth/launcher/launcher-token-denylist";
 
@@ -64,6 +64,44 @@ describe("playerRepo.adminUpdate with a new Minecraft UUID", () => {
     expect(
       await launcherSessionService.resolveActiveSession(refreshToken),
     ).toBeNull();
+    expect(
+      await Q.auth.launcher.session.count({
+        playerMinecraftUuid: NEW_UUID,
+        revokedAt: null,
+      }),
+    ).toBe(0);
+  });
+
+  it("revokes the successor of a launcher refresh that was rotating during the move", async () => {
+    const { refreshToken, familyId } =
+      await launcherSessionService.createSession({ minecraftUuid: OLD_UUID });
+    const session =
+      await launcherSessionService.resolveActiveSession(refreshToken);
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    let markInserted = () => {};
+    const inserted = new Promise<void>((resolve) => (markInserted = resolve));
+
+    const rotation = db.inTransaction(async (tx) => {
+      await tx.auth.launcher.session.updateAll(
+        { revokedAt: new Date() },
+        { id: session!.id, revokedAt: null },
+      );
+      await tx.auth.launcher.session.create({
+        playerMinecraftUuid: OLD_UUID,
+        tokenHash: "successor-of-the-rotating-session",
+        familyId,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      });
+      markInserted();
+      await released;
+    });
+    await inserted;
+    const move = moveToRealAccount();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    release();
+    await Promise.all([rotation, move]);
+
     expect(
       await Q.auth.launcher.session.count({
         playerMinecraftUuid: NEW_UUID,

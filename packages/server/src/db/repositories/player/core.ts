@@ -143,13 +143,6 @@ export class PlayerRepository extends BasePlayerRepository {
         );
       }
 
-      if (signsOutLauncher) {
-        await tx.auth.launcher.session.updateAll(
-          { revokedAt: new Date() },
-          { playerMinecraftUuid: uuid, revokedAt: null },
-        );
-      }
-
       await tx.player.update({ minecraftUuid: uuid }, updates);
 
       if (relinkedTo) {
@@ -159,6 +152,13 @@ export class PlayerRepository extends BasePlayerRepository {
       if (newUuid !== uuid) {
         await tx.player.reassignMinecraftUuid(uuid, newUuid);
       }
+
+      const revokedLauncherSessions = signsOutLauncher
+        ? await tx.auth.launcher.session.updateAll(
+            { revokedAt: new Date() },
+            { playerMinecraftUuid: newUuid, revokedAt: null },
+          )
+        : 0;
 
       if (updates.minecraftUsername) {
         await tx.player.vote.linkUsername(updates.minecraftUsername, newUuid);
@@ -183,10 +183,16 @@ export class PlayerRepository extends BasePlayerRepository {
         }
       }
 
-      return await tx.player.get({ minecraftUuid: newUuid });
+      return {
+        player: await tx.player.get({ minecraftUuid: newUuid }),
+        revokedLauncherSessions,
+      };
     });
 
     if (signsOutLauncher) {
+      logger.info(
+        `Revoked ${updated.revokedLauncherSessions} launcher sessions of moved player ${oldPlayer.minecraftUsername}`,
+      );
       try {
         await denyLauncherPlayer(uuid);
       } catch (error) {
@@ -197,7 +203,7 @@ export class PlayerRepository extends BasePlayerRepository {
       }
     }
 
-    return updated;
+    return updated.player;
   }
 
   /** Dashboard stats: total/online counts, registration trends, balance aggregates. */
