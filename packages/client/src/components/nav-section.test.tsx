@@ -55,23 +55,20 @@ describe("NavSection", () => {
     expect(screen.getByRole("link", { name: "Admins" })).toBeTruthy();
   });
 
-  it.fails(
-    "marks only the page with the longest matching path as current",
-    () => {
-      renderSection("/owner/launcher/packs/12");
+  it("marks only the page with the longest matching path as current", () => {
+    renderSection("/owner/launcher/packs/12");
 
-      expect(
-        screen
-          .getByRole("link", { name: "Launcher packs" })
-          .getAttribute("aria-current"),
-      ).toBe("page");
-      expect(
-        screen
-          .getByRole("link", { name: "Launcher" })
-          .getAttribute("aria-current"),
-      ).toBeNull();
-    },
-  );
+    expect(
+      screen
+        .getByRole("link", { name: "Launcher packs" })
+        .getAttribute("aria-current"),
+    ).toBe("page");
+    expect(
+      screen
+        .getByRole("link", { name: "Launcher" })
+        .getAttribute("aria-current"),
+    ).toBeNull();
+  });
 
   it("does not treat a page that only shares a prefix as one of its own", () => {
     renderSection("/owner/adminsettings");
