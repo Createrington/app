@@ -75,6 +75,11 @@ export function ServerChat() {
   );
 
   const [messages, setMessages] = useState<CachedMessage[]>([]);
+  const [messagesServerId, setMessagesServerId] = useState(serverId);
+  if (messagesServerId !== serverId) {
+    setMessagesServerId(serverId);
+    setMessages([]);
+  }
   const [loading, setLoading] = useState(true);
 
   const [unreadCount, setUnreadCount] = useState(0);

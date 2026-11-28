@@ -260,43 +260,40 @@ describe("ServerChat", () => {
     expect(screen.getByText("Connected")).toBeTruthy();
   });
 
-  it.fails(
-    "does not carry one server's messages over to the next when its history does not arrive",
-    async () => {
-      const socket = fakeSocket();
-      socket.context.requestInitialData = vi.fn((serverId?: number) =>
-        Promise.resolve(
-          serverId === 1 ? historyOf([message("1", "survival only")]) : null,
-        ),
-      );
-      const { user } = renderWith(
-        <SidebarProvider>
-          <ServerChat />
-          <GoTo path="/chat/creative" />
-        </SidebarProvider>,
-        {
-          path: "/chat/survival",
-          route: "/chat/:serverSlug",
-          socket,
-          servers: [SURVIVAL, CREATIVE],
-          user: PLAYER,
-        },
-      );
-      await screen.findByText("survival only");
+  it("does not carry one server's messages over to the next when its history does not arrive", async () => {
+    const socket = fakeSocket();
+    socket.context.requestInitialData = vi.fn((serverId?: number) =>
+      Promise.resolve(
+        serverId === 1 ? historyOf([message("1", "survival only")]) : null,
+      ),
+    );
+    const { user } = renderWith(
+      <SidebarProvider>
+        <ServerChat />
+        <GoTo path="/chat/creative" />
+      </SidebarProvider>,
+      {
+        path: "/chat/survival",
+        route: "/chat/:serverSlug",
+        socket,
+        servers: [SURVIVAL, CREATIVE],
+        user: PLAYER,
+      },
+    );
+    await screen.findByText("survival only");
 
-      await user.click(
-        screen.getByRole("button", { name: "Go to /chat/creative" }),
-      );
+    await user.click(
+      screen.getByRole("button", { name: "Go to /chat/creative" }),
+    );
 
-      expect(
-        await screen.findByRole("heading", { name: "Creative" }),
-      ).toBeTruthy();
-      await waitFor(() =>
-        expect(socket.context.requestInitialData).toHaveBeenCalledTimes(2),
-      );
-      expect(await screen.findByText("No messages yet")).toBeTruthy();
-    },
-  );
+    expect(
+      await screen.findByRole("heading", { name: "Creative" }),
+    ).toBeTruthy();
+    await waitFor(() =>
+      expect(socket.context.requestInitialData).toHaveBeenCalledTimes(2),
+    );
+    expect(await screen.findByText("No messages yet")).toBeTruthy();
+  });
 
   it("says when the server is offline", async () => {
     renderChat({ path: "/chat/creative" });
