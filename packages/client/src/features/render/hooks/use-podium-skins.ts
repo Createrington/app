@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { loadSkin, randomPose } from "../skin-utils";
+import { loadSkin, randomPose } from "@/features/render/skin-utils";
 import type { RenderPodiumPlayer } from "@createrington/shared/render";
 
 export function usePodiumSkins(

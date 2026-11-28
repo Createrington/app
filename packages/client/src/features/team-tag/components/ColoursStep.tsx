@@ -3,8 +3,8 @@ import { ArrowLeftRight, Dices } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { randomColors, readsClearly } from "../random";
-import type { PlateDraft } from "../hooks/use-plate-draft";
+import { randomColors, readsClearly } from "@/features/team-tag/random";
+import type { PlateDraft } from "@/features/team-tag/hooks/use-plate-draft";
 import { ColorInput } from "./ColorInput";
 import { SectionLabel } from "./SectionLabel";
 

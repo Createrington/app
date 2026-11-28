@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "@/services/api/client";
-import { apiPath } from "../format";
+import { apiPath } from "@/features/admin/gallery/format";
 
 interface AuthedImageState {
   source: string;

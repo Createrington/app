@@ -3,8 +3,11 @@ import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { MentionMenu } from "./MentionMenu";
-import { useMentions } from "../hooks/use-mentions";
-import { readingColumnClass, type ChatLayout } from "../layout";
+import { useMentions } from "@/features/admin-chat/hooks/use-mentions";
+import {
+  readingColumnClass,
+  type ChatLayout,
+} from "@/features/admin-chat/layout";
 import { Spinner } from "@/components/ui/spinner";
 
 interface MessageInputProps {

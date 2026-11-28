@@ -5,7 +5,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { MinecraftAvatar } from "@/components/minecraft-avatar";
 import { SearchInput } from "@/components/search-input";
 import { Button } from "@/components/ui/button";
-import type { GalleryCredit } from "../format";
+import type { GalleryCredit } from "@/features/admin/gallery/format";
 import { useQuery } from "@tanstack/react-query";
 
 const MAX_CREDITS = 10;

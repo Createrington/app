@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PAGE_SIZE } from "../constants";
+import { PAGE_SIZE } from "@/features/workshop/constants";
 
 export function usePagination(key: string) {
   const [state, setState] = useState({ key, count: PAGE_SIZE });

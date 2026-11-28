@@ -9,14 +9,14 @@ import {
   OUTPUT_MODES,
   RENDER_VIEWS,
   WORDMARK_LAYERS,
-} from "../engine/settings";
+} from "@/features/admin/tools/title-generator/engine/settings";
 import type {
   MinecraftMode,
   OutputSettings,
   RenderSettings,
   TextType,
   TitleLayer,
-} from "../engine/types";
+} from "@/features/admin/tools/title-generator/engine/types";
 
 const STORAGE_KEY = "title-generator-project";
 const STORAGE_VERSION = 1;

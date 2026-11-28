@@ -6,9 +6,9 @@ import { useMutationToast } from "@/hooks/use-mutation-toast";
 import { SearchInput } from "@/components/search-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ClearButton } from "../../components/ClearButton";
-import { ProjectThumb } from "../../components/ProjectThumb";
-import { formatDownloads } from "../../format";
+import { ClearButton } from "@/features/workshop/components/ClearButton";
+import { ProjectThumb } from "@/features/workshop/components/ProjectThumb";
+import { formatDownloads } from "@/features/workshop/format";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Spinner } from "@/components/ui/spinner";
 

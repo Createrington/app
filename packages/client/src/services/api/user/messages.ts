@@ -2,7 +2,7 @@ import type {
   SendMessageResponse,
   SendMessageBody,
 } from "@createrington/shared/api";
-import { api } from "../client";
+import { api } from "@/services/api/client";
 
 export const messagesApi = {
   async send(

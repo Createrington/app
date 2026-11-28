@@ -5,7 +5,10 @@ import { useStickToBottom } from "@/hooks/use-stick-to-bottom";
 import { cn } from "@/lib/utils";
 import { MessageRow } from "./MessageRow";
 import { TypingIndicator } from "./TypingIndicator";
-import { readingColumnClass, type ChatLayout } from "../layout";
+import {
+  readingColumnClass,
+  type ChatLayout,
+} from "@/features/admin-chat/layout";
 import type { ChatMessage } from "@createrington/shared/admin-chat";
 
 interface MessageListProps {

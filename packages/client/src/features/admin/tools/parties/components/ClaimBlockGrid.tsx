@@ -5,7 +5,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { chunkBluemapUrl } from "@/lib/minecraft";
-import type { ClaimBlock } from "../claims";
+import type { ClaimBlock } from "@/features/admin/tools/parties/claims";
 
 const CELL_PX = 22;
 const GAP = 0.1;

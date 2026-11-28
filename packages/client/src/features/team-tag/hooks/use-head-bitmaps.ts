@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { bitmapOf, headOf, type Bitmap } from "../render/assets";
+import {
+  bitmapOf,
+  headOf,
+  type Bitmap,
+} from "@/features/team-tag/render/assets";
 import { cachedImage } from "./use-loaded-image";
 
 export function useHeadBitmaps(urls: readonly string[]): Map<string, Bitmap> {

@@ -2,7 +2,7 @@ import { ExternalLink, ImageOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { useAuthedImage } from "../hooks/use-authed-image";
+import { useAuthedImage } from "@/features/admin/gallery/hooks/use-authed-image";
 
 interface SubmissionImageProps {
   source: string | null;

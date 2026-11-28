@@ -2,10 +2,13 @@ import { useRef } from "react";
 import { ImageUp, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToastActions } from "@/hooks/use-toast";
-import { assetUrl, thumbnailPath } from "../engine/assets";
-import { readFileAsDataUrl } from "../engine/canvas";
-import type { OverlaySource } from "../engine/types";
-import { useFontTextures } from "../hooks/use-title-assets";
+import {
+  assetUrl,
+  thumbnailPath,
+} from "@/features/admin/tools/title-generator/engine/assets";
+import { readFileAsDataUrl } from "@/features/admin/tools/title-generator/engine/canvas";
+import type { OverlaySource } from "@/features/admin/tools/title-generator/engine/types";
+import { useFontTextures } from "@/features/admin/tools/title-generator/hooks/use-title-assets";
 import { ChoiceField } from "@/components/choice-field";
 import {
   AssetGrid,

@@ -1,4 +1,7 @@
-import { tileableSource, useImageSize } from "../hooks/use-title-assets";
+import {
+  tileableSource,
+  useImageSize,
+} from "@/features/admin/tools/title-generator/hooks/use-title-assets";
 import {
   BlendField,
   ColourField,

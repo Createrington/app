@@ -1,6 +1,11 @@
 import { PlayerLabel } from "@/components/player-label";
 import { formatRelativeDate } from "@/lib/format";
-import { aspectRatio, altText, creditName, type GalleryItem } from "../format";
+import {
+  aspectRatio,
+  altText,
+  creditName,
+  type GalleryItem,
+} from "@/features/gallery/format";
 
 interface GalleryTileProps {
   item: GalleryItem;

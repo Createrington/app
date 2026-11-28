@@ -8,12 +8,15 @@ import { EmptyState } from "./EmptyState";
 import { MessageInput } from "./MessageInput";
 import { MessageList } from "./MessageList";
 import { ModelChip } from "./ModelChip";
-import { readingColumnClass, type ChatLayout } from "../layout";
+import {
+  readingColumnClass,
+  type ChatLayout,
+} from "@/features/admin-chat/layout";
 import type {
   AdminChatModel,
   ChatMessage,
 } from "@createrington/shared/admin-chat";
-import { DEFAULT_ADMIN_CHAT_MODEL } from "../types";
+import { DEFAULT_ADMIN_CHAT_MODEL } from "@/features/admin-chat/types";
 import { Spinner } from "@/components/ui/spinner";
 
 const DOCKED_WIDTH_REM = 24;

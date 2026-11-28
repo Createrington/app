@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { modInitials } from "../format";
+import { modInitials } from "@/features/workshop/format";
 
 export function ProjectThumb({
   name,

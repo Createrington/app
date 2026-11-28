@@ -10,7 +10,7 @@ import {
   dependencyIsCovered,
 } from "@/features/workshop/format";
 import { REQUIRED_DEPENDENCY } from "@createrington/shared/workshop";
-import type { AdminWorkshopMod } from "../types";
+import type { AdminWorkshopMod } from "@/features/admin/workshop/workshop-admin-detail/types";
 
 export function DependencyCell({ mod }: { mod: AdminWorkshopMod }) {
   const required = mod.dependencies.filter(

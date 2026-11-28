@@ -24,7 +24,7 @@ import {
   COOLDOWN_OPTIONS,
   DURATION_OPTIONS,
   ENTRY_MODE_OPTIONS,
-} from "../format";
+} from "@/features/admin/tools/prompts/format";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Textarea } from "@/components/ui/textarea";
 
