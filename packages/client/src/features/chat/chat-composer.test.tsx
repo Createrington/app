@@ -48,12 +48,11 @@ function renderComposer(
   user: User | null = PLAYER,
 ) {
   const rendered = renderWith(<ChatComposer serverId={serverId} />, { user });
-  const buttons = screen.getAllByRole("button");
   return {
     ...rendered,
     box: screen.getByRole("textbox"),
-    attach: buttons[0],
-    send: buttons[buttons.length - 1],
+    attach: screen.getByRole("button", { name: "Attach an image" }),
+    send: screen.getByRole("button", { name: "Send message" }),
     fileInput:
       rendered.container.querySelector<HTMLInputElement>('input[type="file"]')!,
   };
@@ -154,7 +153,7 @@ describe("ChatComposer", () => {
     expect(screen.getByRole("img", { name: "preview" })).toBeTruthy();
     expect(screen.getByText("0.0MB")).toBeTruthy();
     expect(send).toHaveProperty("disabled", false);
-    await user.click(screen.getAllByRole("button")[0]);
+    await user.click(screen.getByRole("button", { name: "Remove image" }));
 
     expect(screen.queryByRole("img", { name: "preview" })).toBeNull();
   });

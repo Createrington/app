@@ -51,6 +51,14 @@ describe("PlayerListPanel", () => {
     expect(screen.getByText("No players online")).toBeTruthy();
   });
 
+  it("closes from its close button", async () => {
+    const { user, onClose } = renderPanel([]);
+
+    await user.click(screen.getByRole("button", { name: "Close player list" }));
+
+    expect(onClose).toHaveBeenCalled();
+  });
+
   it("closes on Escape while open", async () => {
     const { user, onClose } = renderPanel([]);
 

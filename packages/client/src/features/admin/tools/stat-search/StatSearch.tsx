@@ -215,6 +215,7 @@ export function StatSearch() {
               >
                 {itemInput && (
                   <button
+                    aria-label="Clear item"
                     type="button"
                     onClick={handleClearItem}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"

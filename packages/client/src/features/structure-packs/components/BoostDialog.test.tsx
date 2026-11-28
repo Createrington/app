@@ -25,9 +25,10 @@ function costOf(label: string) {
 }
 
 function stepButtons() {
-  return screen
-    .getAllByRole("button")
-    .filter((button) => button.textContent === "");
+  return [
+    screen.getByRole("button", { name: "Fewer units" }),
+    screen.getByRole("button", { name: "More units" }),
+  ];
 }
 
 function renderDialog(

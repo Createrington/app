@@ -110,6 +110,7 @@ export function BoostDialog({
             </Label>
             <div className="flex items-center gap-2">
               <Button
+                aria-label="Fewer units"
                 variant="outline"
                 size="icon"
                 className="size-8 border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white disabled:opacity-40"
@@ -127,6 +128,7 @@ export function BoostDialog({
                 className="w-20 border-white/15 bg-white/5 text-center font-mono text-white"
               />
               <Button
+                aria-label="More units"
                 variant="outline"
                 size="icon"
                 className="size-8 border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white disabled:opacity-40"

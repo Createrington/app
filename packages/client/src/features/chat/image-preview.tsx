@@ -21,6 +21,7 @@ export function ImagePreview({
         className="h-20 w-20 rounded-lg object-cover ring-1 ring-border"
       />
       <button
+        aria-label="Remove image"
         onClick={onRemove}
         className="absolute -right-2 -top-2 rounded-full bg-destructive p-1 transition-colors hover:bg-destructive/90"
       >

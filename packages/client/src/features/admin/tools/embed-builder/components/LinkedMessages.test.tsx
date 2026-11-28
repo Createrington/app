@@ -100,7 +100,9 @@ describe("LinkedMessages", () => {
     });
     await screen.findByText("Linked Messages (2)");
 
-    await user.click(screen.getAllByRole("button")[0]);
+    await user.click(
+      screen.getAllByRole("button", { name: "Update this message" })[0],
+    );
 
     expect(await screen.findByText("Linked message updated")).toBeTruthy();
     expect(backend.inputsOf("admin.embeds.presets.links.update")).toEqual([
@@ -117,7 +119,9 @@ describe("LinkedMessages", () => {
     const { backend, user } = renderLinks({}, validate);
     await screen.findByText("Linked Messages (2)");
 
-    await user.click(screen.getAllByRole("button")[0]);
+    await user.click(
+      screen.getAllByRole("button", { name: "Update this message" })[0],
+    );
 
     expect(validate).toHaveBeenCalledOnce();
     expect(backend.inputsOf("admin.embeds.presets.links.update")).toEqual([]);
@@ -134,7 +138,9 @@ describe("LinkedMessages", () => {
     });
     await screen.findByText("#Server Rules");
 
-    await user.click(screen.getAllByRole("button")[1]);
+    await user.click(
+      screen.getAllByRole("button", { name: "Unlink this message" })[0],
+    );
     expect(await screen.findByText(/Currently linked in/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Unlink" }));
 
@@ -154,7 +160,9 @@ describe("LinkedMessages", () => {
     });
     await screen.findByText("Linked Messages (2)");
 
-    await user.click(screen.getAllByRole("button")[0]);
+    await user.click(
+      screen.getAllByRole("button", { name: "Update this message" })[0],
+    );
 
     expect(await screen.findByText("Message no longer exists")).toBeTruthy();
   });

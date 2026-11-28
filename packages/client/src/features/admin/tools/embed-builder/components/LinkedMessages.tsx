@@ -94,6 +94,7 @@ export function LinkedMessages({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
+                      aria-label="Update this message"
                       type="button"
                       variant="ghost"
                       size="sm"
@@ -119,6 +120,7 @@ export function LinkedMessages({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
+                      aria-label="Unlink this message"
                       type="button"
                       variant="ghost"
                       size="sm"

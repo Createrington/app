@@ -106,8 +106,7 @@ describe("MessageRow", () => {
     await user.click(screen.getAllByRole("img", { name: "base.png" })[1]);
     expect(screen.getAllByRole("img", { name: "base.png" })).toHaveLength(2);
 
-    const buttons = screen.getAllByRole("button");
-    await user.click(buttons[buttons.length - 1]);
+    await user.click(screen.getByRole("button", { name: "Close image" }));
 
     expect(screen.getAllByRole("img", { name: "base.png" })).toHaveLength(1);
   });

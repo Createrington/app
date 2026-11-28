@@ -106,6 +106,18 @@ describe("StatSearch", () => {
     ).toMatchObject({ item: "minecraft:stick" });
   });
 
+  it("clears the typed item", async () => {
+    const { user } = renderPage({
+      "admin.players.minecraftStats.searchItems": [],
+    });
+    const input = screen.getByPlaceholderText(SEARCH_PLACEHOLDER);
+
+    await user.type(input, "stick");
+    await user.click(screen.getByRole("button", { name: "Clear item" }));
+
+    expect(input).toHaveProperty("value", "");
+  });
+
   it("adds and removes categories but always keeps one", async () => {
     const { user, backend } = renderPage({
       "admin.players.minecraftStats.searchItems": [],

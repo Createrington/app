@@ -84,12 +84,6 @@ function fakeActions(): PresetActions {
   };
 }
 
-function menuTriggersIn(element: HTMLElement) {
-  return within(element)
-    .getAllByRole("button")
-    .filter((button) => button.getAttribute("aria-haspopup") === "menu");
-}
-
 function renderSidebar({
   isDirty = false,
   answers = {},
@@ -250,11 +244,7 @@ describe("PresetSidebar", () => {
     const row = (await screen.findByRole("button", { name: "Rules by Alex" }))
       .parentElement!;
 
-    const [duplicate] = within(row)
-      .getAllByRole("button")
-      .filter((button) => !button.hasAttribute("aria-haspopup"))
-      .slice(1);
-    await user.click(duplicate);
+    await user.click(within(row).getByRole("button", { name: "Duplicate" }));
 
     expect(actions.handleDuplicatePreset).toHaveBeenCalledWith(
       expect.objectContaining({ id: 4, name: "Rules" }),
@@ -267,7 +257,9 @@ describe("PresetSidebar", () => {
     const row = (await screen.findByRole("button", { name: "Rules by Alex" }))
       .parentElement!;
 
-    await user.click(menuTriggersIn(row)[0]);
+    await user.click(
+      within(row).getByRole("button", { name: "Preset actions" }),
+    );
     await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
     expect(
       await screen.findByText(/This action cannot be undone/),
@@ -305,7 +297,11 @@ describe("PresetSidebar", () => {
     const { user, actions } = renderSidebar();
     const info = await screen.findByRole("button", { name: "Info1" });
 
-    await user.click(menuTriggersIn(info.parentElement!)[0]);
+    await user.click(
+      within(info.parentElement!).getByRole("button", {
+        name: "Category actions",
+      }),
+    );
     await user.click(await screen.findByRole("menuitem", { name: "Rename" }));
     const input = await screen.findByRole("textbox", { name: "Category name" });
     const rename = screen.getByRole("button", { name: "Rename" });
@@ -326,7 +322,11 @@ describe("PresetSidebar", () => {
     const { user, actions } = renderSidebar();
     const info = await screen.findByRole("button", { name: "Info1" });
 
-    await user.click(menuTriggersIn(info.parentElement!)[0]);
+    await user.click(
+      within(info.parentElement!).getByRole("button", {
+        name: "Category actions",
+      }),
+    );
     await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
     expect(
       await screen.findByText(

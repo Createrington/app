@@ -125,6 +125,7 @@ export function PlayerListPanel({
         )}
 
         <button
+          aria-label="Close player list"
           type="button"
           onClick={onClose}
           className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"

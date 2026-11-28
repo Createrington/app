@@ -246,11 +246,12 @@ describe("ServerChat", () => {
     const { user } = renderChat();
     await screen.findByText("No messages yet");
 
-    await user.click(screen.getByRole("button", { name: "Show player list" }));
+    const toggle = screen.getByRole("button", { name: "Show player list" });
+    await user.click(toggle);
 
     expect(
-      screen.getByRole("button", { name: "Close player list" }),
-    ).toBeTruthy();
+      screen.getAllByRole("button", { name: "Close player list" }),
+    ).toContain(toggle);
   });
 
   it("shows an empty chat when the history does not arrive", async () => {

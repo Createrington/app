@@ -135,6 +135,7 @@ export function ImageFullscreen({
       onClick={onClose}
     >
       <button
+        aria-label="Close image"
         onClick={onClose}
         className="absolute right-4 top-4 rounded-full bg-sidebar-accent p-2 backdrop-blur-sm transition-colors hover:bg-sidebar-accent/80"
       >
