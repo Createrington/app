@@ -75,10 +75,12 @@ describe("BoostDialog", () => {
     expect(costOf("Total cost")).toBe("$150");
 
     fireEvent.change(units, { target: { value: "500" } });
+    fireEvent.blur(units);
     expect(units).toHaveProperty("value", "100");
     expect(more).toHaveProperty("disabled", true);
 
     fireEvent.change(units, { target: { value: "0" } });
+    fireEvent.blur(units);
     expect(units).toHaveProperty("value", "1");
   });
 
@@ -94,7 +96,7 @@ describe("BoostDialog", () => {
     expect(confirm).toHaveProperty("disabled", true);
   });
 
-  it.fails("lets the player clear the units and type a new count", async () => {
+  it("lets the player clear the units and type a new count", async () => {
     const { user } = renderDialog({ "user.account.balance": balance(1_000) });
     const units = screen.getByRole("spinbutton");
 
