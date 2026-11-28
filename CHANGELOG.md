@@ -1,3 +1,27 @@
+## v1.84.0 (2026-11-28)
+
+### @createrington/server (1.83.3 → 1.84.0)
+- [add] Add the file size to launcher releases: the publish endpoint accepts an optional `size` in bytes, stored in the new `launcher_release.size` column (migration `0106`) and returned as `size` in the update answer so the launcher can refuse a larger download; a release whose size differs from the `Content-Length` its download URL announces on the HEAD check is refused with `SIZE_MISMATCH`
+- [fix] Fix a player staying signed in to the launcher after an admin moves them to another Minecraft account: changing the Minecraft UUID (not only the Discord ID) now revokes the player's launcher sessions inside the update transaction, so a concurrent refresh cannot keep one alive, and denies the access tokens issued under the old UUID
+- [fix] Fix tRPC input validation failures answering with a generic message: the error now carries the schema's own message (for example the accepted forms of a player ID), and an invalid player ID is reported as a validation issue instead of being thrown from the transform
+- [security] Cap tRPC requests at a 1 MiB body and 50 calls per batch; the client splits its batches at the same shared limit
+- [chore] Run on pnpm 12.23.0 with the Node runtime pinned to `^26.13.1` through `devEngines`, set up the pinned pnpm in the deploy workflows with `pnpm/action-setup` instead of `npm install -g pnpm`, bump `@types/node` to 26 and install the tRPC agent skills
+
+### @createrington/client (0.2.103 → 0.2.104)
+- [fix] Fix server chat keeping the previous server's messages, unread count and highlights after switching servers
+- [fix] Fix the admin player header always showing zero strikes; it now shows the active strike count
+- [fix] Fix a lifted temporary ban showing a relative expiry instead of the date it expired
+- [fix] Fix a strike being issued with a description of only spaces
+- [fix] Fix the boost dialog snapping the units back to 1 while clearing the field, so a player can type a new count
+- [fix] Fix iPhone and Android sessions in Settings being named after the wrong system
+- [fix] Fix the changelog search not matching when the query has surrounding spaces, and "1 entries" in a prompt's entry limit
+- [fix] Fix screen readers announcing every matching sidebar link as current instead of only the open page, and name the icon-only buttons of chat, the embed builder, auto messages, stat search and boosts
+- [refactor] Import through the `@/` alias instead of parent-relative paths, match the leaderboard placeholder by its tRPC query key, and leave a prompt's max entries range to the field's own validation
+- [chore] Add a jsdom test harness (Testing Library, mocked backend and socket) with tests next to each file, covering the shared components, lib, services, hooks, contexts and every page; declare `@trpc/server` as a dev dependency
+
+### @createrington/shared (1.19.2 → 1.19.3)
+- [add] Add `TRPC_MAX_BATCH_SIZE` under `@createrington/shared/trpc`, the batch limit both the server and the client apply
+
 ## v1.83.3 (2026-11-27)
 
 ### @createrington/server (1.83.2 → 1.83.3)
