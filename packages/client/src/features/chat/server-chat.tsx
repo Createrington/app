@@ -75,17 +75,20 @@ export function ServerChat() {
   );
 
   const [messages, setMessages] = useState<CachedMessage[]>([]);
-  const [messagesServerId, setMessagesServerId] = useState(serverId);
-  if (messagesServerId !== serverId) {
-    setMessagesServerId(serverId);
-    setMessages([]);
-  }
   const [loading, setLoading] = useState(true);
 
   const [unreadCount, setUnreadCount] = useState(0);
   const [highlightedMessages, setHighlightedMessages] = useState<Set<string>>(
     new Set(),
   );
+
+  const [messagesServerId, setMessagesServerId] = useState(serverId);
+  if (messagesServerId !== serverId) {
+    setMessagesServerId(serverId);
+    setMessages([]);
+    setUnreadCount(0);
+    setHighlightedMessages(new Set());
+  }
 
   const [playerListOpen, setPlayerListOpen] = useState(false);
 

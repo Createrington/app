@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   MessageSource,
@@ -102,6 +102,15 @@ function renderChat({
 function GoTo({ path }: { path: string }) {
   const navigate = useNavigate();
   return <button onClick={() => void navigate(path)}>Go to {path}</button>;
+}
+
+function scrollUpFrom(element: HTMLElement) {
+  vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(1000);
+  vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(200);
+  for (let el: HTMLElement | null = element; el; el = el.parentElement) {
+    el.scrollTop = 0;
+    fireEvent.scroll(el);
+  }
 }
 
 function pushUpdate(socket: FakeSocket, payload: unknown) {
@@ -294,6 +303,44 @@ describe("ServerChat", () => {
       expect(socket.context.requestInitialData).toHaveBeenCalledTimes(2),
     );
     expect(await screen.findByText("No messages yet")).toBeTruthy();
+  });
+
+  it("leaves the unread messages of one server behind when switching to the next", async () => {
+    const socket = fakeSocket();
+    socket.context.requestInitialData = vi.fn((serverId?: number) =>
+      Promise.resolve(
+        serverId === 1 ? historyOf([message("1", "survival only")]) : null,
+      ),
+    );
+    renderWith(
+      <SidebarProvider>
+        <ServerChat />
+        <GoTo path="/chat/creative" />
+      </SidebarProvider>,
+      {
+        path: "/chat/survival",
+        route: "/chat/:serverSlug",
+        socket,
+        servers: [SURVIVAL, CREATIVE],
+        user: PLAYER,
+      },
+    );
+    scrollUpFrom(await screen.findByText("survival only"));
+    pushUpdate(socket, {
+      serverId: 1,
+      type: "new",
+      message: message("2", "while scrolled up"),
+    });
+    expect(await screen.findByText("New messages")).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Go to /chat/creative" }),
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Creative" }),
+    ).toBeTruthy();
+    expect(screen.queryByText("New messages")).toBeNull();
   });
 
   it("says when the server is offline", async () => {
