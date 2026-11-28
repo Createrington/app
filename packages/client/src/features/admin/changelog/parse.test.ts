@@ -180,6 +180,22 @@ describe("filterSections", () => {
     ]);
   });
 
+  it("ignores spaces around the search", () => {
+    expect(
+      filterSections(sections, {
+        packageName: "all",
+        bump: "all",
+        search: "  ban ",
+      }),
+    ).toEqual(
+      filterSections(sections, {
+        packageName: "all",
+        bump: "all",
+        search: "ban",
+      }),
+    );
+  });
+
   it("keeps only releases of the chosen bump", () => {
     expect(
       filterSections(sections, {
