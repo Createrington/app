@@ -29,6 +29,14 @@ import {
 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 
+function osOf(ua: string): string {
+  const ios = ua.match(/(?:iPhone|iPad|CPU) OS ([\d_]+)/);
+  if (ios) return `iOS ${ios[1].replace(/_/g, ".")}`;
+  const android = ua.match(/Android [\d.]+/);
+  if (android) return android[0];
+  return ua.match(/(Windows|Mac OS X|Linux)[\s/]?[\d._]*/)?.[0].trim() ?? "";
+}
+
 function parseUserAgent(ua: string | null): {
   label: string;
   icon: typeof Monitor;
@@ -38,8 +46,7 @@ function parseUserAgent(ua: string | null): {
   const browser =
     ua.match(/(Chrome|Firefox|Safari|Edge|Opera)\/[\d.]+/)?.[0] ??
     "Unknown browser";
-  const os =
-    ua.match(/(Windows|Mac OS X|Linux|Android|iOS)[\s/]?[\d._]*/)?.[0] ?? "";
+  const os = osOf(ua);
   return {
     label: `${browser}${os ? ` — ${os}` : ""}`,
     icon: isMobile ? Smartphone : Monitor,

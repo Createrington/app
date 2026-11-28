@@ -115,6 +115,35 @@ describe("Settings", () => {
     expect(screen.getByText("(2)")).toBeTruthy();
   });
 
+  it("names a phone by its own system", async () => {
+    renderWith(<Settings />, {
+      user: PLAYER,
+      answers: answersWith({
+        "user.account.sessions": [
+          {
+            ...DESKTOP,
+            id: 13,
+            userAgent:
+              "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 Version/17.4 Mobile/15E148 Safari/604.1",
+          },
+          {
+            ...DESKTOP,
+            id: 14,
+            userAgent:
+              "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/124.0.0.0 Mobile Safari/537.36",
+          },
+        ],
+      }),
+    });
+
+    expect(
+      await screen.findByText(/^Safari\/604\.1 \S iOS 17\.4$/),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/^Chrome\/124\.0\.0\.0 \S Android 14$/),
+    ).toBeTruthy();
+  });
+
   it("hides the session IP until the player reveals it", async () => {
     const { user } = renderWith(<Settings />, {
       user: PLAYER,
