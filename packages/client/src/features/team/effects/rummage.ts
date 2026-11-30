@@ -64,16 +64,34 @@ const FINDS = [
 const ITEM_SIZE = 10;
 
 const CROUCH = joints({
-  headX: 0.55,
-  bodyX: 0.55,
-  leftArmX: -1.3,
-  leftArmZ: 0.15,
-  rightArmX: -1.3,
-  rightArmZ: -0.15,
-  leftLegX: -0.7,
-  rightLegX: -0.7,
-  posY: -3.2,
+  headX: 0.5,
+  bodyX: 0.4538,
+  leftArmX: -0.8,
+  leftArmZ: 0.1,
+  rightArmX: -0.8,
+  rightArmZ: -0.1,
 });
+
+const SNEAK_SHIFT = 3.45;
+const SNEAK_BODY_Y = 2.1037;
+const SNEAK_BODY_Z = 1.3256;
+const SNEAK_HEAD_Y = 3.6183;
+const SNEAK_ARM_Y = 2.5394;
+const SNEAK_ARM_Z = 3.6183;
+
+function sneak(player: PlayerObject, weight: number): void {
+  const skin = player.skin;
+  skin.body.position.y = -6 - SNEAK_BODY_Y * weight;
+  skin.body.position.z = (SNEAK_BODY_Z - SNEAK_SHIFT) * weight;
+  skin.head.position.y = -SNEAK_HEAD_Y * weight;
+  for (const arm of [skin.leftArm, skin.rightArm]) {
+    arm.position.y = -2 - SNEAK_ARM_Y * weight;
+    arm.position.z = (SNEAK_ARM_Z - SNEAK_SHIFT) * weight;
+  }
+  for (const leg of [skin.leftLeg, skin.rightLeg]) {
+    leg.position.z = -0.1 - SNEAK_SHIFT * weight;
+  }
+}
 
 const FOUND = joints({
   headX: -0.35,
@@ -93,6 +111,8 @@ export class RummageEffect extends TeamEffect {
   private lastSparkle = 0;
   private found = false;
   private stopPose: Pose | null = null;
+  private crouch = 0;
+  private stopCrouch = 0;
   private stoppedNow: number | null = null;
   private painting = true;
   private readonly item = new Image();
@@ -114,6 +134,7 @@ export class RummageEffect extends TeamEffect {
 
   protected onStop(): void {
     this.stopPose = capturePose(this.viewer.playerObject);
+    this.stopCrouch = this.crouch;
     this.stoppedNow ??= performance.now();
     stage.blur(this.username);
   }
@@ -152,6 +173,8 @@ export class RummageEffect extends TeamEffect {
     pose.posY += bump(span(time, DIG_END, DIG_END + FOUND_SECONDS)) * 1.6;
     pose.headY += Math.sin(time * 1.8) * 0.12 * found;
     applyJoints(player, pose);
+    this.crouch = crouch;
+    sneak(player, crouch);
 
     if (digging > 0.6) this.dig();
     if (time >= DIG_END + 0.1 && !this.found) this.reveal();
@@ -160,7 +183,9 @@ export class RummageEffect extends TeamEffect {
 
   private comeBack(player: PlayerObject): void {
     const t = span(this.progress - (this.stoppedAt ?? 0), 0, RETURN_SECONDS);
-    if (this.stopPose) mixToRest(player, this.stopPose, easeInOutCubic(t));
+    const eased = easeInOutCubic(t);
+    if (this.stopPose) mixToRest(player, this.stopPose, eased);
+    sneak(player, this.stopCrouch * (1 - eased));
     if (t >= 1) this.finish();
   }
 
