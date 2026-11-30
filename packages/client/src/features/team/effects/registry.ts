@@ -1,7 +1,6 @@
 import astronautSkinUrl from "@/assets/skins/astronaut.png";
 import hulkSkinUrl from "@/assets/skins/hulk.png";
 import type { HoverAnimation } from "@/features/team/data";
-import { AgentSwarmEffect } from "./agents";
 import type { TeamEffect, EffectContext } from "./core/effect";
 import { loadSkinPixels } from "./core/skin-dissolve";
 import { ExplodeEffect } from "./explode";
@@ -11,6 +10,7 @@ import { HulkEffect } from "./hulk";
 import { JetpackEffect } from "./jetpack";
 import { MoonwalkEffect } from "./moonwalk";
 import { NukeEffect } from "./nuke";
+import { RummageEffect } from "./rummage";
 import { VoidEffect } from "./void";
 
 export function createEffect(
@@ -32,8 +32,8 @@ export function createEffect(
       return new HeadKickEffect(context);
     case "explode":
       return new ExplodeEffect(context);
-    case "agents":
-      return new AgentSwarmEffect(context);
+    case "rummage":
+      return new RummageEffect(context);
     case "void":
       return new VoidEffect(context);
   }
