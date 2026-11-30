@@ -220,7 +220,7 @@ export function OwnerLauncherPacks() {
         description={PAGE_COPY.description}
         actions={
           <Button onClick={() => setAdding(true)}>
-            <Package className="mr-2 size-4" />
+            <Package className="size-4" />
             Offer
           </Button>
         }

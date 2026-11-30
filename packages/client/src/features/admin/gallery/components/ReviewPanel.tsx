@@ -237,7 +237,7 @@ export function ReviewPanel({
                 disabled={busy || !rewardValid}
                 onClick={() => setApproveOpen(true)}
               >
-                <Check className="mr-2 size-4" />
+                <Check className="size-4" />
                 Approve
               </Button>
               <Button
@@ -246,7 +246,7 @@ export function ReviewPanel({
                 disabled={busy}
                 onClick={() => setRejectOpen(true)}
               >
-                <X className="mr-2 size-4" />
+                <X className="size-4" />
                 Reject
               </Button>
             </div>

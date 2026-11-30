@@ -137,11 +137,11 @@ export function AdminPlanning() {
               variant="outline"
               onClick={() => setSubcategoriesOpen(true)}
             >
-              <Tags className="mr-2 size-4" />
+              <Tags className="size-4" />
               Subcategories
             </Button>
             <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="mr-2 size-4" />
+              <Plus className="size-4" />
               Add
             </Button>
           </>
@@ -289,12 +289,7 @@ export function AdminPlanning() {
           icon={Lightbulb}
           message="No plans yet"
           hint="Write down the first idea, problem or open question."
-        >
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="mr-2 size-4" />
-            Add
-          </Button>
-        </EmptyState>
+        />
       ) : items.length === 0 ? (
         <EmptyState icon={SearchX} message="No plans match these filters" />
       ) : (

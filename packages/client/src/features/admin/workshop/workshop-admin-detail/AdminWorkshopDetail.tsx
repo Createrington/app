@@ -231,11 +231,11 @@ export function AdminWorkshopDetail() {
               </SelectContent>
             </Select>
             <Button variant="outline" onClick={() => setSettingsOpen(true)}>
-              <Settings2 className="mr-2 size-4" />
+              <Settings2 className="size-4" />
               Settings
             </Button>
             <Button onClick={() => setAddOpen(true)}>
-              <PackagePlus className="mr-2 size-4" />
+              <PackagePlus className="size-4" />
               Add Projects
             </Button>
           </>

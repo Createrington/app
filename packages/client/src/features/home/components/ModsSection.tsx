@@ -21,7 +21,7 @@ export function ModsSection() {
               rel="noopener noreferrer"
             >
               Full modlist
-              <ExternalLink className="ml-2" />
+              <ExternalLink />
             </a>
           </Button>
         </div>

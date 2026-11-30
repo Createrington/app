@@ -74,7 +74,7 @@ function TemplateField({
           disabled={isPreset}
           onClick={() => onChange(preset)}
         >
-          <RotateCcw className="mr-1 size-3" />
+          <RotateCcw className="size-3" />
           Reset
         </Button>
       </div>
@@ -384,7 +384,7 @@ function MaintenanceSettingsForm({
           loading={pushMutation.isPending}
           onClick={() => pushMutation.mutate({ serverId })}
         >
-          <RefreshCw className="mr-1.5 size-3.5" />
+          <RefreshCw className="size-3.5" />
           Push
         </Button>
         <Button variant="ghost" onClick={onClose}>

@@ -161,7 +161,7 @@ export function ExemptionsCard() {
                 className="min-w-[85px]"
                 loading={addExemption.isPending}
               >
-                <Plus className="mr-2 size-4" />
+                <Plus className="size-4" />
                 Add
               </Button>
             </form>

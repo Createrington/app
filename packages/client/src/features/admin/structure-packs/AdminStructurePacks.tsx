@@ -305,11 +305,11 @@ export function AdminStructurePacks() {
               onClick={handleImport}
               disabled={importMutation.isPending}
             >
-              <Upload className="mr-2 size-4" />
+              <Upload className="size-4" />
               Import
             </Button>
             <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="mr-2 size-4" />
+              <Plus className="size-4" />
               Add
             </Button>
           </HeaderActions>
@@ -366,14 +366,7 @@ export function AdminStructurePacks() {
                 ? "No structure packs yet"
                 : "No packs match your filters"
             }
-          >
-            {packs.length === 0 && (
-              <Button onClick={() => setCreateOpen(true)}>
-                <Plus className="mr-2 size-4" />
-                Add
-              </Button>
-            )}
-          </EmptyState>
+          />
         ) : (
           <CardContent className="px-0">
             <DataTable

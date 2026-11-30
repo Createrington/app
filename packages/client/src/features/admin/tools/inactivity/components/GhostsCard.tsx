@@ -156,7 +156,7 @@ export function GhostsCard({ canMutate }: { canMutate: boolean }) {
                 >
                   <RefreshCw
                     className={cn(
-                      "mr-2 size-4",
+                      "size-4",
                       refreshGhosts.isPending && "animate-spin",
                     )}
                   />

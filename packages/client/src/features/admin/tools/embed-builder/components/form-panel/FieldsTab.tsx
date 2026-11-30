@@ -86,7 +86,7 @@ export function FieldsTab({ data, set, focused, setFocused }: TabProps) {
             disabled={full}
             onClick={add}
           >
-            <Plus className="mr-1 size-3" />
+            <Plus className="size-3" />
             Add field
           </Button>
         }
@@ -97,12 +97,7 @@ export function FieldsTab({ data, set, focused, setFocused }: TabProps) {
           icon={Rows3}
           message="No fields yet"
           hint="Fields are name/value rows shown below the description. Use them for structured info like server stats, links, or rules."
-        >
-          <Button variant="outline" size="sm" onClick={add}>
-            <Plus className="mr-1 size-3.5" />
-            Add field
-          </Button>
-        </EmptyState>
+        />
       )}
 
       <DndContext

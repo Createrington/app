@@ -485,7 +485,7 @@ export function AdminDashboard() {
               onClick={() => navigate("/admin/waitlist")}
             >
               Manage
-              <ArrowRight className="ml-1 size-3.5" />
+              <ArrowRight className="size-3.5" />
             </Button>
           </CardContent>
         </Card>
@@ -500,7 +500,7 @@ function ViewAllAction({ to }: { to: string }) {
       <Button variant="ghost" size="sm" asChild>
         <Link to={to}>
           View All
-          <ArrowRight className="ml-1 size-3.5" />
+          <ArrowRight className="size-3.5" />
         </Link>
       </Button>
     </CardAction>

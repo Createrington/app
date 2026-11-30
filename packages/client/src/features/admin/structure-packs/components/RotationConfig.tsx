@@ -426,7 +426,7 @@ function RotationForm({ config }: { config: RotationFields }) {
         disabled={!hasChanges || hasErrors}
         loading={updateMutation.isPending}
       >
-        <Save className="mr-1 size-4" />
+        <Save className="size-4" />
         Save
       </Button>
     </div>

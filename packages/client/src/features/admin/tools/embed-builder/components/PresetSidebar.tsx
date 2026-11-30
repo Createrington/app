@@ -220,7 +220,7 @@ export function PresetSidebar({
           className="w-full justify-start"
           onClick={() => guardUnsaved(onNew)}
         >
-          <Plus className="mr-1.5 size-3.5" />
+          <Plus className="size-4" />
           New embed
         </Button>
 

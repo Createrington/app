@@ -216,7 +216,7 @@ export function MaintenanceToggle({
             size="sm"
             onClick={() => setCancelDialogOpen(true)}
           >
-            <X className="mr-1 size-3.5" />
+            <X className="size-3.5" />
             Cancel
           </Button>
         </div>
@@ -338,11 +338,11 @@ export function MaintenanceToggle({
             <Tabs defaultValue="schedule" className="mt-2">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="schedule" className="cursor-pointer">
-                  <CalendarClock className="mr-1.5 size-3.5" />
+                  <CalendarClock className="size-3.5" />
                   Schedule
                 </TabsTrigger>
                 <TabsTrigger value="instant" className="cursor-pointer">
-                  <Clock className="mr-1.5 size-3.5" />
+                  <Clock className="size-3.5" />
                   Instant
                 </TabsTrigger>
               </TabsList>

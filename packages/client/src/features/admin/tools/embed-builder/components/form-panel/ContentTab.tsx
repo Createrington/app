@@ -106,7 +106,7 @@ export function ContentTab({ data, set, focused, setFocused }: TabProps) {
               className={COMPACT_BUTTON}
               onClick={() => set({ author: "" })}
             >
-              <Plus className="mr-1 size-3" />
+              <Plus className="size-3" />
               Add author
             </Button>
           )

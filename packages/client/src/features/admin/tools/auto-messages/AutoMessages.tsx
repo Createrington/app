@@ -109,7 +109,7 @@ export function AutoMessages() {
         title="Auto Messages"
         actions={
           <Button onClick={() => setConfigTarget({ config: null })}>
-            <Plus className="mr-2 size-4" />
+            <Plus className="size-4" />
             Add
           </Button>
         }
@@ -123,12 +123,7 @@ export function AutoMessages() {
           onRetry={() => configsQuery.refetch()}
         />
       ) : configs.length === 0 ? (
-        <EmptyState icon={Timer} message="No auto-message configs yet">
-          <Button onClick={() => setConfigTarget({ config: null })}>
-            <Plus className="mr-2 size-4" />
-            Add
-          </Button>
-        </EmptyState>
+        <EmptyState icon={Timer} message="No auto-message configs yet" />
       ) : (
         <div className="flex flex-col gap-3">
           {configs.map((config) => {
@@ -205,7 +200,7 @@ export function AutoMessages() {
                           })
                         }
                       >
-                        <Plus className="mr-1 size-3" />
+                        <Plus className="size-4" />
                         Add message
                       </Button>
                     </div>

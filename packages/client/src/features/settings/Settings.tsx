@@ -122,7 +122,7 @@ function AccountSection() {
             variant={data.role === "admin" ? "default" : "secondary"}
             className="ml-auto capitalize"
           >
-            {data.role === "admin" && <Shield className="size-3 mr-1" />}
+            {data.role === "admin" && <Shield className="size-3" />}
             {data.role === "admin" ? "Admin" : "Member"}
           </Badge>
         </div>
@@ -328,7 +328,7 @@ function ExportDataButton() {
       onClick={handleExport}
       loading={isFetching}
     >
-      <Download className="size-4 mr-1.5" />
+      <Download className="size-4" />
       Export
     </Button>
   );
@@ -358,7 +358,7 @@ function DeleteAccountButton() {
         className="shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
         onClick={() => setOpen(true)}
       >
-        <Trash2 className="size-4 mr-1.5" />
+        <Trash2 className="size-4" />
         Delete
       </Button>
       <ConfirmDialog
@@ -436,7 +436,7 @@ function DangerZone() {
                 className="shrink-0"
                 onClick={() => setLogoutOpen(true)}
               >
-                <LogOut className="size-4 mr-1.5" />
+                <LogOut className="size-4" />
                 Log out
               </Button>
               <ConfirmDialog
