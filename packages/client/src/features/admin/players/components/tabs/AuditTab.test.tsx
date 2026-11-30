@@ -65,9 +65,7 @@ describe("AuditTab", () => {
   it("reveals the metadata on demand", async () => {
     const { user } = renderTab(page([RENAME]));
 
-    await user.click(
-      await screen.findByRole("button", { name: "View Metadata" }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Metadata" }));
 
     expect(screen.getByText(/"ticket": 105/)).toBeTruthy();
   });
