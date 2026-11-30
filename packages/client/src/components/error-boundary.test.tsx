@@ -62,7 +62,7 @@ describe("ErrorBoundary", () => {
     expect(container.textContent).toBe("");
   });
 
-  it("renders the children again after Try again", async () => {
+  it("renders the children again after Retry", async () => {
     function Page() {
       const [armed, setArmed] = useState(true);
       return (
@@ -80,7 +80,7 @@ describe("ErrorBoundary", () => {
     const { user } = renderWith(<Page />);
 
     await user.click(screen.getByRole("button", { name: "Fix it" }));
-    await user.click(screen.getByRole("button", { name: /Try again/ }));
+    await user.click(screen.getByRole("button", { name: /Retry/ }));
 
     expect(screen.getByText("Map ready")).toBeTruthy();
     expect(onReset).toHaveBeenCalledOnce();

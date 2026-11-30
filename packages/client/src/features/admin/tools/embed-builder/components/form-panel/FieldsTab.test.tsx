@@ -52,9 +52,7 @@ describe("FieldsTab", () => {
     const { user, embed } = renderFields();
     expect(screen.getByText("No fields yet")).toBeTruthy();
 
-    await user.click(
-      screen.getByRole("button", { name: "Add your first field" }),
-    );
+    await user.click(screen.getAllByRole("button", { name: "Add field" })[1]);
 
     expect(embed.current.fields).toEqual([field("", "")]);
     expect(document.activeElement).toBe(

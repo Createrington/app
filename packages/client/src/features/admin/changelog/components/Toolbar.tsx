@@ -30,7 +30,7 @@ export function Toolbar({
     <FilterBar
       search={filters.search}
       onSearchChange={(search) => onChange({ search })}
-      placeholder="Search the changelog..."
+      placeholder="Search..."
       activeCount={activeCount}
       className="mb-7"
     >

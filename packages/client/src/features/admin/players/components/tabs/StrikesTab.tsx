@@ -27,7 +27,7 @@ export function StrikesTab({
         actions={
           <Button size="sm" onClick={onIssueStrike}>
             <Shield className="size-4" />
-            Issue Strike
+            Issue
           </Button>
         }
       />

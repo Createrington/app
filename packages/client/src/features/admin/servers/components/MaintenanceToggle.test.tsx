@@ -46,9 +46,7 @@ describe("MaintenanceToggle", () => {
         name: "Turn off automatically at the next server restart",
       }),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Enable Maintenance Now" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Enable" }));
 
     expect(await screen.findByText("Maintenance mode enabled")).toBeTruthy();
     expect(backend.inputsOf("admin.servers.maintenance.toggle")).toEqual([
@@ -65,9 +63,7 @@ describe("MaintenanceToggle", () => {
     await screen.findByText("Inactive");
     await user.click(screen.getByRole("button", { name: "Enable" }));
     await user.click(screen.getByRole("tab", { name: "Instant" }));
-    await user.click(
-      screen.getByRole("button", { name: "Enable Maintenance Now" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Enable" }));
 
     expect(
       await screen.findByText(
@@ -87,7 +83,7 @@ describe("MaintenanceToggle", () => {
     await screen.findByText("Inactive");
     await user.click(screen.getByRole("button", { name: "Enable" }));
     const schedule = screen.getByRole<HTMLButtonElement>("button", {
-      name: "Schedule Maintenance",
+      name: "Schedule",
     });
     expect(schedule.disabled).toBe(true);
 

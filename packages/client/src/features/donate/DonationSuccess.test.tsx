@@ -18,7 +18,7 @@ describe("DonationSuccess", () => {
 
     expect(screen.queryByText(/^ref:/)).toBeNull();
     expect(
-      screen.getByRole("link", { name: "Back to home" }).getAttribute("href"),
+      screen.getByRole("link", { name: "Home" }).getAttribute("href"),
     ).toBe("/");
   });
 });

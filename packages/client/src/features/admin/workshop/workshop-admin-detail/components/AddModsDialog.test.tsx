@@ -99,7 +99,7 @@ describe("AddModsDialog", () => {
       screen.getByLabelText("Note (Optional)"),
       "  Performance pass for the season  ",
     );
-    await user.click(screen.getByRole("button", { name: "Add 2 as Approved" }));
+    await user.click(screen.getByRole("button", { name: "Add 2" }));
 
     expect(
       await screen.findByText("Added 2 projects as approved"),
@@ -122,9 +122,10 @@ describe("AddModsDialog", () => {
     await user.click(await screen.findByRole("button", { name: /Sodium/ }));
     await user.click(screen.getByRole("button", { name: "Remove Sodium" }));
 
-    expect(
-      screen.getByRole("button", { name: "Add as Approved" }),
-    ).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Add" })).toHaveProperty(
+      "disabled",
+      true,
+    );
   });
 
   it("wants a note of ten characters or none at all", async () => {
@@ -137,9 +138,10 @@ describe("AddModsDialog", () => {
     expect(
       screen.getByText("Give it at least 10 characters, or leave it empty."),
     ).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "Add 1 as Approved" }),
-    ).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Add 1" })).toHaveProperty(
+      "disabled",
+      true,
+    );
   });
 
   it("searches resource packs when that type is picked", async () => {

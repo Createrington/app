@@ -34,8 +34,7 @@ export function DeleteFaqModal({ entry, onClose }: DeleteFaqModalProps) {
       description={
         entry && (
           <>
-            Are you sure you want to delete{" "}
-            <span className="font-semibold">"{entry.title}"</span>? This action
+            Delete <span className="font-semibold">"{entry.title}"</span>? This
             cannot be undone.
           </>
         )

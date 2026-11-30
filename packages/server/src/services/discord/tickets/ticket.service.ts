@@ -338,7 +338,7 @@ export class TicketService {
           .setCustomId(
             CustomIds.ticket.build({ action: "reopen", target: ticketId }),
           )
-          .setLabel("Reopen Ticket")
+          .setLabel("Reopen")
           .setStyle(ButtonStyle.Success)
           .setEmoji("🔓"),
         new ButtonBuilder()
@@ -352,7 +352,7 @@ export class TicketService {
           .setCustomId(
             CustomIds.ticket.build({ action: "delete", target: ticketId }),
           )
-          .setLabel("Delete Ticket")
+          .setLabel("Delete")
           .setStyle(ButtonStyle.Danger),
       ),
     ];

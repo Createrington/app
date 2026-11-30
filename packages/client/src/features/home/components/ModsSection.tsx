@@ -20,7 +20,7 @@ export function ModsSection() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              View Full Modlist
+              Full modlist
               <ExternalLink className="ml-2" />
             </a>
           </Button>

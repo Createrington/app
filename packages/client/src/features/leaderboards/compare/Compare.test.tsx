@@ -289,7 +289,7 @@ describe("Compare", () => {
     });
 
     expect(await screen.findByText("Couldn't load this matchup.")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Steve leads 4 to 2")).toBeTruthy();
   });
@@ -305,7 +305,7 @@ describe("Compare", () => {
     });
 
     expect(await screen.findByText("Couldn't load this player.")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByRole("img", { name: "Alex" })).toBeTruthy();
   });

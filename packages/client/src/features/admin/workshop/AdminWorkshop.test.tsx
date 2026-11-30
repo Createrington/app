@@ -169,9 +169,8 @@ describe("AdminWorkshop", () => {
       "admin.workshops.listGameVersions": ["1.21.1"],
     });
 
-    await user.click(
-      await screen.findByRole("button", { name: "Create First Workshop" }),
-    );
+    expect(await screen.findByText("No workshops yet")).toBeTruthy();
+    await user.click(screen.getAllByRole("button", { name: "Add" })[1]);
 
     expect(
       await screen.findByRole("dialog", { name: "New Workshop" }),

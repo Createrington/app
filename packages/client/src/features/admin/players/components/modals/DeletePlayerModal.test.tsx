@@ -42,14 +42,11 @@ describe("DeletePlayerModal", () => {
   it("deletes the player after a reason and the typed DELETE", async () => {
     const { user, backend, onClose, onSuccess } = renderModal(undefined);
     const deleteButton = screen.getByRole<HTMLButtonElement>("button", {
-      name: "Delete Player",
+      name: "Delete",
     });
 
     expect(deleteButton.disabled).toBe(true);
-    await user.type(
-      screen.getByLabelText("Reason for Deletion"),
-      " requested erasure ",
-    );
+    await user.type(screen.getByLabelText("Reason"), " requested erasure ");
     await user.click(deleteButton);
     await user.type(screen.getByLabelText(/to confirm/), "DELETE");
     await user.click(screen.getByRole("button", { name: "Confirm" }));
@@ -67,8 +64,8 @@ describe("DeletePlayerModal", () => {
       fails("INTERNAL_SERVER_ERROR"),
     );
 
-    await user.type(screen.getByLabelText("Reason for Deletion"), "erasure");
-    await user.click(screen.getByRole("button", { name: "Delete Player" }));
+    await user.type(screen.getByLabelText("Reason"), "erasure");
+    await user.click(screen.getByRole("button", { name: "Delete" }));
     await user.type(screen.getByLabelText(/to confirm/), "DELETE");
     await user.click(screen.getByRole("button", { name: "Confirm" }));
 

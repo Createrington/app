@@ -310,7 +310,7 @@ export function AdminStructurePacks() {
             </Button>
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="mr-2 size-4" />
-              New Pack
+              Add
             </Button>
           </HeaderActions>
         }
@@ -370,7 +370,7 @@ export function AdminStructurePacks() {
             {packs.length === 0 && (
               <Button onClick={() => setCreateOpen(true)}>
                 <Plus className="mr-2 size-4" />
-                Create First Pack
+                Add
               </Button>
             )}
           </EmptyState>

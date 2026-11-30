@@ -75,7 +75,7 @@ function TemplateField({
           onClick={() => onChange(preset)}
         >
           <RotateCcw className="mr-1 size-3" />
-          Reset to preset
+          Reset
         </Button>
       </div>
       <Textarea
@@ -280,7 +280,7 @@ function MaintenanceSettingsForm({
             disabled={!canSave}
             loading={saveMutation.isPending}
           >
-            Save messages
+            Save
           </Button>
         </div>
 
@@ -334,7 +334,7 @@ function MaintenanceSettingsForm({
             <SearchInput
               value={query}
               onValueChange={setQuery}
-              placeholder="Add a player by Minecraft username"
+              placeholder="Minecraft username"
             />
             {debouncedQuery.trim().length > 0 && (
               <div className="mt-2 max-h-48 overflow-y-auto rounded-md border border-border">
@@ -385,7 +385,7 @@ function MaintenanceSettingsForm({
           onClick={() => pushMutation.mutate({ serverId })}
         >
           <RefreshCw className="mr-1.5 size-3.5" />
-          Push to server
+          Push
         </Button>
         <Button variant="ghost" onClick={onClose}>
           Close

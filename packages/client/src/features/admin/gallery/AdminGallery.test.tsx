@@ -158,7 +158,7 @@ describe("AdminGallery", () => {
     expect(
       await screen.findByText("Gallery submission not found"),
     ).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
   it("offers a retry when the queue cannot be loaded", async () => {
@@ -171,7 +171,7 @@ describe("AdminGallery", () => {
     });
 
     expect(await screen.findByText("Queue is down")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
   it("opens the published screenshots on the approved tab", async () => {

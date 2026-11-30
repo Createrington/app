@@ -43,7 +43,7 @@ function renderCard(answers: Answers = {}, canMutate = true) {
 
 async function openRemove(user: ReturnType<typeof renderCard>["user"]) {
   await screen.findByText("Steve");
-  await user.click(screen.getByRole("button", { name: "Remove now" }));
+  await user.click(screen.getByRole("button", { name: "Remove" }));
   return screen.findByRole("alertdialog");
 }
 
@@ -100,7 +100,7 @@ describe("GhostsCard", () => {
       "REMOVE",
     );
     const confirm = within(dialog).getByRole("button", {
-      name: "Remove Ghost",
+      name: "Remove",
     });
     expect(confirm).toHaveProperty("disabled", true);
 
@@ -139,7 +139,7 @@ describe("GhostsCard", () => {
       "REMOVE",
     );
     expect(
-      within(dialog).getByRole("button", { name: "Remove Ghost" }),
+      within(dialog).getByRole("button", { name: "Remove" }),
     ).toHaveProperty("disabled", true);
   });
 

@@ -95,7 +95,7 @@ describe("FaqEntryDialog", () => {
     expect(title).toHaveProperty("value", "How to Register");
     await user.clear(title);
     await user.type(title, "Registering");
-    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByText("FAQ entry updated")).toBeTruthy();
     expect(backend.inputsOf("admin.faq.update")).toEqual([
@@ -119,7 +119,7 @@ describe("FaqEntryDialog", () => {
       ),
     });
 
-    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(
       await screen.findByText("A FAQ entry with that title exists"),

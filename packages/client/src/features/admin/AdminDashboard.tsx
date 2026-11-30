@@ -484,7 +484,7 @@ export function AdminDashboard() {
               className="w-full"
               onClick={() => navigate("/admin/waitlist")}
             >
-              Manage Waitlist
+              Manage
               <ArrowRight className="ml-1 size-3.5" />
             </Button>
           </CardContent>

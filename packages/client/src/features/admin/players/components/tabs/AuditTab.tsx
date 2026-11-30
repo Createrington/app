@@ -124,7 +124,7 @@ export function AuditTab({ playerId }: AuditTabProps) {
                         Object.keys(action.metadata).length > 0 && (
                           <Collapsible>
                             <CollapsibleTrigger className="mt-2 cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">
-                              View Metadata
+                              Metadata
                             </CollapsibleTrigger>
                             <CollapsibleContent>
                               <pre className="mt-1 rounded bg-muted p-2 text-xs">

@@ -112,7 +112,7 @@ export function AddModsDialog({
           note: trimmedNote || undefined,
         })
       }
-      confirmLabel={`Add ${selected.length > 0 ? `${selected.length} ` : ""}as Approved`}
+      confirmLabel={selected.length > 0 ? `Add ${selected.length}` : "Add"}
       disabled={selected.length === 0 || noteTooShort}
       loading={addMutation.isPending}
       contentClassName="max-h-[85vh] overflow-y-auto sm:max-w-lg"

@@ -49,7 +49,7 @@ export function ChatHistoryDetail() {
             onClick={() => navigate("/admin/tools/chat-history")}
           >
             <ArrowLeft className="size-4" />
-            Back to history
+            Back
           </Button>
         }
       />

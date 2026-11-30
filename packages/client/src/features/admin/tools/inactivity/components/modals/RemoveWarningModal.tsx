@@ -40,7 +40,7 @@ export function RemoveWarningModal({
       onOpenChange={(isOpen) => {
         if (!isOpen) onClose();
       }}
-      title={<span className="text-destructive">Remove Player Now</span>}
+      title={<span className="text-destructive">Remove Player</span>}
       description={
         warning && (
           <>
@@ -52,7 +52,7 @@ export function RemoveWarningModal({
           </>
         )
       }
-      confirmLabel="Remove Player"
+      confirmLabel="Remove"
       variant="destructive"
       confirmToken="REMOVE"
       onConfirm={() =>

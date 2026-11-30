@@ -313,7 +313,7 @@ export function ModDetailDialog({
                   rel="noopener noreferrer"
                 >
                   <ExternalLink className="size-4" />
-                  View on CurseForge
+                  CurseForge
                 </a>
               </Button>
             )}
@@ -326,7 +326,7 @@ export function ModDetailDialog({
                   rel="noopener noreferrer"
                 >
                   <MessageSquare className="size-4" />
-                  View on Discord
+                  Discord
                 </a>
               </Button>
             )}

@@ -59,7 +59,7 @@ function kickMessage() {
 
 function saveButton() {
   return screen.getByRole<HTMLButtonElement>("button", {
-    name: "Save messages",
+    name: "Save",
   });
 }
 
@@ -85,7 +85,7 @@ describe("MaintenanceSettingsDialog", () => {
     });
 
     await screen.findByLabelText("Server list MOTD");
-    const resets = screen.getAllByRole("button", { name: "Reset to preset" });
+    const resets = screen.getAllByRole("button", { name: "Reset" });
     await user.click(resets[1]);
     expect(kickMessage().value).toBe("&cMaintenance, back in {eta}");
     await user.click(saveButton());
@@ -183,10 +183,7 @@ describe("MaintenanceSettingsDialog", () => {
     });
 
     await screen.findByLabelText("Server list MOTD");
-    await user.type(
-      screen.getByPlaceholderText("Add a player by Minecraft username"),
-      "Stev",
-    );
+    await user.type(screen.getByPlaceholderText("Minecraft username"), "Stev");
     await user.click(await screen.findByRole("button", { name: /Stevie/ }));
 
     expect(
@@ -216,7 +213,7 @@ describe("MaintenanceSettingsDialog", () => {
 
     await screen.findByLabelText("Server list MOTD");
     await user.type(
-      screen.getByPlaceholderText("Add a player by Minecraft username"),
+      screen.getByPlaceholderText("Minecraft username"),
       "nobody",
     );
 
@@ -232,7 +229,7 @@ describe("MaintenanceSettingsDialog", () => {
     });
 
     await screen.findByLabelText("Server list MOTD");
-    await user.click(screen.getByRole("button", { name: "Push to server" }));
+    await user.click(screen.getByRole("button", { name: "Push" }));
 
     expect(
       await screen.findByText(
@@ -253,7 +250,7 @@ describe("MaintenanceSettingsDialog", () => {
     });
 
     await screen.findByLabelText("Server list MOTD");
-    await user.click(screen.getByRole("button", { name: "Push to server" }));
+    await user.click(screen.getByRole("button", { name: "Push" }));
 
     expect(await screen.findByText("Server offline")).toBeTruthy();
   });

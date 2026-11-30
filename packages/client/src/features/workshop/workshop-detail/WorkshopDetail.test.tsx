@@ -324,7 +324,7 @@ describe("WorkshopDetail", () => {
     expect(await screen.findByText("Database down")).toBeTruthy();
 
     backend.answer("user.workshops.get", { workshop: WORKSHOP, mods: MODS });
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Steam Rails")).toBeTruthy();
   });
@@ -400,7 +400,7 @@ describe("WorkshopDetail", () => {
     await screen.findByText("Create Aeronautics");
 
     await user.type(
-      screen.getByPlaceholderText("Search all suggestions..."),
+      screen.getByPlaceholderText("Search suggestions..."),
       "steam",
     );
 
@@ -420,12 +420,12 @@ describe("WorkshopDetail", () => {
     await screen.findByText("Create Aeronautics");
 
     await user.type(
-      screen.getByPlaceholderText("Search all suggestions..."),
+      screen.getByPlaceholderText("Search suggestions..."),
       "jei mod",
     );
 
     const link = await screen.findByRole("link", {
-      name: "Suggest it yourself",
+      name: "Suggest it",
     });
     expect(link.getAttribute("href")).toBe(
       "/workshop/create-season/suggest?q=jei%20mod",

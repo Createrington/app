@@ -181,7 +181,7 @@ export function BoostDialog({
             loading={boostMutation.isPending}
             className="bg-blue text-white hover:bg-blue-bright disabled:opacity-50"
           >
-            Confirm Boost
+            Boost
           </Button>
         </DialogFooter>
       </DialogContent>

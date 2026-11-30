@@ -82,7 +82,7 @@ describe("StatsTab", () => {
     const { user } = renderTab({ stats: [SURVIVAL] });
 
     await screen.findByText("3 stats");
-    await user.type(screen.getByPlaceholderText("Search stats..."), "diamond");
+    await user.type(screen.getByPlaceholderText("Search..."), "diamond");
 
     await waitFor(() =>
       expect(screen.getByText("1 stats (filtered from 3)")).toBeTruthy(),
@@ -96,7 +96,7 @@ describe("StatsTab", () => {
     const { user } = renderTab({ stats: [SURVIVAL] });
 
     await screen.findByText("3 stats");
-    await user.type(screen.getByPlaceholderText("Search stats..."), "zzz");
+    await user.type(screen.getByPlaceholderText("Search..."), "zzz");
 
     expect(await screen.findByText("No stats match your search")).toBeTruthy();
   });

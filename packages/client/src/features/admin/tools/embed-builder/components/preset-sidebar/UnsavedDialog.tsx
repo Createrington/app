@@ -16,8 +16,8 @@ export function UnsavedDialog({
       size="sm"
       variant="destructive"
       title="Unsaved changes"
-      description="You have unsaved changes that will be lost. Continue?"
-      confirmLabel="Discard changes"
+      description="Your changes will be lost."
+      confirmLabel="Discard"
       onConfirm={() => pendingAction?.()}
     />
   );

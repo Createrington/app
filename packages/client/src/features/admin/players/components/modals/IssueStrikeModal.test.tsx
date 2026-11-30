@@ -8,7 +8,7 @@ const UUID = "8667ba71-b85a-4004-af54-457a9734eed7";
 
 function confirmButton() {
   return screen.getByRole<HTMLButtonElement>("button", {
-    name: "Issue Strike",
+    name: "Issue",
   });
 }
 

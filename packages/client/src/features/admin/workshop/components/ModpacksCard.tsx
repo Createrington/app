@@ -146,7 +146,7 @@ export function ModpacksCard() {
               onClick={() => setCreateOpen(true)}
             >
               <Plus className="mr-2 size-4" />
-              New Modpack
+              Add
             </Button>
           </CardAction>
         </CardHeader>

@@ -82,9 +82,7 @@ describe("useEmbedBuilder", () => {
     });
 
     expect(sent).toBe(false);
-    expect(
-      await screen.findByText("Please select a target channel"),
-    ).toBeTruthy();
+    expect(await screen.findByText("Select a channel")).toBeTruthy();
     expect(backend.inputsOf("admin.embeds.send")).toEqual([]);
   });
 

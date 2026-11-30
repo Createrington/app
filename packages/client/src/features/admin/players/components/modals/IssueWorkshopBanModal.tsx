@@ -85,7 +85,7 @@ export function IssueWorkshopBanModal({
       title="Block workshop suggestions"
       description={`${playerUsername} will not be able to submit new mod suggestions. Minecraft access, Discord membership, upvotes and their existing suggestions are unaffected.`}
       onConfirm={handleSubmit}
-      confirmLabel="Block Suggestions"
+      confirmLabel="Block"
       loading={issueBan.isPending}
       disabled={!reason.trim() || workshops.isLoading || !!workshops.error}
     >

@@ -45,9 +45,9 @@ export function UnbanModal({ banId, onClose }: UnbanModalProps) {
       open={open}
       onClose={onClose}
       title="Unban Player"
-      description="This will lift the ban and allow the player to rejoin the server."
+      description="The player will be able to rejoin the server."
       onConfirm={handleSubmit}
-      confirmLabel="Unban Player"
+      confirmLabel="Unban"
       loading={unbanPlayer.isPending}
       disabled={!reason.trim()}
     >
@@ -59,10 +59,9 @@ export function UnbanModal({ banId, onClose }: UnbanModalProps) {
       </div>
 
       <Field>
-        <FieldLabel htmlFor="unban-reason">Reason for Unbanning</FieldLabel>
+        <FieldLabel htmlFor="unban-reason">Reason</FieldLabel>
         <Textarea
           id="unban-reason"
-          placeholder="Enter reason for lifting the ban..."
           value={reason}
           onChange={(e) => update({ reason: e.target.value })}
           maxLength={ADMIN_REASON_MAX_LENGTH}

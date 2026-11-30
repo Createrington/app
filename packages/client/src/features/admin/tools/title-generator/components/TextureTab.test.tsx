@@ -289,11 +289,11 @@ describe("TextureTab", () => {
       customTexture: "data:image/png;base64,AA",
     });
 
-    expect(screen.getByRole("button", { name: /Replace file/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Replace/ })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Remove texture" }));
 
     expect(onChange).toHaveBeenCalledWith({ customTexture: null });
-    expect(screen.getByRole("button", { name: /Select file/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Select/ })).toBeTruthy();
   });
 
   it("bakes the current look into an uploaded texture with plain styling", async () => {
@@ -307,7 +307,7 @@ describe("TextureTab", () => {
     });
 
     await user.click(
-      screen.getByRole("button", { name: "Bake current texture into a file" }),
+      screen.getByRole("button", { name: "Bake current texture" }),
     );
 
     await vi.waitFor(() =>
@@ -330,7 +330,7 @@ describe("TextureTab", () => {
     const { user } = setup({ textureSource: "file", hue: 51 });
 
     await user.click(
-      screen.getByRole("button", { name: "Bake current texture into a file" }),
+      screen.getByRole("button", { name: "Bake current texture" }),
     );
 
     expect(

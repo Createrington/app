@@ -152,9 +152,9 @@ export function EditPlayerModal({
         open={open}
         onClose={onClose}
         title="Edit Player"
-        description="Update player information. All changes require a reason and will be logged in the audit trail."
+        description="Changes are recorded in the audit log."
         onConfirm={handleReviewChanges}
-        confirmLabel="Review Changes"
+        confirmLabel="Review"
         loading={updatePlayer.isPending}
         contentClassName="sm:max-w-lg"
       >
@@ -165,7 +165,6 @@ export function EditPlayerModal({
           <Input
             id="edit-minecraft-username"
             type="text"
-            placeholder="Enter Minecraft username"
             value={minecraftUsername}
             onChange={(e) => {
               update({
@@ -190,7 +189,6 @@ export function EditPlayerModal({
           <Input
             id="edit-discord-id"
             type="text"
-            placeholder="Enter Discord ID"
             value={discordId}
             onChange={(e) => {
               update({
@@ -201,15 +199,14 @@ export function EditPlayerModal({
             aria-invalid={!!errors.discordId}
             disabled={updatePlayer.isPending}
           />
-          <FieldDescription>17-20 digit Discord user ID</FieldDescription>
+          <FieldDescription>17-20 digits</FieldDescription>
           {errors.discordId && <FieldError>{errors.discordId}</FieldError>}
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="edit-reason">Reason for Update</FieldLabel>
+          <FieldLabel htmlFor="edit-reason">Reason</FieldLabel>
           <Textarea
             id="edit-reason"
-            placeholder="Explain why these changes are being made..."
             value={reason}
             maxLength={ADMIN_REASON_MAX_LENGTH}
             onChange={(e) => {
@@ -222,18 +219,14 @@ export function EditPlayerModal({
             aria-invalid={!!errors.reason}
             disabled={updatePlayer.isPending}
           />
-          <FieldDescription>
-            Minimum 5 characters required for audit trail
-          </FieldDescription>
+          <FieldDescription>At least 5 characters</FieldDescription>
           {errors.reason && <FieldError>{errors.reason}</FieldError>}
         </Field>
 
         {(minecraftUsername !== player.minecraftUsername ||
           discordId !== player.discordId) && (
           <div className="rounded-lg border border-border bg-muted/50 p-3">
-            <p className="text-sm font-medium text-foreground">
-              Changes to be made:
-            </p>
+            <p className="text-sm font-medium text-foreground">Changes:</p>
             <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
               {minecraftUsername !== player.minecraftUsername && (
                 <li>
@@ -260,7 +253,7 @@ export function EditPlayerModal({
             <span className="font-semibold">{player.minecraftUsername}</span>:
           </>
         }
-        confirmLabel="Confirm & Update"
+        confirmLabel="Update"
         onConfirm={handleConfirmSubmit}
       >
         <div className="space-y-3">

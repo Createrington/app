@@ -66,9 +66,7 @@ describe("StructurePacks", () => {
   it("opens the voting portal from the hero", async () => {
     const { user } = renderWith(<StructurePacks />, { answers: answers() });
 
-    await user.click(
-      screen.getByRole("button", { name: "Vote & boost a pack" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Vote & boost" }));
 
     expect(
       await screen.findByRole("button", { name: "Exit portal" }),

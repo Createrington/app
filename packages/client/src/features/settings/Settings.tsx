@@ -376,7 +376,7 @@ function DeleteAccountButton() {
               Discord server.
             </span>
             <span className="block font-medium text-destructive">
-              This action cannot be undone.
+              This cannot be undone.
             </span>
             <span className="block pt-1">
               Type{" "}
@@ -385,7 +385,7 @@ function DeleteAccountButton() {
             </span>
           </span>
         }
-        confirmLabel="Permanently delete account"
+        confirmLabel="Delete"
         variant="destructive"
         confirmDisabled={!isValid}
         onConfirm={() => deleteMutation.mutateAsync({ confirmation })}
@@ -415,7 +415,7 @@ function DangerZone() {
       <CardContent className="space-y-4">
         <DangerZoneRow
           title="Export my data"
-          description="Download a copy of all personal data we store about you"
+          description="Download all personal data we store about you"
           button={<ExportDataButton />}
         />
 
@@ -427,7 +427,7 @@ function DangerZone() {
 
         <DangerZoneRow
           title="Log out everywhere"
-          description="Revoke all active sessions including this one"
+          description="Log out of every device, including this one"
           button={
             <>
               <Button
@@ -437,14 +437,14 @@ function DangerZone() {
                 onClick={() => setLogoutOpen(true)}
               >
                 <LogOut className="size-4 mr-1.5" />
-                Logout All
+                Log out
               </Button>
               <ConfirmDialog
                 open={logoutOpen}
                 onOpenChange={setLogoutOpen}
                 title="Log out of all sessions?"
-                description="This will revoke all active sessions and log you out of every device, including this one. You'll need to log in again."
-                confirmLabel="Log out everywhere"
+                description="Every device is logged out, including this one."
+                confirmLabel="Log out"
                 variant="destructive"
                 onConfirm={() => logoutAll()}
               />

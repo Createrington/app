@@ -35,7 +35,7 @@ function renderConfig(answers: Record<string, unknown> = {}) {
 }
 
 async function saveButton() {
-  return screen.findByRole("button", { name: "Save Config" });
+  return screen.findByRole("button", { name: "Save" });
 }
 
 describe("RotationConfig", () => {
@@ -72,7 +72,7 @@ describe("RotationConfig", () => {
     const grace = screen.getByLabelText("Grace Period (minutes)");
     await user.clear(grace);
     await user.type(grace, "30");
-    await user.click(screen.getByRole("button", { name: "Save Config" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByText("Rotation config updated")).toBeTruthy();
     expect(
@@ -88,7 +88,7 @@ describe("RotationConfig", () => {
     await user.clear(price);
     await user.type(price, "100");
 
-    expect(screen.getByRole("button", { name: "Save Config" })).toHaveProperty(
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProperty(
       "disabled",
       true,
     );
@@ -108,7 +108,7 @@ describe("RotationConfig", () => {
     expect(screen.getByText("Enter a whole number, 1 or more")).toBeTruthy();
     expect(screen.getByText("Enter a number greater than 0")).toBeTruthy();
     expect(price.getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByRole("button", { name: "Save Config" })).toHaveProperty(
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProperty(
       "disabled",
       true,
     );
@@ -124,7 +124,7 @@ describe("RotationConfig", () => {
     await user.click(await screen.findByRole("option", { name: "Monthly" }));
     await user.click(screen.getByRole("combobox", { name: "Day of Month" }));
     await user.click(await screen.findByRole("option", { name: "15" }));
-    await user.click(screen.getByRole("button", { name: "Save Config" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() =>
       expect(
@@ -145,7 +145,7 @@ describe("RotationConfig", () => {
       "Tokyo",
     );
     await user.click(await screen.findByRole("option", { name: "Asia/Tokyo" }));
-    await user.click(screen.getByRole("button", { name: "Save Config" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() =>
       expect(
@@ -160,11 +160,9 @@ describe("RotationConfig", () => {
     });
     await saveButton();
 
-    await user.click(screen.getByRole("button", { name: "Force Rotation" }));
+    await user.click(screen.getByRole("button", { name: "Rotate" }));
     const confirm = await screen.findByRole("alertdialog");
-    await user.click(
-      within(confirm).getByRole("button", { name: "Rotate Now" }),
-    );
+    await user.click(within(confirm).getByRole("button", { name: "Rotate" }));
 
     expect(await screen.findByText("Rotation triggered")).toBeTruthy();
     expect(backend.routes()).toContain("admin.structurePacks.rotation.force");
@@ -176,11 +174,9 @@ describe("RotationConfig", () => {
     });
     await saveButton();
 
-    await user.click(screen.getByRole("button", { name: "Clear Rotation" }));
+    await user.click(screen.getByRole("button", { name: "Clear" }));
     const confirm = await screen.findByRole("alertdialog");
-    await user.click(
-      within(confirm).getByRole("button", { name: "Clear Rotation" }),
-    );
+    await user.click(within(confirm).getByRole("button", { name: "Clear" }));
 
     expect(
       await screen.findByText(/^Rotation cleared\W+no active structure pack$/),
@@ -197,6 +193,6 @@ describe("RotationConfig", () => {
     });
 
     expect(await screen.findByText("Config is unavailable")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 });

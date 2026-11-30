@@ -255,7 +255,7 @@ export function Compare() {
                     : "Couldn't load this player."}
                 </p>
                 <Button variant="outline" size="sm" onClick={retry}>
-                  Try again
+                  Retry
                 </Button>
               </div>
             ))}

@@ -342,7 +342,7 @@ export function ActivityTab({
           event.modExists
             ? [
                 {
-                  label: "View mod",
+                  label: "View",
                   icon: Eye,
                   onClick: () => onView(event.workshopModId),
                 },

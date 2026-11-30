@@ -21,7 +21,7 @@ function renderModal(answers: Record<string, unknown> = {}) {
 }
 
 function issueButton() {
-  return screen.getByRole<HTMLButtonElement>("button", { name: "Issue Ban" });
+  return screen.getByRole<HTMLButtonElement>("button", { name: "Ban" });
 }
 
 describe("IssueBanModal", () => {
@@ -52,7 +52,7 @@ describe("IssueBanModal", () => {
     await user.click(
       await screen.findByRole("option", { name: "Permanent (Deletes Player)" }),
     );
-    expect(screen.getByText("Warning: Permanent Ban")).toBeTruthy();
+    expect(screen.getByText("Permanent ban")).toBeTruthy();
     expect(
       screen.queryByRole("combobox", { name: "Duration (Days)" }),
     ).toBeNull();
@@ -61,7 +61,7 @@ describe("IssueBanModal", () => {
 
     expect(backend.inputsOf("admin.players.bans.issuePermanent")).toEqual([]);
     const confirm = screen.getByRole<HTMLButtonElement>("button", {
-      name: "Confirm Permanent Ban",
+      name: "Ban",
     });
     expect(confirm.disabled).toBe(true);
     await user.type(screen.getByLabelText(/to confirm/), "PERMANENTLY BAN");

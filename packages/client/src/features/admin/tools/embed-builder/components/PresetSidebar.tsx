@@ -188,12 +188,12 @@ export function PresetSidebar({
                     setShowNewCategory(true);
                     setNewCategoryName("");
                   }}
-                  aria-label="New category"
+                  aria-label="Add category"
                 >
                   <FolderPlus className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent side="bottom">New category</TooltipContent>
+              <TooltipContent side="bottom">Add category</TooltipContent>
             </Tooltip>
             {!forceExpanded && (
               <Tooltip>
@@ -226,7 +226,7 @@ export function PresetSidebar({
 
         <SearchInput
           value={search}
-          placeholder="Search presets…"
+          placeholder="Search…"
           onValueChange={setSearch}
           iconClassName="left-2.5 size-3.5"
           inputClassName="h-8 pl-8 text-[13px]"
@@ -386,8 +386,7 @@ export function PresetSidebar({
             </>
           ) : (
             <>
-              Delete &ldquo;{deleteTarget?.name}&rdquo;? This action cannot be
-              undone.
+              Delete &ldquo;{deleteTarget?.name}&rdquo;? This cannot be undone.
             </>
           )
         }

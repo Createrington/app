@@ -33,33 +33,31 @@ const REVIEW_COPY: Partial<
     approve: {
       title: (name) => `Approve ${name}?`,
       description:
-        "This accepts the suggestion into the pipeline. The mod moves to the Approved stage, shows as approved to players, and waits there until testing starts.",
+        "Moves to the Approved stage, shown as approved to players, until testing starts.",
     },
   },
   rejected: {
     approve: {
       title: (name) => `Approve ${name}?`,
       description:
-        "This clears the rejection and its reason. The mod re-enters the pipeline at the Approved stage and waits there until testing starts.",
+        "Clears the rejection and its reason. Moves to the Approved stage until testing starts.",
     },
   },
   approved: {
     start_testing: {
       title: (name) => `Start testing ${name}?`,
-      description:
-        "This moves the mod to the Testing stage to be tried out in the pack. From there it can be approved for the next update or sent back.",
+      description: "Moves to the Testing stage to be tried out in the pack.",
     },
   },
   testing: {
     approve: {
       title: (name) => `Approve ${name} for the next update?`,
       description:
-        "This marks testing as passed and queues the mod for the next release. It joins the pack's member list and ships when the next update is published.",
+        "Joins the pack's member list and ships with the next update.",
     },
     send_back: {
       title: (name) => `Send ${name} back a stage?`,
-      description:
-        "This returns the mod to the Approved stage, where it waits to be tested again.",
+      description: "Returns to the Approved stage to be tested again.",
       variant: "destructive",
     },
   },
@@ -67,7 +65,7 @@ const REVIEW_COPY: Partial<
     send_back: {
       title: (name) => `Send ${name} back a stage?`,
       description:
-        "This pulls the mod out of the next update queue and returns it to the Testing stage. It leaves the pack's member list until it is approved again.",
+        "Returns to the Testing stage and leaves the pack's member list until it is approved again.",
       variant: "destructive",
     },
   },
@@ -76,7 +74,7 @@ const REVIEW_COPY: Partial<
 const ADD_COPY: ConfirmCopy = {
   title: (name) => `Add ${name} to the workshop?`,
   description:
-    "This adds the mod to the workshop as an approved suggestion credited to you, visible to players. It still goes through testing before it can join the pack.",
+    "Added as an approved suggestion credited to you, visible to players. It still goes through testing.",
 };
 
 function copyFor(target: ConfirmActionTarget): ConfirmCopy {
@@ -87,7 +85,7 @@ function copyFor(target: ConfirmActionTarget): ConfirmCopy {
   return {
     title: (name) =>
       `${label.charAt(0).toUpperCase()}${label.slice(1)} ${name}?`,
-    description: "This moves the mod to a different stage of the pipeline.",
+    description: "Moves to a different stage.",
   };
 }
 
@@ -131,7 +129,7 @@ export function ConfirmActionDialog({
           htmlFor="confirm-action-skip"
           className="font-normal text-muted-foreground"
         >
-          Don&apos;t ask again for this session
+          Don&apos;t ask again this session
         </Label>
       </div>
     </ConfirmDialog>

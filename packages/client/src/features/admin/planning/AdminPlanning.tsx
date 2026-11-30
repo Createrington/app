@@ -142,7 +142,7 @@ export function AdminPlanning() {
             </Button>
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="mr-2 size-4" />
-              New Plan
+              Add
             </Button>
           </>
         }
@@ -184,7 +184,7 @@ export function AdminPlanning() {
           <div className="flex flex-wrap gap-2">
             <SearchInput
               className="min-w-48 flex-1"
-              placeholder="Search plans..."
+              placeholder="Search..."
               value={search}
               onValueChange={(value) => changeFilter(() => setSearch(value))}
             />
@@ -292,7 +292,7 @@ export function AdminPlanning() {
         >
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="mr-2 size-4" />
-            New Plan
+            Add
           </Button>
         </EmptyState>
       ) : items.length === 0 ? (

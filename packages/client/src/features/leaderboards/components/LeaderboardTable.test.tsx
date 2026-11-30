@@ -295,7 +295,7 @@ describe("LeaderboardTable", () => {
     expect(
       await screen.findByText("Couldn't load the leaderboard."),
     ).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Alex")).toBeTruthy();
   });

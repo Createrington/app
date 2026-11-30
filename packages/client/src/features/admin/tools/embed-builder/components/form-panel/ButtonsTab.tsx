@@ -178,10 +178,10 @@ export function ButtonsTab({ data, set, focused, setFocused }: TabProps) {
         >
           <div className="flex flex-wrap justify-center gap-2">
             <Button variant="outline" size="sm" onClick={addLink}>
-              Add link button
+              Add link
             </Button>
             <Button variant="outline" size="sm" onClick={addAction}>
-              Add action button
+              Add action
             </Button>
           </div>
         </EmptyState>

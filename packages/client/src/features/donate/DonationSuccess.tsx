@@ -26,7 +26,7 @@ export function DonationSuccess() {
       </div>
 
       <Button asChild>
-        <Link to="/">Back to home</Link>
+        <Link to="/">Home</Link>
       </Button>
     </div>
   );

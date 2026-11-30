@@ -110,7 +110,7 @@ export function AutoMessages() {
         actions={
           <Button onClick={() => setConfigTarget({ config: null })}>
             <Plus className="mr-2 size-4" />
-            New Config
+            Add
           </Button>
         }
       />
@@ -126,7 +126,7 @@ export function AutoMessages() {
         <EmptyState icon={Timer} message="No auto-message configs yet">
           <Button onClick={() => setConfigTarget({ config: null })}>
             <Plus className="mr-2 size-4" />
-            Create First Config
+            Add
           </Button>
         </EmptyState>
       ) : (
@@ -206,7 +206,7 @@ export function AutoMessages() {
                         }
                       >
                         <Plus className="mr-1 size-3" />
-                        Add Message
+                        Add message
                       </Button>
                     </div>
 
@@ -331,7 +331,7 @@ export function AutoMessages() {
           if (!isOpen) setDeleteConfigTarget(null);
         }}
         title="Delete Config"
-        description="Are you sure you want to delete this auto-message config? All associated messages will also be deleted. This action cannot be undone."
+        description="Its messages are deleted too. This cannot be undone."
         confirmLabel="Delete"
         variant="destructive"
         onConfirm={() =>
@@ -347,7 +347,7 @@ export function AutoMessages() {
           if (!isOpen) setDeleteMessageId(null);
         }}
         title="Delete Message"
-        description="Are you sure you want to delete this message? This action cannot be undone."
+        description="This cannot be undone."
         confirmLabel="Delete"
         variant="destructive"
         onConfirm={() =>

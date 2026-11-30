@@ -126,7 +126,7 @@ export function FaqEntryDialog({
       onClose={onClose}
       title={isEdit ? "Edit FAQ Entry" : "Create FAQ Entry"}
       onConfirm={handleSubmit}
-      confirmLabel={isEdit ? "Save Changes" : "Create"}
+      confirmLabel={isEdit ? "Save" : "Create"}
       loading={createEntry.isPending || updateEntry.isPending}
       contentClassName="sm:max-w-lg"
       asForm

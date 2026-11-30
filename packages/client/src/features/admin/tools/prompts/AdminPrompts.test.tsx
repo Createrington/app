@@ -174,7 +174,7 @@ describe("AdminPrompts", () => {
     const { user } = renderPage();
     await screen.findByText("Favourite biome?");
 
-    await user.click(screen.getByRole("button", { name: "New Prompt" }));
+    await user.click(screen.getByRole("button", { name: "Add" }));
 
     expect(
       await screen.findByRole("dialog", { name: "New Player Prompt" }),

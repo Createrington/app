@@ -137,14 +137,10 @@ describe("ModDetailDialog", () => {
       ),
     ).toBe("https://cdn.example/a.png");
     expect(
-      screen
-        .getByRole("link", { name: "View on CurseForge" })
-        .getAttribute("href"),
+      screen.getByRole("link", { name: "CurseForge" }).getAttribute("href"),
     ).toBe(PROJECT.websiteUrl);
     expect(
-      screen
-        .getByRole("link", { name: "View on Discord" })
-        .getAttribute("href"),
+      screen.getByRole("link", { name: "Discord" }).getAttribute("href"),
     ).toBe(MOD.discordThreadUrl);
   });
 
@@ -177,7 +173,7 @@ describe("ModDetailDialog", () => {
     expect(await screen.findByText("Mod is gone")).toBeTruthy();
 
     backend.answer("user.workshops.getMod", DETAIL);
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(
       await screen.findByRole("heading", { name: "Steam Rails" }),

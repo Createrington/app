@@ -183,7 +183,7 @@ export function AdminWorkshop() {
             ))}
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="mr-2 size-4" />
-              New Workshop
+              Add
             </Button>
           </>
         }
@@ -203,7 +203,7 @@ export function AdminWorkshop() {
           <EmptyState icon={Hammer} message="No workshops yet">
             <Button onClick={() => setCreateOpen(true)}>
               <Plus className="mr-2 size-4" />
-              Create First Workshop
+              Add
             </Button>
           </EmptyState>
         ) : (

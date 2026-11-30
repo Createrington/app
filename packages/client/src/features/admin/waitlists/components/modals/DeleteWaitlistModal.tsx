@@ -58,10 +58,10 @@ export function DeleteWaitlistModal({
           <>
             This will permanently delete the waitlist entry for{" "}
             <span className="font-semibold">{entry?.discordUsername}</span>.
-            This action cannot be undone.
+            This cannot be undone.
           </>
         }
-        confirmLabel="Delete Entry"
+        confirmLabel="Delete"
         onConfirm={handleDeleteClick}
         disabled={!reason.trim() || deleteEntry.isPending}
         destructive
@@ -101,11 +101,10 @@ export function DeleteWaitlistModal({
         </div>
 
         <Field>
-          <FieldLabel htmlFor="delete-reason">Reason for Deletion</FieldLabel>
+          <FieldLabel htmlFor="delete-reason">Reason</FieldLabel>
           <Input
             id="delete-reason"
             type="text"
-            placeholder="Enter reason for deletion"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             maxLength={ADMIN_REASON_MAX_LENGTH}
@@ -117,7 +116,7 @@ export function DeleteWaitlistModal({
         open={showConfirmDialog}
         onOpenChange={setShowConfirmDialog}
         title="Confirm Deletion"
-        description="This action is permanent and cannot be undone."
+        description="This cannot be undone."
         confirmLabel="Confirm"
         variant="destructive"
         confirmToken="DELETE"

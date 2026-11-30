@@ -14,25 +14,25 @@ export function ErrorFallback({
       tone="destructive"
       title="Something went wrong"
       badge="Error"
-      description="An unexpected error occurred while rendering this page."
+      description="This page failed to render."
       detail={error?.message}
       actions={[
         {
           icon: RefreshCw,
-          label: "Try again",
+          label: "Retry",
           description: "Re-render the page",
           onClick: onReset,
         },
         {
           icon: ArrowLeft,
-          label: "Go back",
+          label: "Back",
           description: "Previous page",
           onClick: () => window.history.back(),
         },
         {
           icon: Home,
           label: "Home",
-          description: "Go to homepage",
+          description: "Homepage",
           onClick: () => (window.location.href = "/"),
         },
       ]}

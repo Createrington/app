@@ -137,7 +137,7 @@ describe("InPackTab", () => {
     });
 
     const check = await screen.findByRole("button", {
-      name: "Check Published Pack",
+      name: "Check",
     });
     await waitFor(() => expect(check).toHaveProperty("disabled", false));
     expect(screen.getByText("Published Pack (1)")).toBeTruthy();
@@ -162,9 +162,7 @@ describe("InPackTab", () => {
       },
     });
 
-    expect(
-      await screen.findByRole("button", { name: "Import manifest.json" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Import" })).toBeTruthy();
     expect(screen.getByText("Pack Members (1)")).toBeTruthy();
     const input =
       container.querySelector<HTMLInputElement>('input[type="file"]')!;

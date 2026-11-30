@@ -100,7 +100,7 @@ describe("TitleGenerator", () => {
     expect(
       texts().getByRole("button", { name: /^CreAterington\s*Bottom/ }),
     ).toBeTruthy();
-    const download = screen.getByRole("button", { name: "Download PNG" });
+    const download = screen.getByRole("button", { name: "Download" });
     await waitFor(() => expect(download).toHaveProperty("disabled", false));
     expect(screen.getByText("640 x 160 · 10 B")).toBeTruthy();
 
@@ -125,7 +125,7 @@ describe("TitleGenerator", () => {
     setup();
 
     expect(await screen.findByText("WebGL is not available")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Download PNG" })).toHaveProperty(
+    expect(screen.getByRole("button", { name: "Download" })).toHaveProperty(
       "disabled",
       true,
     );
@@ -157,7 +157,7 @@ describe("TitleGenerator", () => {
     await user.click(await screen.findByRole("menuitem", { name: /^Small/ }));
     expect(texts().getAllByRole("button", { name: "Delete" })).toHaveLength(3);
 
-    await user.click(screen.getByRole("button", { name: "Reset to wordmark" }));
+    await user.click(screen.getByRole("button", { name: "Reset all" }));
 
     expect(texts().getAllByRole("button", { name: "Delete" })).toHaveLength(2);
   });
@@ -180,7 +180,7 @@ describe("TitleGenerator", () => {
       await screen.findByText("Unable to load the fonts and textures."),
     ).toBeTruthy();
     online = true;
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByPlaceholderText("Minecraft")).toBeTruthy();
   });

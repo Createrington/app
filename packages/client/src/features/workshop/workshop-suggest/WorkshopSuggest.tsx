@@ -57,7 +57,7 @@ export function WorkshopSuggest() {
     <WorkshopPageShell
       heroClassName="h-[260px]"
       backTo={`/workshop/${slug}`}
-      backLabel={`Back to ${workshop.name}`}
+      backLabel="Back"
     >
       <WorkshopPageHeader
         title="Suggest mods"

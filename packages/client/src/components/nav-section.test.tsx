@@ -17,7 +17,7 @@ function renderSection(path: string) {
       <SidebarMenu>
         <NavSection
           label="Owner"
-          tooltip="Owner Panel"
+          tooltip="Owner"
           icon={StarIcon}
           tone="amber"
           items={ITEMS}

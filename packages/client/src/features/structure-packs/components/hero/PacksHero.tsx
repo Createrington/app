@@ -303,7 +303,7 @@ function HeroCopy({
       <div className="mt-1 flex flex-wrap items-center gap-3">
         <Button size="lg" className="group text-base" onClick={onPrimary}>
           <Rocket />
-          Vote &amp; boost a pack
+          Vote &amp; boost
           <ArrowRight className="group-hover:translate-x-0.5" />
         </Button>
 
@@ -313,7 +313,7 @@ function HeroCopy({
           className="text-base"
           onClick={onSecondary}
         >
-          View active pack
+          Active pack
         </Button>
 
         <span className="ml-1 text-xs text-muted-foreground">

@@ -202,9 +202,7 @@ describe("AdminDashboard", () => {
   it("goes to the waitlist", async () => {
     const { user } = renderPage();
 
-    await user.click(
-      await screen.findByRole("button", { name: /Manage Waitlist/ }),
-    );
+    await user.click(await screen.findByRole("button", { name: /Manage/ }));
 
     expect(screen.getByText("at /admin/waitlist")).toBeTruthy();
   });
@@ -243,7 +241,7 @@ describe("AdminDashboard", () => {
 
     expect(await screen.findByText("Waitlist down")).toBeTruthy();
     backend.answer("admin.waitlists.stats", WAITLIST);
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("6 new this week")).toBeTruthy();
   });

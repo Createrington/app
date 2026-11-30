@@ -185,7 +185,7 @@ export function WorkshopDetail() {
         <FilterToolbar
           search={searchInput}
           onSearchChange={setSearchInput}
-          placeholder="Search all suggestions..."
+          placeholder="Search suggestions..."
           view={view}
           onViewChange={changeView}
         >
@@ -224,7 +224,7 @@ export function WorkshopDetail() {
                   to={`/workshop/${slug}/suggest?q=${encodeURIComponent(searchInput.trim())}`}
                   className="text-primary hover:underline"
                 >
-                  Suggest it yourself
+                  Suggest it
                 </Link>
               </>
             )}

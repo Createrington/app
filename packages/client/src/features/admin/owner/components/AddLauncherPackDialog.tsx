@@ -120,11 +120,11 @@ export function AddLauncherPackDialog({
       title={
         <span className="flex items-center gap-2">
           <Package className="size-5" />
-          Offer a modpack to the launcher
+          Offer modpack
         </span>
       }
       description="The pack shows up in every launcher's modpack list under this slug."
-      confirmLabel="Offer pack"
+      confirmLabel="Offer"
       onConfirm={() => {
         if (!modpack) return;
         addMutation.mutate({ slug, modpackId: modpack.id, source });

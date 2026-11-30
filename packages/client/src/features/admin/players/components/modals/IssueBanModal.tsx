@@ -118,7 +118,7 @@ export function IssueBanModal({
         onClose={onClose}
         title="Issue Ban"
         onConfirm={handleSubmit}
-        confirmLabel="Issue Ban"
+        confirmLabel="Ban"
         loading={loading}
         disabled={!reason.trim()}
         destructive={banType === "permanent"}
@@ -179,11 +179,11 @@ export function IssueBanModal({
               <AlertTriangle className="size-5 shrink-0 text-destructive" />
               <div className="space-y-1">
                 <p className="text-sm font-semibold text-destructive">
-                  Warning: Permanent Ban
+                  Permanent ban
                 </p>
                 <p className="text-xs text-muted-foreground">
                   This will permanently delete all player data including
-                  balance, sessions, tickets, and strikes. This action cannot be
+                  balance, sessions, tickets, and strikes. This cannot be
                   undone.
                 </p>
               </div>
@@ -195,7 +195,6 @@ export function IssueBanModal({
           <FieldLabel htmlFor="ban-reason">Reason</FieldLabel>
           <Textarea
             id="ban-reason"
-            placeholder="Enter reason for ban..."
             value={reason}
             onChange={(e) => update({ reason: e.target.value })}
             maxLength={BAN_REASON_MAX_LENGTH}
@@ -212,11 +211,11 @@ export function IssueBanModal({
         description={
           <>
             This will permanently ban and DELETE all data for{" "}
-            <span className="font-semibold">{playerUsername}</span>. This action
-            cannot be undone.
+            <span className="font-semibold">{playerUsername}</span>. This cannot
+            be undone.
           </>
         }
-        confirmLabel="Confirm Permanent Ban"
+        confirmLabel="Ban"
         variant="destructive"
         confirmToken="PERMANENTLY BAN"
         onConfirm={executeBan}

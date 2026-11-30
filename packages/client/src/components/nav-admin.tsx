@@ -129,7 +129,7 @@ export function NavAdmin({ items }: { items: NavSectionItem[] }) {
   return (
     <NavSection
       label="Admin"
-      tooltip="Admin Panel"
+      tooltip="Admin"
       icon={ShieldIcon}
       tone="destructive"
       items={items}

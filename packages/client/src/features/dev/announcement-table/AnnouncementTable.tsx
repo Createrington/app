@@ -84,11 +84,11 @@ export function AnnouncementTable() {
         <div className="flex gap-2">
           <Button onClick={handleCopy}>
             <Copy />
-            Copy image
+            Copy
           </Button>
           <Button variant="outline" onClick={handleDownload}>
             <Download />
-            Download PNG
+            Download
           </Button>
         </div>
 

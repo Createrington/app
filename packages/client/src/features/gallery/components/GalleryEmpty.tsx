@@ -17,7 +17,7 @@ export function GalleryEmpty({ onBackToStart }: GalleryEmptyProps) {
           </p>
         </div>
         <Button variant="outline" onClick={onBackToStart}>
-          Back to the start
+          First page
         </Button>
       </div>
     );

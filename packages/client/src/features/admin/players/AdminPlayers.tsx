@@ -267,7 +267,7 @@ export function AdminPlayers() {
       <FilterBar
         search={searchQuery}
         onSearchChange={setSearchQuery}
-        placeholder="Search by username, Discord ID, or UUID..."
+        placeholder="Username, Discord ID, or UUID..."
         activeCount={
           (searchQuery ? 1 : 0) +
           (onlineFilter !== "all" ? 1 : 0) +

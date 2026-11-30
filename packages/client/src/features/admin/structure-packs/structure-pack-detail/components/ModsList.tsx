@@ -76,7 +76,7 @@ export function ModsList({
         <HeaderActions>
           <Button size="sm" onClick={onAdd}>
             <Plus className="size-4" />
-            Add Mod
+            Add
           </Button>
         </HeaderActions>
       </div>

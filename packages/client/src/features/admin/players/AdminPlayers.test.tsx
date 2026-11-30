@@ -163,7 +163,7 @@ describe("AdminPlayers", () => {
 
     await screen.findAllByText("Griefer");
     await user.type(
-      screen.getByPlaceholderText("Search by username, Discord ID, or UUID..."),
+      screen.getByPlaceholderText("Username, Discord ID, or UUID..."),
       search,
     );
 

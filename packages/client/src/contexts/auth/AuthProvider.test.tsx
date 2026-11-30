@@ -133,9 +133,7 @@ describe("AuthProvider", () => {
     );
 
     expect(
-      await screen.findByText(
-        "Could not log out of all sessions. Please try again.",
-      ),
+      await screen.findByText("Could not log out everywhere"),
     ).toBeTruthy();
     expect(screen.getByText("Signed in as Steve")).toBeTruthy();
   });
@@ -230,9 +228,7 @@ describe("AuthProvider", () => {
 
     await user.click(screen.getByRole("button", { name: "Log in" }));
 
-    expect(
-      await screen.findByText("Could not start login. Please try again."),
-    ).toBeTruthy();
+    expect(await screen.findByText("Could not start login")).toBeTruthy();
   });
 
   it("trades the Discord code from the callback url for a session", async () => {

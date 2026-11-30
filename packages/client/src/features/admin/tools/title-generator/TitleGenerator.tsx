@@ -68,7 +68,7 @@ export function TitleGenerator() {
         actions={
           <Button variant="outline" onClick={project.resetProject}>
             <RotateCcw className="size-4" />
-            Reset to wordmark
+            Reset all
           </Button>
         }
       />
@@ -89,7 +89,7 @@ export function TitleGenerator() {
               className="mt-4"
               onClick={() => catalog.refetch()}
             >
-              Try again
+              Retry
             </Button>
           </CardContent>
         </Card>

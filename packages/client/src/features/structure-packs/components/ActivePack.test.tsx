@@ -90,7 +90,7 @@ describe("ActivePack", () => {
       await screen.findByText("Couldn't load the active dimension."),
     ).toBeTruthy();
     backend.answer("public.structurePacks.current", PACK);
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(
       await screen.findByRole("heading", { name: "Frozen Wastes" }),

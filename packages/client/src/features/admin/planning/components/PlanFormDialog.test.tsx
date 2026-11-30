@@ -64,7 +64,7 @@ describe("PlanFormDialog", () => {
       },
     });
 
-    const create = screen.getByRole("button", { name: "Create Draft" });
+    const create = screen.getByRole("button", { name: "Create" });
     expect(create).toHaveProperty("disabled", true);
     await user.type(screen.getByLabelText("Title"), "Better shops");
     await user.type(screen.getByLabelText("Description"), "Cheaper iron");
@@ -125,7 +125,7 @@ describe("PlanFormDialog", () => {
     );
     await user.click(screen.getByRole("combobox", { name: "Status" }));
     await user.click(await screen.findByRole("option", { name: "Approved" }));
-    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByText("Plan saved")).toBeTruthy();
     expect(backend.inputsOf("admin.planning.items.update")).toEqual([
@@ -158,7 +158,7 @@ describe("PlanFormDialog", () => {
       },
     );
 
-    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(
       await screen.findByText("Someone else edited this plan"),

@@ -89,9 +89,7 @@ describe("DependenciesTab", () => {
     const { user, onAddProject } = renderTab();
 
     const flywheel = (await screen.findByText("Flywheel")).closest("tr")!;
-    await user.click(
-      within(flywheel).getByRole("button", { name: "Add to Workshop" }),
-    );
+    await user.click(within(flywheel).getByRole("button", { name: "Add" }));
 
     expect(onAddProject).toHaveBeenCalledWith(2, "Flywheel");
     const architectury = screen.getByText("Architectury").closest("tr")!;

@@ -166,10 +166,7 @@ export function Donate() {
 
   function handleDonate() {
     if (!isValidAmount) {
-      toast.error(
-        "Please enter an amount between €1 and €1,000",
-        "Invalid amount",
-      );
+      toast.error("Enter an amount between €1 and €1,000", "Invalid amount");
       return;
     }
     createCheckout.mutate({ type, amountCents: donationCents });
@@ -235,7 +232,7 @@ export function Donate() {
               onClick={() => void subscription.refetch()}
               loading={subscription.isFetching}
             >
-              Try again
+              Retry
             </Button>
           </div>
         )}
@@ -302,7 +299,7 @@ export function Donate() {
                 : "border-border hover:border-primary/50 bg-card text-muted-foreground",
             )}
           >
-            Custom amount
+            Custom
           </button>
         </div>
 
