@@ -34,6 +34,8 @@ const TEAM = [
   ["Tetsuoken", "Admin"],
   ["Cailin05", "Admin"],
   ["Saidai_V", "Admin"],
+  ["DaCrazyRaccoon", "Admin"],
+  ["Voidversa", "Designer"],
 ] as const;
 
 describe("TeamPodium", () => {
@@ -55,7 +57,7 @@ describe("TeamPodium", () => {
     const order = screen
       .getAllByRole("img", { name: /^3D skin of / })
       .map((img) => img.getAttribute("aria-label")!.replace("3D skin of ", ""));
-    expect(order.indexOf("saunhardy")).toBe(3);
+    expect(order.indexOf("saunhardy")).toBe(4);
   });
 
   it("takes the stage while shown and clears it when gone", () => {

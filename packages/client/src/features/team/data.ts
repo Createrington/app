@@ -1,12 +1,14 @@
 import agent772Skin from "@/assets/skins/team/agent772.png";
 import cailin05Skin from "@/assets/skins/team/cailin05.png";
+import daCrazyRaccoonSkin from "@/assets/skins/team/dacrazyraccoon.png";
 import diablothe2ndSkin from "@/assets/skins/team/diablothe2nd.png";
 import saidaiVSkin from "@/assets/skins/team/saidai-v.png";
 import saunhardySkin from "@/assets/skins/team/saunhardy.png";
 import tetsuokenSkin from "@/assets/skins/team/tetsuoken.png";
 import theBigShotSkin from "@/assets/skins/team/the-bigshot.png";
+import voidversaSkin from "@/assets/skins/team/voidversa.png";
 
-export type TeamTier = "owner" | "dev-admin" | "admin";
+export type TeamTier = "owner" | "dev-admin" | "admin" | "designer";
 
 export type HoverAnimation =
   | "jetpack"
@@ -15,7 +17,9 @@ export type HoverAnimation =
   | "headkick"
   | "hulk"
   | "nuke"
-  | "explode";
+  | "explode"
+  | "agents"
+  | "void";
 
 export type TeamMember = {
   username: string;
@@ -89,10 +93,28 @@ const saidaiV: TeamMember = {
   hoverAnimation: "explode",
 };
 
+const daCrazyRaccoon: TeamMember = {
+  username: "DaCrazyRaccoon",
+  uuid: "8310cda4-ca25-4138-988e-a77ee2668f5f",
+  skin: daCrazyRaccoonSkin,
+  role: "Admin",
+  tier: "admin",
+  hoverAnimation: "agents",
+};
+
+const voidversa: TeamMember = {
+  username: "Voidversa",
+  uuid: "9810ea11-483d-4236-bced-919e569cc93f",
+  skin: voidversaSkin,
+  role: "Designer",
+  tier: "designer",
+  hoverAnimation: "void",
+};
+
 export const PODIUM = {
-  left: [tetsuoken, saidaiV],
+  left: [voidversa, tetsuoken, saidaiV],
   center: [agent772, saunhardy, theBigShot],
-  right: [diablothe2nd, cailin05],
+  right: [diablothe2nd, cailin05, daCrazyRaccoon],
 } as const;
 
 export const TIER_CONFIG = {
@@ -116,5 +138,12 @@ export const TIER_CONFIG = {
       mobile: { width: 72, height: 108 },
     },
     badgeClass: "bg-[#e36009]/20 text-[#e36009] border-[#e36009]/30",
+  },
+  designer: {
+    size: {
+      desktop: { width: 110, height: 170 },
+      mobile: { width: 72, height: 108 },
+    },
+    badgeClass: "bg-[#ff00ff]/20 text-[#ff00ff] border-[#ff00ff]/30",
   },
 } as const;
