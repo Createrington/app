@@ -184,14 +184,14 @@ export function AdminFaq() {
             >
               <RefreshCw
                 className={cn(
-                  "mr-2 size-4",
+                  "size-4",
                   repostWelcome.isPending && "animate-spin",
                 )}
               />
               Repost Welcome
             </Button>
             <Button onClick={openCreate}>
-              <Plus className="mr-2 size-4" />
+              <Plus className="size-4" />
               Add
             </Button>
           </>
@@ -227,12 +227,6 @@ export function AdminFaq() {
         empty={{
           icon: MessageCircleQuestion,
           message: "No FAQ entries found",
-          children: (
-            <Button onClick={openCreate}>
-              <Plus className="mr-2 size-4" />
-              Add
-            </Button>
-          ),
         }}
         itemLabel="entry"
         columns={columns}

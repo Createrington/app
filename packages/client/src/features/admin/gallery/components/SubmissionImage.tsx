@@ -47,7 +47,7 @@ export function SubmissionImage({
             className="absolute right-3 top-3 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
           >
             <a href={objectUrl} target="_blank" rel="noreferrer">
-              <ExternalLink className="mr-1.5 size-3.5" />
+              <ExternalLink className="size-3.5" />
               Full size
             </a>
           </Button>

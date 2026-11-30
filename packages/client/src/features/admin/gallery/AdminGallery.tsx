@@ -111,7 +111,7 @@ export function AdminGallery() {
               }
             />
             <Button variant="outline" onClick={() => setSettingsOpen(true)}>
-              <Settings2 className="mr-2 size-4" />
+              <Settings2 className="size-4" />
               Rewards
             </Button>
           </>
@@ -138,7 +138,7 @@ export function AdminGallery() {
             >
               {entry.label}
               {counts && (
-                <span className="ml-1.5 tabular-nums text-muted-foreground">
+                <span className="tabular-nums text-muted-foreground">
                   {counts[entry.value]}
                 </span>
               )}

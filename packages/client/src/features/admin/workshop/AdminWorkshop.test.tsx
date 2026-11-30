@@ -170,7 +170,7 @@ describe("AdminWorkshop", () => {
     });
 
     expect(await screen.findByText("No workshops yet")).toBeTruthy();
-    await user.click(screen.getAllByRole("button", { name: "Add" })[1]);
+    await user.click(screen.getAllByRole("button", { name: "Add" })[0]);
 
     expect(
       await screen.findByRole("dialog", { name: "New Workshop" }),

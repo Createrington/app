@@ -288,7 +288,7 @@ export function AddModDialog({
                 size="sm"
                 onClick={() => setSelectedModId(null)}
               >
-                <ArrowLeft className="mr-1 size-3" />
+                <ArrowLeft className="size-3" />
                 Back
               </Button>
 

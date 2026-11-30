@@ -373,7 +373,7 @@ function MediaGalleryBody({
           size="sm"
           onClick={() => setItems([...items, { url: "", spoiler: false }])}
         >
-          <Plus className="mr-1.5 size-3.5" />
+          <Plus className="size-4" />
           Add image
         </Button>
       )}
@@ -437,7 +437,7 @@ function SectionBody({
             size="sm"
             onClick={() => setTexts([...texts, newTextDisplay()])}
           >
-            <Plus className="mr-1.5 size-3.5" />
+            <Plus className="size-4" />
             Add text
           </Button>
         )}
@@ -559,7 +559,7 @@ function ActionRowBody({
           size="sm"
           onClick={() => setButtons([...buttons, newButton()])}
         >
-          <Plus className="mr-1.5 size-3.5" />
+          <Plus className="size-4" />
           Add button
         </Button>
       )}
@@ -682,7 +682,7 @@ function AddMenu<T extends AnyComponentNode>({
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={!options.some(fits)}>
         <Button variant="outline" size="sm" className="w-full justify-center">
-          <Plus className="mr-1.5 size-3.5" />
+          <Plus className="size-4" />
           {label}
         </Button>
       </DropdownMenuTrigger>
@@ -693,7 +693,7 @@ function AddMenu<T extends AnyComponentNode>({
             disabled={!fits(opt)}
             onClick={() => onAdd(opt.make())}
           >
-            <opt.icon className="mr-2 size-3.5" />
+            <opt.icon className="size-3.5" />
             {opt.label}
           </DropdownMenuItem>
         ))}

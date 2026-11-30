@@ -208,7 +208,7 @@ export function InactivityManagement() {
                     disabled={!canMutate}
                     loading={triggerResolveRemove.isPending}
                   >
-                    <UserX className="mr-2 size-4" />
+                    <UserX className="size-4" />
                     Process Overdue
                   </Button>
                 </span>
@@ -230,7 +230,7 @@ export function InactivityManagement() {
                   >
                     <RefreshCw
                       className={cn(
-                        "mr-2 size-4",
+                        "size-4",
                         triggerCleanup.isPending && "animate-spin",
                       )}
                     />

@@ -156,7 +156,7 @@ export function ApplyToJoin() {
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <ExternalLink className="mr-2 size-4" />
+                        <ExternalLink className="size-4" />
                         Join Discord
                       </a>
                     </Button>

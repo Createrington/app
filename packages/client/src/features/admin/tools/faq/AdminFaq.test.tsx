@@ -72,7 +72,7 @@ describe("AdminFaq", () => {
     const { user } = renderPage({ "admin.faq.list": pageOf([]) });
 
     expect(await screen.findByText("No FAQ entries found")).toBeTruthy();
-    await user.click(screen.getAllByRole("button", { name: "Add" })[1]);
+    await user.click(screen.getByRole("button", { name: "Add" }));
 
     expect(
       await screen.findByRole("dialog", { name: "Create FAQ Entry" }),

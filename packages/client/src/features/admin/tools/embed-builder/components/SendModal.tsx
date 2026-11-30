@@ -128,7 +128,7 @@ export function SendModal({ open, onOpenChange, builder }: SendModalProps) {
               loading={updateAllPending}
               className="sm:mr-auto"
             >
-              <RefreshCw className="mr-1.5 size-4" />
+              <RefreshCw className="size-4" />
               Update linked
             </Button>
           )}
@@ -137,7 +137,7 @@ export function SendModal({ open, onOpenChange, builder }: SendModalProps) {
             disabled={!hasContent || !channelId}
             loading={isPending}
           >
-            <Send className="mr-1.5 size-4" />
+            <Send className="size-4" />
             Send
           </Button>
         </DialogFooter>

@@ -140,7 +140,7 @@ describe("AutoMessages", () => {
     const { user } = renderPage({ "admin.autoMessages.configs.list": [] });
 
     expect(await screen.findByText("No auto-message configs yet")).toBeTruthy();
-    await user.click(screen.getAllByRole("button", { name: "Add" })[1]);
+    await user.click(screen.getByRole("button", { name: "Add" }));
 
     expect(
       await screen.findByRole("dialog", { name: "New Config" }),

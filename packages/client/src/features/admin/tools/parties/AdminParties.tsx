@@ -158,7 +158,7 @@ export function AdminParties() {
         title={PAGE_COPY.title}
         actions={
           <Button variant="outline" onClick={() => setPurgeOpen(true)}>
-            <UserMinus className="mr-2 size-4" />
+            <UserMinus className="size-4" />
             {PURGE_COPY.button}
           </Button>
         }

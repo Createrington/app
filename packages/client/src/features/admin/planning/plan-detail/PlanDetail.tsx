@@ -182,7 +182,7 @@ export function PlanDetail() {
               </SelectContent>
             </Select>
             <Button variant="outline" onClick={() => setEditing(true)}>
-              <Pencil className="mr-2 size-4" />
+              <Pencil className="size-4" />
               Edit
             </Button>
             <Button

@@ -181,7 +181,7 @@ describe("AdminStructurePacks", () => {
     const { user } = renderPage({ "admin.structurePacks.list": [] });
 
     expect(await screen.findByText("No structure packs yet")).toBeTruthy();
-    await user.click(screen.getAllByRole("button", { name: "Add" })[1]);
+    await user.click(screen.getByRole("button", { name: "Add" }));
 
     expect(
       await screen.findByRole("dialog", { name: "Create Structure Pack" }),
