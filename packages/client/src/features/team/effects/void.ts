@@ -71,6 +71,7 @@ const RING = ["#3a2470", "#6b4bb3", "#a98be6"] as const;
 const VOID_RADIUS_UNITS = 18;
 const VOID_MAX_RADIUS_PX = 150;
 const FLIGHT_SPIN = Math.PI * 3;
+const REDUCED_FADE_SECONDS = 0.2;
 const SWALLOWED_SCALE = 0.08;
 
 const VOID_RAMP = [
@@ -136,6 +137,7 @@ class SwallowedAnimation extends PlayerAnimation implements GuestAnimation {
   private spitAt: number | null = null;
   private spitFrom: number | null = null;
   private flight = 0;
+  private readonly reduced = prefersReducedMotion();
 
   constructor(options: {
     viewer: SkinViewer;
@@ -176,6 +178,7 @@ class SwallowedAnimation extends PlayerAnimation implements GuestAnimation {
     canvas.style.transform = "";
     canvas.style.transformOrigin = "";
     canvas.style.visibility = "";
+    canvas.style.opacity = "";
     if (this.card) this.card.style.zIndex = "";
   }
 
@@ -187,6 +190,10 @@ class SwallowedAnimation extends PlayerAnimation implements GuestAnimation {
 
   private pull(player: PlayerObject): void {
     if (this.arrived) return;
+    if (this.reduced) {
+      this.fadeOut(player);
+      return;
+    }
     const time = this.progress;
     const brace = easeOutBack(span(time, 0, 0.2));
     const shiver = Math.sin(time * 70) * 0.06 * brace;
@@ -209,7 +216,33 @@ class SwallowedAnimation extends PlayerAnimation implements GuestAnimation {
     }
   }
 
+  private fadeOut(player: PlayerObject): void {
+    const time = this.progress;
+    const brace = easeOutCubic(span(time, 0, 0.2));
+    applyJoints(player, mixJoints(REST_JOINTS, BRACE, brace));
+    const fade = span(
+      time,
+      RESIST_SECONDS,
+      RESIST_SECONDS + REDUCED_FADE_SECONDS,
+    );
+    const canvas = this.viewer.canvas;
+    canvas.style.opacity = (1 - fade).toFixed(3);
+    canvas.style.visibility = fade >= 1 ? "hidden" : "";
+    if (fade >= 1) {
+      this.arrived = true;
+      this.onArrive();
+    }
+  }
+
   private spit(player: PlayerObject): void {
+    if (this.reduced) {
+      const canvas = this.viewer.canvas;
+      canvas.style.opacity = "";
+      canvas.style.visibility = "";
+      applyJoints(player, REST_JOINTS);
+      this.done();
+      return;
+    }
     this.spitFrom ??= this.flight;
     const t = span(this.progress - (this.spitAt ?? 0), 0, SPIT_SECONDS);
     const flight = this.spitFrom * (1 - easeOutCubic(t));
