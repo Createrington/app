@@ -321,7 +321,7 @@ export function TextureTab({ layer, catalog, onChange }: LayerTabProps) {
               onClick={() => onChange({ ...DEFAULT_GRADIENT })}
             >
               <RotateCcw className="size-4" />
-              Reset
+              Reset colours
             </Button>
           }
         >

@@ -230,7 +230,7 @@ describe("TextureTab", () => {
       gradientColour0: "#000000",
     });
 
-    await user.click(screen.getByRole("button", { name: "Reset" }));
+    await user.click(screen.getByRole("button", { name: "Reset colours" }));
 
     expect(onChange).toHaveBeenCalledWith({ ...DEFAULT_GRADIENT });
   });
