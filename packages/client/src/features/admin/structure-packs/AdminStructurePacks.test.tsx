@@ -180,9 +180,8 @@ describe("AdminStructurePacks", () => {
   it("invites the first pack when there are none", async () => {
     const { user } = renderPage({ "admin.structurePacks.list": [] });
 
-    await user.click(
-      await screen.findByRole("button", { name: "Create First Pack" }),
-    );
+    expect(await screen.findByText("No structure packs yet")).toBeTruthy();
+    await user.click(screen.getAllByRole("button", { name: "Add" })[1]);
 
     expect(
       await screen.findByRole("dialog", { name: "Create Structure Pack" }),

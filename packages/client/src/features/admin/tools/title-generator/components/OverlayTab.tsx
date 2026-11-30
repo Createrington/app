@@ -107,7 +107,7 @@ export function OverlayTab({ layer, onChange }: LayerTabProps) {
             onClick={() => fileInput.current?.click()}
           >
             <ImageUp className="size-4" />
-            {layer.customOverlay ? "Replace file" : "Select file"}
+            {layer.customOverlay ? "Replace" : "Select"}
           </Button>
         </Section>
       )}

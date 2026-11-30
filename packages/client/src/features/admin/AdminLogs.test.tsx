@@ -84,11 +84,9 @@ describe("AdminLogs", () => {
     expect(
       within(
         screen.getByText("player.discord_id for Steve").closest("tr")!,
-      ).queryByRole("button", { name: "View metadata" }),
+      ).queryByRole("button", { name: "Metadata" }),
     ).toBeNull();
-    await user.click(
-      within(row).getByRole("button", { name: "View metadata" }),
-    );
+    await user.click(within(row).getByRole("button", { name: "Metadata" }));
 
     const dialog = screen.getByRole("dialog", { name: "Entry Metadata" });
     expect(within(dialog).getByText(/"durationDays": 7/)).toBeTruthy();
@@ -98,7 +96,7 @@ describe("AdminLogs", () => {
     const { user, backend } = renderPage();
 
     await screen.findByText("Banned Steve for x-ray");
-    await user.type(screen.getByPlaceholderText("Search logs..."), "  ban  ");
+    await user.type(screen.getByPlaceholderText("Search..."), "  ban  ");
     await user.click(
       screen
         .getAllByRole("combobox")

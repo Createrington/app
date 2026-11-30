@@ -86,7 +86,7 @@ describe("UnlinkedMembersCard", () => {
     await screen.findByText("Builder");
 
     await user.type(
-      screen.getByPlaceholderText("Search by name or username..."),
+      screen.getByPlaceholderText("Name or username..."),
       " build ",
     );
 

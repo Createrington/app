@@ -28,7 +28,7 @@ describe("HeroSection", () => {
     renderWith(<HeroSection />, { user: null });
 
     expect(
-      screen.getByRole("link", { name: "Apply Now" }).getAttribute("href"),
+      screen.getByRole("link", { name: "Apply" }).getAttribute("href"),
     ).toBe("/apply-to-join");
   });
 

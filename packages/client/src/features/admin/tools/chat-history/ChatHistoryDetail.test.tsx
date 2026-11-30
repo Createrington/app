@@ -77,7 +77,7 @@ describe("ChatHistoryDetail", () => {
     renderDetail(fails("NOT_FOUND", "Session not found"));
 
     expect(await screen.findByText("Session not found")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
   it("says the id is invalid without asking the server", async () => {
@@ -91,7 +91,7 @@ describe("ChatHistoryDetail", () => {
     const { user } = renderDetail(TRANSCRIPT);
     await screen.findByText("How many votes came in today?");
 
-    await user.click(screen.getByRole("button", { name: "Back to history" }));
+    await user.click(screen.getByRole("button", { name: "Back" }));
 
     expect(screen.getByText("At /admin/tools/chat-history")).toBeTruthy();
   });

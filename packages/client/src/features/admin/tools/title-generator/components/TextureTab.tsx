@@ -321,7 +321,7 @@ export function TextureTab({ layer, catalog, onChange }: LayerTabProps) {
               onClick={() => onChange({ ...DEFAULT_GRADIENT })}
             >
               <RotateCcw className="size-4" />
-              Reset colours
+              Reset
             </Button>
           }
         >
@@ -395,11 +395,11 @@ export function TextureTab({ layer, catalog, onChange }: LayerTabProps) {
               onClick={() => fileInput.current?.click()}
             >
               <ImageUp className="size-4" />
-              {layer.customTexture ? "Replace file" : "Select file"}
+              {layer.customTexture ? "Replace" : "Select"}
             </Button>
             {!layer.customTexture && (
               <Button variant="outline" onClick={bakeTexture}>
-                Bake current texture into a file
+                Bake current texture
               </Button>
             )}
           </div>

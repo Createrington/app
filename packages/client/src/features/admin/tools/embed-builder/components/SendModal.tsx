@@ -113,7 +113,7 @@ export function SendModal({ open, onOpenChange, builder }: SendModalProps) {
                 htmlFor="link-to-preset"
                 className="cursor-pointer text-sm text-muted-foreground"
               >
-                Link message to preset (for future updates)
+                Link to preset for future updates
               </label>
             </div>
           )}
@@ -129,7 +129,7 @@ export function SendModal({ open, onOpenChange, builder }: SendModalProps) {
               className="sm:mr-auto"
             >
               <RefreshCw className="mr-1.5 size-4" />
-              Update All Linked
+              Update linked
             </Button>
           )}
           <Button

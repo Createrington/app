@@ -125,10 +125,7 @@ describe("CommandDocs", () => {
     const { user } = renderDocs();
     await screen.findByText("/ping");
 
-    await user.type(
-      screen.getByPlaceholderText("Search commands..."),
-      "DOLLARS",
-    );
+    await user.type(screen.getByPlaceholderText("Search..."), "DOLLARS");
 
     await waitFor(() => expect(sectionTitles()).toEqual(["User Commands"]));
     expect(screen.getByText("/balance")).toBeTruthy();
@@ -138,7 +135,7 @@ describe("CommandDocs", () => {
     const { user } = renderDocs();
     await screen.findByText("/ping");
 
-    await user.type(screen.getByPlaceholderText("Search commands..."), "zzz");
+    await user.type(screen.getByPlaceholderText("Search..."), "zzz");
 
     expect(
       await screen.findByText("No commands match your search."),

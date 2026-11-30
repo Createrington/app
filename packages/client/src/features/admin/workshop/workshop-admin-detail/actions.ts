@@ -49,7 +49,7 @@ export function modReviewActions(
   if (mod.status === "approved") {
     const blocked = hasRuledOutRequiredDependency(mod.dependencies);
     actions.push({
-      label: blocked ? "Dependencies ruled out" : "Start Testing",
+      label: blocked ? "Dependencies ruled out" : "Test",
       icon: FlaskConical,
       iconClassName: "text-amber-400",
       disabled: blocked,
@@ -61,9 +61,7 @@ export function modReviewActions(
       envDisplay?.get(mod.project.id) ?? mod.project.environment;
     const unclassified = environment === "unspecified";
     actions.push({
-      label: unclassified
-        ? "Environment not specified"
-        : "Approve for Next Update",
+      label: unclassified ? "Environment not specified" : "Approve",
       icon: Check,
       iconClassName: "text-green-500",
       disabled: unclassified,
@@ -72,7 +70,7 @@ export function modReviewActions(
   }
   if (mod.status === "testing" || mod.status === "next_update") {
     actions.push({
-      label: "Send Back a Stage",
+      label: "Send back",
       icon: Undo2,
       onClick: () => onReview(mod.id, "send_back"),
     });
@@ -81,7 +79,7 @@ export function modReviewActions(
     actions.push(
       mod.status === "rejected"
         ? {
-            label: "Edit Reason",
+            label: "Edit reason",
             icon: Pencil,
             onClick: () =>
               onReject({

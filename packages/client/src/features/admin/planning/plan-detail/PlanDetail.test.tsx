@@ -116,7 +116,7 @@ describe("PlanDetail", () => {
     });
 
     expect(await screen.findByText("Plan not found.")).toBeTruthy();
-    await user.click(screen.getByRole("link", { name: "Back to planning" }));
+    await user.click(screen.getByRole("link", { name: "Back" }));
     expect(await screen.findByText("Planning board")).toBeTruthy();
   });
 
@@ -129,7 +129,7 @@ describe("PlanDetail", () => {
     });
 
     expect(await screen.findByText("Database is down")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
   it("moves the plan to another status at its current revision", async () => {

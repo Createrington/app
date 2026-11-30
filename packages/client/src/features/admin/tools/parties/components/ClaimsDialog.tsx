@@ -67,7 +67,7 @@ const COPY = {
   noMatch: "No block matches the filters.",
   coordinateHint: "Showing the block that contains this position.",
   openMap: "Open on BlueMap",
-  copyTeleport: "Copy teleport command",
+  copyTeleport: "Copy teleport",
   copied: "Teleport command copied",
 } as const;
 

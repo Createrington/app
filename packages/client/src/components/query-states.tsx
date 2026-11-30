@@ -144,7 +144,7 @@ export function ErrorState({
           variant="outline"
           size={compact ? "sm" : "default"}
         >
-          Try Again
+          Retry
         </Button>
       </div>
     </StateFrame>

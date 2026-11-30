@@ -128,7 +128,7 @@ describe("Gallery", () => {
 
     expect(await screen.findByText("Failed to load the gallery.")).toBeTruthy();
     backend.answer("public.gallery.list", TWO_PAGES[0]);
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(
       await screen.findByRole("button", { name: "Shot 1, by Steve" }),
@@ -166,7 +166,7 @@ describe("Gallery", () => {
     await user.click(screen.getByRole("link", { name: "Go to next page" }));
 
     expect(await screen.findByText("Nothing on this page")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Back to the start" }));
+    await user.click(screen.getByRole("button", { name: "First page" }));
 
     expect(
       await screen.findByRole("button", { name: "Shot 1, by Steve" }),

@@ -45,7 +45,7 @@ export function LiftWorkshopBanModal({
       title="Lift suggestion block"
       description="The user will be able to submit new mod suggestions again."
       onConfirm={handleSubmit}
-      confirmLabel="Lift Block"
+      confirmLabel="Lift"
       loading={liftBan.isPending}
       disabled={!reason.trim()}
     >
@@ -57,12 +57,9 @@ export function LiftWorkshopBanModal({
       </div>
 
       <Field>
-        <FieldLabel htmlFor="lift-workshop-ban-reason">
-          Reason for Lifting
-        </FieldLabel>
+        <FieldLabel htmlFor="lift-workshop-ban-reason">Reason</FieldLabel>
         <Textarea
           id="lift-workshop-ban-reason"
-          placeholder="Enter reason for lifting the block..."
           value={reason}
           onChange={(e) => update({ reason: e.target.value })}
           rows={4}

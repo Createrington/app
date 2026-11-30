@@ -101,7 +101,7 @@ export function PromptDetail() {
     return (
       <EmptyState icon={MessageSquare} message="Prompt not found.">
         <NavLink to="/admin/tools/prompts" className="text-primary underline">
-          Back to list
+          Back
         </NavLink>
       </EmptyState>
     );
@@ -173,7 +173,7 @@ export function PromptDetail() {
                 onClick={() => closeMutation.mutate({ id: prompt.id })}
                 disabled={closeMutation.isPending}
               >
-                <Lock className="size-4" /> Close now
+                <Lock className="size-4" /> Close
               </Button>
             )}
             <Button variant="destructive" onClick={() => setDeleteOpen(true)}>

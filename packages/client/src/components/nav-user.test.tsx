@@ -37,7 +37,7 @@ describe("NavUser", () => {
     expect(
       screen.getByRole("menuitem", { name: "Team tag" }).getAttribute("href"),
     ).toBe("/team-tag");
-    expect(screen.queryByRole("menuitem", { name: "Admin Panel" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Admin" })).toBeNull();
   });
 
   it("gives an admin the admin pages", async () => {
@@ -46,9 +46,7 @@ describe("NavUser", () => {
     await openMenu(user);
 
     expect(
-      screen
-        .getByRole("menuitem", { name: "Admin Panel" })
-        .getAttribute("href"),
+      screen.getByRole("menuitem", { name: "Admin" }).getAttribute("href"),
     ).toBe("/admin/dashboard");
     expect(
       screen.getByRole("menuitem", { name: "Changelog" }).getAttribute("href"),

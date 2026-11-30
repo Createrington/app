@@ -144,7 +144,7 @@ describe("WorkshopPack", () => {
     renderPage(answersWith());
 
     const link = await screen.findByRole("link", {
-      name: /Get the pack on CurseForge/,
+      name: /Get the pack/,
     });
     expect(link.getAttribute("href")).toBe(
       "https://www.curseforge.com/minecraft/modpacks/createrington",
@@ -168,9 +168,7 @@ describe("WorkshopPack", () => {
     expect(
       await screen.findByText(/Everything running on the server right now/),
     ).toBeTruthy();
-    expect(
-      screen.queryByRole("link", { name: /Get the pack on CurseForge/ }),
-    ).toBeNull();
+    expect(screen.queryByRole("link", { name: /Get the pack/ })).toBeNull();
   });
 
   it("keeps only the mods players voted in", async () => {
@@ -211,7 +209,7 @@ describe("WorkshopPack", () => {
     const { user } = renderPage(answersWith());
     await screen.findByText("All 3 mods");
 
-    await user.type(screen.getByPlaceholderText("Search the pack..."), "alex");
+    await user.type(screen.getByPlaceholderText("Search..."), "alex");
 
     expect(await screen.findByText("1 mod")).toBeTruthy();
     expect(modNames()).toEqual(["Create"]);

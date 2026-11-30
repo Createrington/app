@@ -36,7 +36,7 @@ describe("ErrorState", () => {
     );
 
     expect(screen.getByText("Could not load players")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(onRetry).toHaveBeenCalledOnce();
   });

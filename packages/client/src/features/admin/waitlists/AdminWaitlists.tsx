@@ -243,7 +243,7 @@ export function AdminWaitlists() {
       <FilterBar
         search={searchQuery}
         onSearchChange={setSearchQuery}
-        placeholder="Search by Discord username or ID..."
+        placeholder="Discord username or ID..."
         activeCount={(searchQuery ? 1 : 0) + (statusFilter !== "all" ? 1 : 0)}
       >
         <Select

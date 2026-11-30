@@ -84,7 +84,7 @@ describe("StructurePackDetail", () => {
     });
 
     expect(await screen.findByText("Pack is unavailable")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
   it("disables the pack from the enabled box", async () => {
@@ -167,10 +167,10 @@ describe("StructurePackDetail", () => {
   it("opens the curseforge search to add a mod", async () => {
     const { user } = renderDetail({ "admin.structurePacks.get": PACK });
 
-    await user.click(await screen.findByRole("button", { name: "Add Mod" }));
+    await user.click(await screen.findByRole("button", { name: "Add" }));
 
     expect(
-      await screen.findByPlaceholderText("Search CurseForge mods..."),
+      await screen.findByPlaceholderText("Search CurseForge..."),
     ).toBeTruthy();
   });
 });

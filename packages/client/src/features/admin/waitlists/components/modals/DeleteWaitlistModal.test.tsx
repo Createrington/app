@@ -26,7 +26,7 @@ const ENTRY: Entry = {
 
 function deleteButton() {
   return screen.getByRole<HTMLButtonElement>("button", {
-    name: "Delete Entry",
+    name: "Delete",
   });
 }
 
@@ -38,9 +38,9 @@ describe("DeleteWaitlistModal", () => {
     );
 
     expect(deleteButton().disabled).toBe(true);
-    await user.type(screen.getByLabelText("Reason for Deletion"), "   ");
+    await user.type(screen.getByLabelText("Reason"), "   ");
     expect(deleteButton().disabled).toBe(true);
-    await user.type(screen.getByLabelText("Reason for Deletion"), "spam");
+    await user.type(screen.getByLabelText("Reason"), "spam");
     expect(deleteButton().disabled).toBe(false);
   });
 
@@ -51,10 +51,7 @@ describe("DeleteWaitlistModal", () => {
       { answers: { "admin.waitlists.delete": undefined }, user: ADMIN },
     );
 
-    await user.type(
-      screen.getByLabelText("Reason for Deletion"),
-      "  duplicate signup  ",
-    );
+    await user.type(screen.getByLabelText("Reason"), "  duplicate signup  ");
     await user.click(deleteButton());
 
     const confirm = screen.getByRole<HTMLButtonElement>("button", {
@@ -81,7 +78,7 @@ describe("DeleteWaitlistModal", () => {
       },
     );
 
-    await user.type(screen.getByLabelText("Reason for Deletion"), "spam");
+    await user.type(screen.getByLabelText("Reason"), "spam");
     await user.click(deleteButton());
     await user.type(screen.getByLabelText(/to confirm/), "DELETE");
     await user.click(screen.getByRole("button", { name: "Confirm" }));
@@ -91,9 +88,9 @@ describe("DeleteWaitlistModal", () => {
     ).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
     await waitFor(() =>
-      expect(
-        screen.getByLabelText<HTMLInputElement>("Reason for Deletion").value,
-      ).toBe("spam"),
+      expect(screen.getByLabelText<HTMLInputElement>("Reason").value).toBe(
+        "spam",
+      ),
     );
   });
 });

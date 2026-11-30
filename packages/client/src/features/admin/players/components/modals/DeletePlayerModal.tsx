@@ -60,12 +60,12 @@ export function DeletePlayerModal({
           <>
             This will permanently delete all data for{" "}
             <span className="font-semibold">{player.minecraftUsername}</span>{" "}
-            including balance, sessions, tickets, and strikes. This action
-            cannot be undone.
+            including balance, sessions, tickets, and strikes. This cannot be
+            undone.
           </>
         }
         onConfirm={() => update({ confirming: true })}
-        confirmLabel="Delete Player"
+        confirmLabel="Delete"
         loading={deletePlayer.isPending}
         disabled={!reason.trim()}
         destructive
@@ -90,11 +90,10 @@ export function DeletePlayerModal({
         </div>
 
         <Field>
-          <FieldLabel htmlFor="delete-reason">Reason for Deletion</FieldLabel>
+          <FieldLabel htmlFor="delete-reason">Reason</FieldLabel>
           <Input
             id="delete-reason"
             type="text"
-            placeholder="Enter reason for deletion"
             value={reason}
             onChange={(e) => update({ reason: e.target.value })}
             maxLength={ADMIN_REASON_MAX_LENGTH}
@@ -106,7 +105,7 @@ export function DeletePlayerModal({
         open={draft.confirming}
         onOpenChange={(confirming) => update({ confirming })}
         title="Confirm Deletion"
-        description="This action is permanent and cannot be undone."
+        description="This cannot be undone."
         confirmLabel="Confirm"
         variant="destructive"
         confirmToken="DELETE"

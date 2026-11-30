@@ -106,7 +106,7 @@ export function PreviewCard({
           </Button>
           <Button size="sm" onClick={download} disabled={!currentBlob}>
             <Download className="size-4" />
-            Download PNG
+            Download
           </Button>
         </div>
       </CardHeader>

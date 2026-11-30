@@ -90,7 +90,7 @@ export function IssueStrikeModal({
       onClose={onClose}
       title="Issue Strike"
       onConfirm={handleSubmit}
-      confirmLabel="Issue Strike"
+      confirmLabel="Issue"
       loading={issueStrike.isPending}
       disabled={!trimmedDescription || parsedSeverity === null}
     >

@@ -82,6 +82,6 @@ describe("AuditTab", () => {
     renderTab(fails("INTERNAL_SERVER_ERROR", "Audit unavailable"));
 
     expect(await screen.findByText("Audit unavailable")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 });

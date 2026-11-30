@@ -102,7 +102,7 @@ describe("AdminPlanning", () => {
     );
     await screen.findByRole("link", { name: /Shops sell nothing useful/ });
 
-    await user.type(screen.getByPlaceholderText("Search plans..."), "zzz");
+    await user.type(screen.getByPlaceholderText("Search..."), "zzz");
 
     expect(
       await screen.findByText("No plans match these filters"),
@@ -114,7 +114,7 @@ describe("AdminPlanning", () => {
     await screen.findByRole("link", { name: /Shops sell nothing useful/ });
 
     await user.click(screen.getByRole("tab", { name: /Open/ }));
-    await user.type(screen.getByPlaceholderText("Search plans..."), " shop ");
+    await user.type(screen.getByPlaceholderText("Search..."), " shop ");
     await user.click(screen.getByRole("combobox", { name: "Category" }));
     await user.click(await screen.findByRole("option", { name: "Modpack" }));
     await user.click(screen.getByRole("combobox", { name: "Subcategory" }));
@@ -182,7 +182,7 @@ describe("AdminPlanning", () => {
     renderBoard(fails("INTERNAL_SERVER_ERROR", "Planning is down"));
 
     expect(await screen.findByText("Planning is down")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
   it("opens the subcategory manager", async () => {

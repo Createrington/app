@@ -118,7 +118,7 @@ export class WaitlistService {
     return { position: before + tied + 1, total };
   }
 
-  /** Remove a member from the queue (Leave Waitlist button). */
+  /** Remove a member from the queue (Leave button). */
   async leaveQueue(discordId: string): Promise<WaitlistEntry | null> {
     const entry = await Q.waitlist.entry.find({ discordId });
     if (!entry || (entry.status !== "queued" && entry.status !== "promoted")) {

@@ -131,7 +131,7 @@ async function execute(
 
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
-      .setLabel("Full Command Guide")
+      .setLabel("Full guide")
       .setStyle(ButtonStyle.Link)
       .setURL(guideUrl),
   );

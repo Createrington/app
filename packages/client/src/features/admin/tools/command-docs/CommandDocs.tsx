@@ -297,7 +297,7 @@ export function CommandDocs() {
           <div className="flex flex-wrap items-center gap-2">
             <SearchInput
               className="w-full max-w-xs sm:flex-1"
-              placeholder="Search commands..."
+              placeholder="Search..."
               value={search}
               onValueChange={setSearch}
             />

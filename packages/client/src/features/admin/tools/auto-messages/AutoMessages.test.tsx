@@ -140,12 +140,10 @@ describe("AutoMessages", () => {
     const { user } = renderPage({ "admin.autoMessages.configs.list": [] });
 
     expect(await screen.findByText("No auto-message configs yet")).toBeTruthy();
-    await user.click(
-      screen.getByRole("button", { name: "Create First Config" }),
-    );
+    await user.click(screen.getAllByRole("button", { name: "Add" })[1]);
 
     expect(
-      await screen.findByRole("dialog", { name: "New Auto-Message Config" }),
+      await screen.findByRole("dialog", { name: "New Config" }),
     ).toBeTruthy();
   });
 
@@ -157,7 +155,7 @@ describe("AutoMessages", () => {
     expect(
       await screen.findByText("Failed to load the configs: boom"),
     ).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
   it("opens a config to show its messages and follow-ups", async () => {
@@ -284,7 +282,7 @@ describe("AutoMessages", () => {
     await expand(user);
 
     await user.click(
-      await screen.findByRole("button", { name: "Add Message" }),
+      await screen.findByRole("button", { name: "Add message" }),
     );
 
     expect(

@@ -212,7 +212,7 @@ export function useEmbedBuilder() {
 
   const handleSend = async (linkToPreset = true): Promise<boolean> => {
     if (!channelId) {
-      toast.error("Please select a target channel");
+      toast.error("Select a channel");
       return false;
     }
     if (!hasContent) {

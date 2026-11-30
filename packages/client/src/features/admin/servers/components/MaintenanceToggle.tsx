@@ -331,8 +331,7 @@ export function MaintenanceToggle({
             <DialogHeader>
               <DialogTitle>Enable maintenance mode</DialogTitle>
               <DialogDescription>
-                Choose to start maintenance immediately or schedule it for
-                later.
+                Start now or schedule it for later.
               </DialogDescription>
             </DialogHeader>
 
@@ -415,7 +414,7 @@ export function MaintenanceToggle({
                     disabled={!scheduledAt}
                     loading={scheduleMutation.isPending}
                   >
-                    Schedule Maintenance
+                    Schedule
                   </Button>
                 </DialogFooter>
               </TabsContent>
@@ -447,7 +446,7 @@ export function MaintenanceToggle({
                     onClick={handleInstantEnable}
                     loading={toggleMutation.isPending}
                   >
-                    Enable Maintenance Now
+                    Enable
                   </Button>
                 </DialogFooter>
               </TabsContent>

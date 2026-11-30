@@ -122,7 +122,7 @@ describe("StatPicker", () => {
 
     await search(user, "diamond");
     expect(await screen.findByText("Couldn't search the stats")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Diamond Ore")).toBeTruthy();
   });

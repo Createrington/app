@@ -186,7 +186,7 @@ export function NavUser({ user }: { user: User }) {
                       size={16}
                       className="block shrink-0 text-destructive/80"
                     />
-                    Admin Panel
+                    Admin
                   </NavLink>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild {...changelogHandlers}>

@@ -55,7 +55,7 @@ describe("TopVotersCard", () => {
     expect(
       await screen.findByText("Failed to load the top voters: boom"),
     ).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Steve")).toBeTruthy();
   });

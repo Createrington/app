@@ -39,7 +39,7 @@ function renderCard(isOwner: boolean, answers: Answers = {}) {
 }
 
 function saveButton() {
-  return screen.getByRole("button", { name: "Save commands" });
+  return screen.getByRole("button", { name: "Save" });
 }
 
 describe("RewardCommandsCard", () => {
@@ -54,7 +54,7 @@ describe("RewardCommandsCard", () => {
     expect(
       await screen.findByText("Only the owner can change these commands."),
     ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Add command" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
   });
 
   it("says when the commands cannot be loaded", async () => {
@@ -76,12 +76,10 @@ describe("RewardCommandsCard", () => {
       "owner.voteRewards.update": saved,
     });
     await waitFor(() =>
-      expect(
-        screen.getAllByRole("button", { name: "Add command" }),
-      ).toHaveLength(2),
+      expect(screen.getAllByRole("button", { name: "Add" })).toHaveLength(2),
     );
 
-    await user.click(screen.getAllByRole("button", { name: "Add command" })[0]);
+    await user.click(screen.getAllByRole("button", { name: "Add" })[0]);
     await user.type(
       screen.getByRole("textbox", { name: "For each vote command 2" }),
       "  give {{player} emerald 2  ",
@@ -91,7 +89,7 @@ describe("RewardCommandsCard", () => {
     await screen.findByText("Reward commands saved");
     const sent: RouterInput["owner"]["voteRewards"]["update"][] = [saved];
     expect(backend.inputsOf("owner.voteRewards.update")).toEqual(sent);
-    expect(screen.queryByRole("button", { name: "Save commands" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
     expect(
       screen.getByRole("textbox", { name: "For each vote command 2" }),
     ).toHaveProperty("value", "give {player} emerald 2");
@@ -100,12 +98,10 @@ describe("RewardCommandsCard", () => {
   it("will not save an empty command", async () => {
     const { user } = renderCard(true);
     await waitFor(() =>
-      expect(
-        screen.getAllByRole("button", { name: "Add command" }),
-      ).toHaveLength(2),
+      expect(screen.getAllByRole("button", { name: "Add" })).toHaveLength(2),
     );
 
-    await user.click(screen.getAllByRole("button", { name: "Add command" })[1]);
+    await user.click(screen.getAllByRole("button", { name: "Add" })[1]);
 
     expect(saveButton()).toHaveProperty("disabled", true);
   });
@@ -151,21 +147,19 @@ describe("RewardCommandsCard", () => {
 
     await user.clear(command);
     await user.type(command, "say hi");
-    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+    await user.click(screen.getByRole("button", { name: "Discard" }));
 
     expect(command).toHaveProperty("value", "give {player} diamond 1");
-    expect(screen.queryByRole("button", { name: "Save commands" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   });
 
   it("stops adding commands at ten", async () => {
     const { user } = renderCard(true);
     await waitFor(() =>
-      expect(
-        screen.getAllByRole("button", { name: "Add command" }),
-      ).toHaveLength(2),
+      expect(screen.getAllByRole("button", { name: "Add" })).toHaveLength(2),
     );
 
-    const add = screen.getAllByRole("button", { name: "Add command" })[0];
+    const add = screen.getAllByRole("button", { name: "Add" })[0];
     for (let i = 0; i < 9; i += 1) await user.click(add);
 
     expect(

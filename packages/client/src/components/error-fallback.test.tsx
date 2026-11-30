@@ -23,7 +23,7 @@ describe("ErrorFallback", () => {
       <ErrorFallback error={null} onReset={onReset} />,
     );
 
-    await user.click(screen.getByRole("button", { name: /Try again/ }));
+    await user.click(screen.getByRole("button", { name: /Retry/ }));
 
     expect(onReset).toHaveBeenCalledOnce();
   });
@@ -34,7 +34,7 @@ describe("ErrorFallback", () => {
       <ErrorFallback error={null} onReset={vi.fn()} />,
     );
 
-    await user.click(screen.getByRole("button", { name: /Go back/ }));
+    await user.click(screen.getByRole("button", { name: /Back/ }));
 
     expect(back).toHaveBeenCalledOnce();
   });

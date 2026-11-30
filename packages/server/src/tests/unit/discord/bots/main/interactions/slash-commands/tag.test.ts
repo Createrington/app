@@ -52,7 +52,7 @@ vi.mock("@/discord/embeds/presets/buttons", async () => {
       links: {
         teamTag: () =>
           new ButtonBuilder()
-            .setLabel("Open in the editor")
+            .setLabel("Open in editor")
             .setStyle(ButtonStyle.Link)
             .setURL("https://example.com/team-tag"),
       },

@@ -99,7 +99,7 @@ export function HeroSection() {
                 {!user ? (
                   <Button size="lg" className="text-lg" asChild>
                     <NavLink to="/apply-to-join">
-                      Apply Now
+                      Apply
                       <ArrowRight />
                     </NavLink>
                   </Button>

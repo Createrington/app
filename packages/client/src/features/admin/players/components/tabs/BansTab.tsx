@@ -49,7 +49,7 @@ export function BansTab({ player, onIssueBan, onUnban }: BansTabProps) {
         actions={
           <Button size="sm" onClick={onIssueBan}>
             <Ban className="size-4" />
-            Issue Ban
+            Ban
           </Button>
         }
       />

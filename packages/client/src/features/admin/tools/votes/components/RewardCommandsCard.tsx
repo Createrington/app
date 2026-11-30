@@ -46,9 +46,9 @@ const COPY = {
   description:
     "Console commands sent over RCON when a voter is next online on the server. {player} is the voter's name everywhere. {count}, the number of votes just paid, only works after the payout.",
   ownerOnly: "Only the owner can change these commands.",
-  add: "Add command",
-  save: "Save commands",
-  reset: "Discard changes",
+  add: "Add",
+  save: "Save",
+  reset: "Discard",
 } as const;
 
 function isValid(commands: Commands): boolean {

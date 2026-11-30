@@ -72,9 +72,7 @@ describe("AdminFaq", () => {
     const { user } = renderPage({ "admin.faq.list": pageOf([]) });
 
     expect(await screen.findByText("No FAQ entries found")).toBeTruthy();
-    await user.click(
-      screen.getByRole("button", { name: "Create First Entry" }),
-    );
+    await user.click(screen.getAllByRole("button", { name: "Add" })[1]);
 
     expect(
       await screen.findByRole("dialog", { name: "Create FAQ Entry" }),
@@ -115,7 +113,7 @@ describe("AdminFaq", () => {
 
     await user.click(screen.getByRole("combobox"));
     await user.click(await screen.findByRole("option", { name: "Disabled" }));
-    await user.type(screen.getByPlaceholderText("Search by title..."), " mod ");
+    await user.type(screen.getByPlaceholderText("Search..."), " mod ");
 
     await waitFor(() =>
       expect(backend.inputsOf("admin.faq.list")).toContainEqual({

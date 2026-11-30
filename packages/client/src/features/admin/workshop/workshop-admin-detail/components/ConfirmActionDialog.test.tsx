@@ -37,9 +37,7 @@ describe("ConfirmActionDialog", () => {
         name: "Approve Create for the next update?",
       }),
     ).toBeTruthy();
-    expect(
-      screen.getByText(/queues the mod for the next release/),
-    ).toBeTruthy();
+    expect(screen.getByText(/ships with the next update/)).toBeTruthy();
   });
 
   it("describes adding a project to the workshop", () => {
@@ -80,7 +78,7 @@ describe("ConfirmActionDialog", () => {
     );
     await user.click(
       screen.getByRole("checkbox", {
-        name: "Don't ask again for this session",
+        name: "Don't ask again this session",
       }),
     );
     await user.click(screen.getByRole("button", { name: "Confirm" }));

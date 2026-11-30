@@ -192,7 +192,7 @@ export function AdminFaq() {
             </Button>
             <Button onClick={openCreate}>
               <Plus className="mr-2 size-4" />
-              New Entry
+              Add
             </Button>
           </>
         }
@@ -201,7 +201,7 @@ export function AdminFaq() {
       <FilterBar
         search={searchQuery}
         onSearchChange={setSearchQuery}
-        placeholder="Search by title..."
+        placeholder="Search..."
         activeCount={(searchQuery ? 1 : 0) + (enabledFilter !== "all" ? 1 : 0)}
       >
         <Select
@@ -230,7 +230,7 @@ export function AdminFaq() {
           children: (
             <Button onClick={openCreate}>
               <Plus className="mr-2 size-4" />
-              Create First Entry
+              Add
             </Button>
           ),
         }}

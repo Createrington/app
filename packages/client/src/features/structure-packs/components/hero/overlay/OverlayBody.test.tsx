@@ -162,7 +162,7 @@ describe("OverlayBody", () => {
       await screen.findByText("Couldn't load the dimensions."),
     ).toBeTruthy();
     backend.answer("public.structurePacks.pool", POOL);
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(
       await screen.findByRole("heading", { name: "Frozen Wastes" }),

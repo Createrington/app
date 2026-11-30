@@ -108,7 +108,7 @@ export function PlanDetail() {
     return (
       <EmptyState icon={FileQuestion} message="Plan not found.">
         <NavLink to={PLANNING_PATH} className="text-primary underline">
-          Back to planning
+          Back
         </NavLink>
       </EmptyState>
     );

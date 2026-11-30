@@ -130,7 +130,7 @@ export function UpsertConfigDialog({
     <FormDialog
       open={open}
       onClose={onClose}
-      title={isEdit ? "Edit Config" : "New Auto-Message Config"}
+      title={isEdit ? "Edit Config" : "New Config"}
       onConfirm={handleSubmit}
       confirmLabel={isEdit ? "Save" : "Create"}
       loading={isPending}

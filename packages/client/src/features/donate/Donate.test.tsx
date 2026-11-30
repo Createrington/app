@@ -78,7 +78,7 @@ describe("Donate", () => {
       answers: answersWith({ "user.donations.createCheckout": CHECKOUT }),
     });
 
-    await user.click(screen.getByRole("button", { name: "Custom amount" }));
+    await user.click(screen.getByRole("button", { name: "Custom" }));
     await user.type(screen.getByPlaceholderText(/Enter amount/), "12.5");
     await user.click(screen.getByRole("button", { name: "Donate €12.50" }));
 
@@ -95,7 +95,7 @@ describe("Donate", () => {
       answers: answersWith(),
     });
 
-    await user.click(screen.getByRole("button", { name: "Custom amount" }));
+    await user.click(screen.getByRole("button", { name: "Custom" }));
     const amount = screen.getByPlaceholderText(/Enter amount/);
     await user.type(amount, "0.5");
     expect(screen.getByRole("button", { name: "Donate €0.50" })).toHaveProperty(
@@ -240,7 +240,7 @@ describe("Donate", () => {
       ),
     ).toBeTruthy();
     backend.answer("user.donations.activeSubscription", SUBSCRIPTION);
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Active monthly subscription")).toBeTruthy();
   });

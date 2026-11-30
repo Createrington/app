@@ -14,7 +14,7 @@ export function JoinSection() {
           <div className="flex flex-col gap-3 md:flex-row">
             <Button size="lg" asChild>
               <NavLink to="/apply-to-join" className="text-xl! px-8! py-6!">
-                Apply Now
+                Apply
                 <ArrowRight />
               </NavLink>
             </Button>

@@ -49,7 +49,7 @@ function slug() {
 }
 
 function offerButton() {
-  return screen.getByRole<HTMLButtonElement>("button", { name: "Offer pack" });
+  return screen.getByRole<HTMLButtonElement>("button", { name: "Offer" });
 }
 
 async function pick(

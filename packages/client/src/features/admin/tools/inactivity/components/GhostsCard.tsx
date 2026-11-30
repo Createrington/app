@@ -167,7 +167,7 @@ export function GhostsCard({ canMutate }: { canMutate: boolean }) {
 
             <SearchInput
               className="mt-3"
-              placeholder="Search by Minecraft username..."
+              placeholder="Search username..."
               value={searchQuery}
               onValueChange={setSearchQuery}
             />
@@ -186,7 +186,7 @@ export function GhostsCard({ canMutate }: { canMutate: boolean }) {
         actions={(ghost) => [
           {
             label: canMutate
-              ? "Remove now"
+              ? "Remove"
               : "Only available on the production deployment",
             icon: Trash2,
             variant: "destructive",

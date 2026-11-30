@@ -58,7 +58,7 @@ export function PartyTab({ playerUuid }: { playerUuid: string }) {
               to={`/admin/tools/parties?party=${party.id}`}
               className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
             >
-              Open in Parties
+              Open
               <ExternalLink className="size-3" />
             </Link>
           </div>

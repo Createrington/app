@@ -68,10 +68,7 @@ describe("Changelog", () => {
     });
 
     await screen.findAllByRole("article");
-    await user.type(
-      screen.getByPlaceholderText("Search the changelog..."),
-      "dead route",
-    );
+    await user.type(screen.getByPlaceholderText("Search..."), "dead route");
 
     expect(releases()).toEqual(["v1.3.1"]);
     expect(screen.queryByText("Fix ban expiry")).toBeNull();
@@ -85,7 +82,7 @@ describe("Changelog", () => {
 
     await screen.findAllByRole("article");
     await user.type(
-      screen.getByPlaceholderText("Search the changelog..."),
+      screen.getByPlaceholderText("Search..."),
       "nothing like this",
     );
 
@@ -121,7 +118,7 @@ describe("Changelog", () => {
     ).toBeTruthy();
 
     backend.answer("admin.changelog.get", CHANGELOG);
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findAllByRole("article")).toHaveLength(2);
   });

@@ -63,7 +63,7 @@ async function pick(
 }
 
 function post() {
-  return screen.getByRole("button", { name: "Post to Discord" });
+  return screen.getByRole("button", { name: "Post" });
 }
 
 describe("CreatePromptModal", () => {

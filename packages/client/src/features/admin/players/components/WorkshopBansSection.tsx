@@ -53,7 +53,7 @@ export function WorkshopBansSection({
             onClick={() => setIssueOpen(true)}
           >
             <MessageSquareOff className="size-4" />
-            Block Suggestions
+            Block
           </Button>
         }
       />

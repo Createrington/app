@@ -52,7 +52,7 @@ export function Advertisement() {
         className="flex items-center gap-2 rounded-xl bg-white/10 px-6 py-3 text-white text-lg font-medium hover:bg-white/20 transition-colors cursor-pointer"
       >
         <Download className="size-5" />
-        Download as PNG (1080x1080)
+        Download
       </button>
 
       <div

@@ -98,7 +98,7 @@ describe("Settings", () => {
     backend.answer("user.account.me", ME);
     const card = screen.getByText("Couldn't load your account.").parentElement;
     await user.click(
-      within(card as HTMLElement).getByRole("button", { name: "Try Again" }),
+      within(card as HTMLElement).getByRole("button", { name: "Retry" }),
     );
 
     expect(await screen.findByText("Discord: steve")).toBeTruthy();
@@ -242,7 +242,7 @@ describe("Settings", () => {
 
     await user.click(screen.getByRole("button", { name: "Delete" }));
     const confirm = await screen.findByRole("button", {
-      name: "Permanently delete account",
+      name: "Delete",
     });
     expect(confirm).toHaveProperty("disabled", true);
     await user.type(
@@ -297,9 +297,7 @@ describe("Settings", () => {
       await screen.findByPlaceholderText("DELETE MY ACCOUNT"),
       "DELETE MY ACCOUNT",
     );
-    await user.click(
-      screen.getByRole("button", { name: "Permanently delete account" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Delete" }));
 
     expect(await screen.findByText("Discord kick failed")).toBeTruthy();
     expect(auth.logout).not.toHaveBeenCalled();
@@ -311,10 +309,8 @@ describe("Settings", () => {
       answers: answersWith(),
     });
 
-    await user.click(screen.getByRole("button", { name: "Logout All" }));
-    await user.click(
-      await screen.findByRole("button", { name: "Log out everywhere" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Log out" }));
+    await user.click(await screen.findByRole("button", { name: "Log out" }));
 
     await waitFor(() => expect(auth.logoutAll).toHaveBeenCalledOnce());
   });

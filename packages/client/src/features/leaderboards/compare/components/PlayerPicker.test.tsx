@@ -190,7 +190,7 @@ describe("PlayerPicker", () => {
     });
 
     expect(await screen.findByText("Couldn't load players")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Top players")).toBeTruthy();
   });

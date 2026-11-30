@@ -100,7 +100,7 @@ export function FieldsTab({ data, set, focused, setFocused }: TabProps) {
         >
           <Button variant="outline" size="sm" onClick={add}>
             <Plus className="mr-1 size-3.5" />
-            Add your first field
+            Add field
           </Button>
         </EmptyState>
       )}

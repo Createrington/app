@@ -264,7 +264,7 @@ export function ChatPanel({
                     disabled={starting}
                   >
                     {starting && <Spinner className="size-3.5" />}
-                    Start new chat
+                    New chat
                   </Button>
                 </div>
               </div>

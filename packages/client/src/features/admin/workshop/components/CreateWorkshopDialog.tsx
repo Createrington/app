@@ -124,7 +124,7 @@ export function CreateWorkshopDialog({
       onClose={() => onOpenChange(false)}
       title="New Workshop"
       onConfirm={handleCreate}
-      confirmLabel="Create Draft"
+      confirmLabel="Create"
       disabled={
         !name.trim() ||
         !gameVersion.trim() ||

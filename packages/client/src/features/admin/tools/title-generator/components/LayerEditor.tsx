@@ -121,16 +121,16 @@ export function LayerEditor({
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={copyPreset}>
                 <Copy className="size-4" />
-                Copy preset
+                Copy
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={downloadPreset}>
                 <Download className="size-4" />
-                Download preset
+                Download
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setImportOpen(true)}>
                 <FileUp className="size-4" />
-                Import preset...
+                Import...
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

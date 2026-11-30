@@ -57,10 +57,7 @@ describe("ExemptionsCard", () => {
     });
     await screen.findByText("No exempt players");
 
-    await user.type(
-      screen.getByPlaceholderText("Search by Minecraft username..."),
-      "zz",
-    );
+    await user.type(screen.getByPlaceholderText("Search username..."), "zz");
 
     expect(
       await screen.findByText("No exempt players match your search"),
@@ -139,7 +136,7 @@ describe("ExemptionsCard", () => {
     });
     await screen.findByText("Away on holiday");
 
-    await user.click(screen.getByRole("button", { name: "Remove exemption" }));
+    await user.click(screen.getByRole("button", { name: "Remove" }));
     const dialog = await screen.findByRole("alertdialog", {
       name: "Remove Inactivity Exemption",
     });

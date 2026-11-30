@@ -181,7 +181,7 @@ describe("OnlinePlayers", () => {
 
     const section = screen.getByText("Socket closed").parentElement;
     await user.click(
-      within(section as HTMLElement).getByRole("button", { name: "Try Again" }),
+      within(section as HTMLElement).getByRole("button", { name: "Retry" }),
     );
 
     expect(refresh).toHaveBeenCalledOnce();

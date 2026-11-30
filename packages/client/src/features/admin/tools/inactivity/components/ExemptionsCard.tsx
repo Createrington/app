@@ -168,7 +168,7 @@ export function ExemptionsCard() {
 
             <SearchInput
               className="mt-3"
-              placeholder="Search by Minecraft username..."
+              placeholder="Search username..."
               value={searchQuery}
               onValueChange={setSearchQuery}
             />
@@ -186,7 +186,7 @@ export function ExemptionsCard() {
         rowKey={(exemption) => exemption.playerMinecraftUuid}
         actions={(exemption) => [
           {
-            label: "Remove exemption",
+            label: "Remove",
             icon: ShieldOff,
             variant: "destructive",
             onClick: () => setRemoveTarget(exemption),

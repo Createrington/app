@@ -96,7 +96,7 @@ export function InPackTab({
           className="max-sm:w-full"
         >
           <FileUp className="size-4" />
-          Import manifest.json
+          Import
         </Button>
       ) : (
         <Button
@@ -108,7 +108,7 @@ export function InPackTab({
           className="max-sm:w-full"
         >
           <RefreshCw className="size-4" />
-          Check Published Pack
+          Check
         </Button>
       )}
       <input
@@ -130,7 +130,7 @@ export function InPackTab({
       <FilterBar
         search={search}
         onSearchChange={onSearchChange}
-        placeholder="Search mods..."
+        placeholder="Search..."
         activeCount={(query ? 1 : 0) + (releaseId === null ? 0 : 1)}
       >
         <Select

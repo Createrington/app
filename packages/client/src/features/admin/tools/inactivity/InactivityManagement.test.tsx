@@ -160,7 +160,7 @@ describe("InactivityManagement", () => {
       await screen.findByRole("option", { name: "Expired (Overdue)" }),
     );
     await user.type(
-      screen.getByPlaceholderText("Search by username..."),
+      screen.getAllByPlaceholderText("Search username...")[0],
       "  al ",
     );
 
@@ -201,11 +201,11 @@ describe("InactivityManagement", () => {
     await screen.findByText("Alex");
 
     await user.click(
-      within(rowOf("Alex")).getByRole("button", { name: "Remove now" }),
+      within(rowOf("Alex")).getByRole("button", { name: "Remove" }),
     );
     const dialog = await screen.findByRole("alertdialog");
     const confirm = within(dialog).getByRole("button", {
-      name: "Remove Player",
+      name: "Remove",
     });
     expect(confirm).toHaveProperty("disabled", true);
     await user.type(
@@ -230,16 +230,14 @@ describe("InactivityManagement", () => {
     await screen.findByText("Alex");
 
     await user.click(
-      within(rowOf("Alex")).getByRole("button", { name: "Remove now" }),
+      within(rowOf("Alex")).getByRole("button", { name: "Remove" }),
     );
     const dialog = await screen.findByRole("alertdialog");
     await user.type(
       within(dialog).getByRole("textbox", { name: "Type REMOVE to confirm" }),
       "REMOVE",
     );
-    await user.click(
-      within(dialog).getByRole("button", { name: "Remove Player" }),
-    );
+    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
 
     expect(await screen.findByText("Discord is unreachable")).toBeTruthy();
   });
@@ -249,7 +247,7 @@ describe("InactivityManagement", () => {
       "admin.inactivity.triggerCleanup": undefined,
       "admin.inactivity.triggerResolveRemove": undefined,
     });
-    const cleanup = screen.getByRole("button", { name: "Run Cleanup Now" });
+    const cleanup = screen.getByRole("button", { name: "Run cleanup" });
     await waitFor(() => expect(cleanup).toHaveProperty("disabled", false));
 
     await user.click(cleanup);
@@ -269,9 +267,10 @@ describe("InactivityManagement", () => {
     expect(
       await screen.findByText(/This is a non-production environment/),
     ).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "Run Cleanup Now" }),
-    ).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Run cleanup" })).toHaveProperty(
+      "disabled",
+      true,
+    );
     expect(
       screen.getByRole("button", { name: "Process Overdue" }),
     ).toHaveProperty("disabled", true);

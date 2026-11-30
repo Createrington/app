@@ -143,7 +143,7 @@ describe("ModpacksCard", () => {
     });
 
     expect(await screen.findByText("No modpacks yet")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "New Modpack" }));
+    await user.click(screen.getByRole("button", { name: "Add" }));
     expect(
       await screen.findByRole("dialog", { name: "New Modpack" }),
     ).toBeTruthy();

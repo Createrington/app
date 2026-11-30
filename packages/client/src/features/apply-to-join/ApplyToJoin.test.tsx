@@ -49,7 +49,7 @@ describe("ApplyToJoin", () => {
     });
 
     const discord = await screen.findByRole("link", {
-      name: "Join Our Discord",
+      name: "Join Discord",
     });
     expect(discord.getAttribute("href")).toMatch(/^https:\/\/discord/);
     expect(
@@ -69,7 +69,7 @@ describe("ApplyToJoin", () => {
       await screen.findByText("Couldn't load the application status."),
     ).toBeTruthy();
     backend.answer("public.waitlists.status", WAITLIST);
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Waitlist")).toBeTruthy();
   });
