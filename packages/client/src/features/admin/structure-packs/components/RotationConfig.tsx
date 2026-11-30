@@ -250,7 +250,7 @@ function RotationForm({ config }: { config: RotationFields }) {
           <div className="text-xs text-muted-foreground">
             While off, no rotations are scheduled or executed and players cannot
             purchase boosts. Turning rotations off refunds all open boosts.
-            Force Rotation still works.
+            Rotating manually still works.
           </div>
         </div>
       </label>

@@ -234,7 +234,7 @@ export class ModpackSyncService {
     const modpack = await modpackService.getModpack(modpackId);
     if (modpack.curseforgeProjectId) {
       throw new BadRequestError(
-        "This modpack follows a published CurseForge project, use Check Published Pack instead",
+        "This modpack follows a published CurseForge project, check the published pack instead",
       );
     }
 

@@ -192,7 +192,7 @@ export function ModpackSettingsDialog({
           </div>
           <div className="text-xs text-muted-foreground">
             Turns on by itself once a release is read together with its server
-            pack. While on, "Check Published Pack" refuses a read that finds no
+            pack. While on, checking the published pack fails when it finds no
             server pack instead of marking every server-side mod as dropped.
             Turn it off only if the pack stopped shipping one for good.
           </div>
