@@ -89,7 +89,7 @@ jobs:
         run: pnpm build:client
 
   test-unit:
-    runs-on: ubuntu-latest
+    runs-on: hetzner
     steps:
       - uses: actions/checkout@v4
 

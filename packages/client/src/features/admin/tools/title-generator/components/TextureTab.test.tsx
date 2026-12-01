@@ -251,9 +251,9 @@ describe("TextureTab", () => {
       }),
     );
     expect(
-      screen
-        .getByRole("tab", { name: "Font texture" })
-        .getAttribute("aria-selected"),
+      (await screen.findByRole("tab", { name: "Font texture" })).getAttribute(
+        "aria-selected",
+      ),
     ).toBe("true");
   });
 
