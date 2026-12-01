@@ -1,5 +1,14 @@
 import * as React from "react";
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
 import { Toaster } from "sonner";
+
+const TOAST_ICONS = {
+  success: <CircleCheck />,
+  error: <CircleAlert />,
+  warning: <TriangleAlert />,
+  info: <Info />,
+  close: <X className="close-turn group-hover:[--close-turn:90deg]" />,
+};
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
@@ -8,18 +17,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <Toaster
         theme="dark"
         position="bottom-right"
+        closeButton
+        gap={18}
+        icons={TOAST_ICONS}
         toastOptions={{
           duration: 3000,
-          className:
-            "!bg-card !border-border/60 !text-foreground !shadow-lg [&_[data-icon]]:!text-muted-foreground",
           classNames: {
-            success: "[&_[data-icon]]:!text-emerald-400",
-            error: "[&_[data-icon]]:!text-destructive",
-            warning: "[&_[data-icon]]:!text-amber-400",
-            info: "[&_[data-icon]]:!text-blue-400",
-            description: "!text-muted-foreground",
-            actionButton:
-              "!bg-primary !text-primary-foreground hover:!bg-primary/90",
+            toast: "mc-toast",
+            closeButton: "group",
+            actionButton: "mc-btn mc-btn--block",
           },
         }}
       />
