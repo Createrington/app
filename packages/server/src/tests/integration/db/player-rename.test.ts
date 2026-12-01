@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from "vitest";
 import { Q, db, playerRepo } from "@/db";
 import { launcherSessionService } from "@/services/auth/launcher/launcher-session.service";
 import { isLauncherTokenDenied } from "@/services/auth/launcher/launcher-token-denylist";
@@ -11,9 +11,15 @@ const PLAYER = {
   minecraftUsername: "rename_test",
 };
 const ADMIN_ID = "779600000000000009";
+const SERVER_IDENTIFIERS = ["player-rename-test-a", "player-rename-test-b"];
+
+let serverIds: number[];
 
 async function cleanup(): Promise<void> {
   await Q.player.deleteAll({ minecraftUuid: { $in: [OLD_UUID, NEW_UUID] } });
+  await Q.player.playtime.summary.deleteAll({
+    playerMinecraftUuid: { $in: [OLD_UUID, NEW_UUID] },
+  });
   await Q.discord.guild.member.leave.deleteAll({
     minecraftUuid: { $in: [OLD_UUID, NEW_UUID] },
   });
@@ -32,6 +38,16 @@ function moveToRealAccount() {
   );
 }
 
+beforeAll(async () => {
+  serverIds = [];
+  for (const identifier of SERVER_IDENTIFIERS) {
+    const server =
+      (await Q.server.find({ identifier })) ??
+      (await Q.server.createAndReturn({ name: identifier, identifier }));
+    serverIds.push(server.id);
+  }
+});
+
 beforeEach(async () => {
   await cleanup();
   await Q.player.create(PLAYER);
@@ -40,6 +56,7 @@ beforeEach(async () => {
 
 afterAll(async () => {
   await cleanup();
+  await Q.server.deleteAll({ identifier: { $in: SERVER_IDENTIFIERS } });
 });
 
 describe("playerRepo.adminUpdate with a new Minecraft UUID", () => {
@@ -134,6 +151,57 @@ describe("playerRepo.adminUpdate with a new Minecraft UUID", () => {
     expect(await Q.player.balance.exists({ minecraftUuid: NEW_UUID })).toBe(
       true,
     );
+  });
+
+  it("adds the all-time playtime to what the new account already has on each server", async () => {
+    const [shared, onlyOld] = serverIds;
+    await Q.player.playtime.summary.create({
+      playerMinecraftUuid: OLD_UUID,
+      serverId: shared,
+      totalSeconds: 7200n,
+      totalSessions: 4,
+      firstSeen: new Date("2026-01-01T10:00:00Z"),
+      lastSeen: new Date("2026-03-01T10:00:00Z"),
+    });
+    await Q.player.playtime.summary.create({
+      playerMinecraftUuid: OLD_UUID,
+      serverId: onlyOld,
+      totalSeconds: 900n,
+      totalSessions: 1,
+      firstSeen: new Date("2026-02-01T10:00:00Z"),
+      lastSeen: new Date("2026-02-01T10:15:00Z"),
+    });
+    await Q.player.playtime.summary.create({
+      playerMinecraftUuid: NEW_UUID,
+      serverId: shared,
+      totalSeconds: 600n,
+      totalSessions: 2,
+      firstSeen: new Date("2026-02-01T10:00:00Z"),
+      lastSeen: new Date("2026-04-01T10:00:00Z"),
+    });
+
+    await moveToRealAccount();
+
+    expect(
+      await Q.player.playtime.summary.count({ playerMinecraftUuid: OLD_UUID }),
+    ).toBe(0);
+    expect(
+      await Q.player.playtime.summary.get({
+        playerMinecraftUuid: NEW_UUID,
+        serverId: shared,
+      }),
+    ).toMatchObject({
+      totalSeconds: 7800n,
+      totalSessions: 6,
+      firstSeen: new Date("2026-01-01T10:00:00Z"),
+      lastSeen: new Date("2026-04-01T10:00:00Z"),
+    });
+    expect(
+      await Q.player.playtime.summary.get({
+        playerMinecraftUuid: NEW_UUID,
+        serverId: onlyOld,
+      }),
+    ).toMatchObject({ totalSeconds: 900n, totalSessions: 1 });
   });
 
   it("moves rows without a foreign key and the player's audit history", async () => {

@@ -159,6 +159,33 @@ export class PlayerPlaytimeSummaryQueries extends PlayerPlaytimeSummaryBaseQueri
     );
   }
 
+  /**
+   * Moves every summary row of one UUID to another, adding it to the row the
+   * target already has on the same server. Run it in the transaction that
+   * changes the player's UUID.
+   */
+  async mergeInto(from: string, to: string): Promise<void> {
+    await this.runQuery(
+      "merge playtime summary",
+      `WITH moved AS (
+         DELETE FROM ${this.table}
+         WHERE player_minecraft_uuid = $1
+         RETURNING server_id, total_seconds, total_sessions, first_seen, last_seen
+       )
+       INSERT INTO ${this.table} (player_minecraft_uuid, server_id, total_seconds, total_sessions, first_seen, last_seen)
+       SELECT $2, server_id, total_seconds, total_sessions, first_seen, last_seen
+       FROM moved
+       ON CONFLICT (player_minecraft_uuid, server_id)
+       DO UPDATE SET
+         total_seconds = ${this.table}.total_seconds + EXCLUDED.total_seconds,
+         total_sessions = ${this.table}.total_sessions + EXCLUDED.total_sessions,
+         first_seen = LEAST(${this.table}.first_seen, EXCLUDED.first_seen),
+         last_seen = GREATEST(${this.table}.last_seen, EXCLUDED.last_seen),
+         updated_at = NOW()`,
+      [from, to],
+    );
+  }
+
   /** Overwrite the stored totals of several players on one server; returns how many rows changed. */
   async setTotalSecondsMany(
     serverId: number,
