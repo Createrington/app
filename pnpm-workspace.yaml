@@ -6,6 +6,7 @@ shamefullyHoist: true
 overrides:
   "discord-html-transcripts>undici": "^6.29.1"
   "@esbuild-kit/core-utils>esbuild": "^0.25.0"
+  "engine.io-client>ws": "^8.23.0"
   "shell-quote@<1.11.0": "^1.11.0"
   "zod@<4.6.6": "^4.6.6"
   "glob@>=9.0.0 <14.0.6": "^14.0.6"
