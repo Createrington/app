@@ -19,8 +19,13 @@ import { stage } from "./core/stage";
 const CROUCH_SECONDS = 0.35;
 const DIG_END = 1.9;
 const STAND_SECONDS = 0.3;
+const LOOK_START = DIG_END + 0.25;
+const LOOK_SECONDS = 0.4;
+const LOOK_SWITCH = LOOK_START + 0.8;
+const LOOK_ANGLE = 0.65;
+const SLUMP_START = LOOK_SWITCH + 0.9;
 const SLUMP_SECONDS = 0.6;
-const SIGH_AT = DIG_END + 0.45;
+const SIGH_AT = SLUMP_START + 0.45;
 const SHAKE_SECONDS = 1.6;
 const SHAKE_SPEED = 4;
 const RETURN_SECONDS = 0.45;
@@ -116,7 +121,9 @@ export class RummageEffect extends TeamEffect {
     const crouch =
       easeOutBack(span(time, 0, CROUCH_SECONDS)) *
       (1 - easeInOutCubic(span(time, DIG_END, DIG_END + STAND_SECONDS)));
-    const slump = easeInOutCubic(span(time, DIG_END, DIG_END + SLUMP_SECONDS));
+    const slump = easeInOutCubic(
+      span(time, SLUMP_START, SLUMP_START + SLUMP_SECONDS),
+    );
 
     let pose = mixJoints(REST_JOINTS, CROUCH, crouch);
     const digging = crouch * (time < DIG_END ? 1 : 0);
@@ -127,15 +134,27 @@ export class RummageEffect extends TeamEffect {
     pose.headX += Math.abs(stroke) * 0.08 * digging;
     pose = mixJoints(pose, SLUMP, slump);
     const shake = bump(
-      span(time, DIG_END + SLUMP_SECONDS * 0.5, SIGH_AT + SHAKE_SECONDS),
+      span(time, SLUMP_START + SLUMP_SECONDS * 0.5, SIGH_AT + SHAKE_SECONDS),
     );
-    pose.headY += Math.sin((time - DIG_END) * SHAKE_SPEED) * 0.18 * shake;
+    pose.headY += Math.sin((time - SLUMP_START) * SHAKE_SPEED) * 0.18 * shake;
+    const look = this.lookAround(time);
+    pose.headY += look;
+    pose.bodyY += look * 0.2;
     applyJoints(player, pose);
     this.crouch = crouch;
     sneak(player, crouch);
 
     if (digging > 0.6) this.dig();
     if (time >= SIGH_AT && !this.sighed) this.sigh();
+  }
+
+  private lookAround(time: number): number {
+    const turn = (start: number) =>
+      easeInOutCubic(span(time, start, start + LOOK_SECONDS));
+    return (
+      LOOK_ANGLE *
+      (turn(LOOK_START) - 2 * turn(LOOK_SWITCH) + turn(SLUMP_START))
+    );
   }
 
   private comeBack(player: PlayerObject): void {
