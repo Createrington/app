@@ -115,6 +115,8 @@ export class ServiceContainer<
   private services: Map<string, ServiceDefinition> = new Map();
   private initializationPromises: Map<string, Promise<unknown>> = new Map();
 
+  constructor(private readonly optional: Record<keyof TOptional, true>) {}
+
   /**
    * Registers a service with the services its factory receives, in order
    *
@@ -267,7 +269,9 @@ export class ServiceContainer<
    * Initialises every registered service in parallel
    *
    * Uses `Promise.allSettled` so a failure in one service does not block the
-   * rest. All failures are logged.
+   * rest. All failures are logged. Rejects once everything has settled when a
+   * required service failed, so the caller can exit instead of serving half
+   * an application; a failed optional service is only logged.
    */
   async initializeAll(): Promise<void> {
     const names = Array.from(this.services.keys());
@@ -291,6 +295,16 @@ export class ServiceContainer<
           logger.error(`   - ${names[index]}: ${result.reason}`);
         }
       });
+    }
+
+    const failedRequired = names.filter(
+      (name, index) =>
+        results[index].status === "rejected" && !(name in this.optional),
+    );
+    if (failedRequired.length > 0) {
+      throw new Error(
+        `Required services failed to initialize: ${failedRequired.join(", ")}`,
+      );
     }
   }
 
@@ -486,7 +500,21 @@ export type RequiredServiceKey = keyof RequiredServiceTypeMap;
 export type OptionalServiceKey = keyof OptionalServiceTypeMap;
 export type ServiceKey = RequiredServiceKey | OptionalServiceKey;
 
+const OPTIONAL_SERVICES: Record<OptionalServiceKey, true> = {
+  [Services.MEMBER_CLEANUP_SERVICE]: true,
+  [Services.INACTIVITY_CLEANUP_SERVICE]: true,
+  [Services.PARTY_PURGE_SERVICE]: true,
+  [Services.STATS_IMPORT_SERVICE]: true,
+  [Services.AI_SERVICE]: true,
+  [Services.DONATION_SERVICE]: true,
+  [Services.WAITLIST_CLEANUP_SERVICE]: true,
+  [Services.LAUNCHER_PACK_FILE_REFRESH]: true,
+  [Services.REDIS]: true,
+  [Services.VOTIFIER_SERVICE]: true,
+  [Services.VOTE_REWARD_SERVICE]: true,
+};
+
 export const container = new ServiceContainer<
   RequiredServiceTypeMap,
   OptionalServiceTypeMap
->();
+>(OPTIONAL_SERVICES);

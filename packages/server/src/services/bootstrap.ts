@@ -143,7 +143,7 @@ export function registerServices(): void {
 
   container.register(
     Services.DISCORD_MAIN_BOT,
-    [],
+    [Services.DATABASE],
     async () => {
       logger.info("Logging in main Discord bot...");
 
@@ -533,7 +533,8 @@ export function registerServices(): void {
  *
  * Calls `registerServices()` to populate the container, then triggers
  * parallel initialisation of all services. Logs a summary of
- * ready vs total services on completion.
+ * ready vs total services on completion. Rejects when a required service
+ * failed, so startup exits and systemd restarts the process.
  */
 export async function initializeServices(): Promise<void> {
   logger.info("Starting service initialization...");
