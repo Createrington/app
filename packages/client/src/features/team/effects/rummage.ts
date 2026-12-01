@@ -1,21 +1,8 @@
 import type { PlayerObject } from "skinview3d";
-import diamond from "@/assets/items/diamond.png";
-import emerald from "@/assets/items/emerald.png";
-import goldIngot from "@/assets/items/gold_ingot.png";
-import goldenApple from "@/assets/items/golden_apple.png";
-import ironIngot from "@/assets/items/iron_ingot.png";
-import totemOfUndying from "@/assets/items/totem_of_undying.png";
 import { TeamEffect, type EffectContext } from "./core/effect";
-import { fx, type FxFrame } from "./core/fx-layer";
-import {
-  bump,
-  clamp01,
-  easeInOutCubic,
-  easeOutBack,
-  rand,
-  span,
-} from "./core/math";
-import { dustBurst } from "./core/particles";
+import { fx } from "./core/fx-layer";
+import { bump, easeInOutCubic, easeOutBack, rand, span } from "./core/math";
+import { dustBurst, SMOKE } from "./core/particles";
 import {
   applyJoints,
   capturePose,
@@ -26,24 +13,21 @@ import {
   REST_JOINTS,
   type Pose,
 } from "./core/pose";
-import { hopOthers } from "./core/reactions";
-import {
-  groundPoint,
-  pixelsPerUnit,
-  toViewport,
-  type Point,
-} from "./core/screen";
+import { groundPoint, headPoint, pixelsPerUnit } from "./core/screen";
 import { stage } from "./core/stage";
 
 const CROUCH_SECONDS = 0.35;
 const DIG_END = 1.9;
-const FOUND_SECONDS = 0.35;
+const STAND_SECONDS = 0.3;
+const SLUMP_SECONDS = 0.6;
+const SIGH_AT = DIG_END + 0.45;
+const SHAKE_SECONDS = 1.6;
+const SHAKE_SPEED = 4;
 const RETURN_SECONDS = 0.45;
 const DIG_SPEED = 14;
 const JUNK_EVERY_MS = 110;
 const DUST_EVERY_MS = 420;
-const SPARKLE_EVERY_MS = 260;
-const ITEM_FADE_MS = 250;
+const SIGH_PUFFS = 5;
 
 const JUNK = [
   ["#ffd65c", "#d9a441", "#a8742a"],
@@ -51,17 +35,6 @@ const JUNK = [
   ["#e8e8e8", "#c8c8c8", "#9a9a9a"],
   ["#e8a074", "#c2683f", "#8a4325"],
 ] as const;
-const SPARKLE = ["#ffffff", "#fff1b8"] as const;
-
-const FINDS = [
-  diamond,
-  emerald,
-  goldIngot,
-  goldenApple,
-  ironIngot,
-  totemOfUndying,
-] as const;
-const ITEM_SIZE = 10;
 
 const CROUCH = joints({
   headX: 0.5,
@@ -93,38 +66,33 @@ function sneak(player: PlayerObject, weight: number): void {
   }
 }
 
-const FOUND = joints({
-  headX: -0.35,
-  headY: 0.15,
-  bodyX: -0.1,
-  rightArmX: -2.95,
-  rightArmZ: -0.1,
-  leftArmX: 0.2,
-  leftArmZ: 0.55,
-  posY: 0.4,
+const SLUMP = joints({
+  headX: 0.75,
+  bodyX: 0.12,
+  leftArmX: 0.05,
+  leftArmZ: 0.02,
+  rightArmX: 0.05,
+  rightArmZ: -0.02,
+  posY: -0.4,
 });
 
 export class RummageEffect extends TeamEffect {
   private readonly unit: number;
   private lastJunk = 0;
   private lastDust = 0;
-  private lastSparkle = 0;
-  private found = false;
+  private sighed = false;
   private stopPose: Pose | null = null;
   private crouch = 0;
   private stopCrouch = 0;
-  private stoppedNow: number | null = null;
-  private painting = true;
-  private readonly item = new Image();
 
   constructor(context: EffectContext) {
     super(context);
     this.unit = pixelsPerUnit(this.viewer);
-    this.item.src = FINDS[Math.floor(Math.random() * FINDS.length)];
     stage.focus(this.username, () =>
-      this.found ? this.handPoint() : groundPoint(this.viewer),
+      this.progress >= DIG_END
+        ? headPoint(this.viewer)
+        : groundPoint(this.viewer),
     );
-    fx.paint(this.paint);
   }
 
   protected animate(player: PlayerObject): void {
@@ -135,32 +103,20 @@ export class RummageEffect extends TeamEffect {
   protected onStop(): void {
     this.stopPose = capturePose(this.viewer.playerObject);
     this.stopCrouch = this.crouch;
-    this.stoppedNow ??= performance.now();
     stage.blur(this.username);
   }
 
   dispose(): void {
-    this.stoppedNow ??= performance.now();
     stage.blur(this.username);
     resetPlayer(this.viewer.playerObject);
-  }
-
-  private handPoint(): Point {
-    return toViewport(
-      this.viewer,
-      this.viewer.playerObject.skin.rightArm,
-      0,
-      -11,
-      0,
-    );
   }
 
   private play(player: PlayerObject): void {
     const time = this.progress;
     const crouch =
       easeOutBack(span(time, 0, CROUCH_SECONDS)) *
-      (1 - easeInOutCubic(span(time, DIG_END, DIG_END + 0.15)));
-    const found = easeOutBack(span(time, DIG_END, DIG_END + FOUND_SECONDS), 2);
+      (1 - easeInOutCubic(span(time, DIG_END, DIG_END + STAND_SECONDS)));
+    const slump = easeInOutCubic(span(time, DIG_END, DIG_END + SLUMP_SECONDS));
 
     let pose = mixJoints(REST_JOINTS, CROUCH, crouch);
     const digging = crouch * (time < DIG_END ? 1 : 0);
@@ -169,16 +125,17 @@ export class RummageEffect extends TeamEffect {
     pose.rightArmX -= stroke * 0.55 * digging;
     pose.bodyY += stroke * 0.08 * digging;
     pose.headX += Math.abs(stroke) * 0.08 * digging;
-    pose = mixJoints(pose, FOUND, found);
-    pose.posY += bump(span(time, DIG_END, DIG_END + FOUND_SECONDS)) * 1.6;
-    pose.headY += Math.sin(time * 1.8) * 0.12 * found;
+    pose = mixJoints(pose, SLUMP, slump);
+    const shake = bump(
+      span(time, DIG_END + SLUMP_SECONDS * 0.5, SIGH_AT + SHAKE_SECONDS),
+    );
+    pose.headY += Math.sin((time - DIG_END) * SHAKE_SPEED) * 0.18 * shake;
     applyJoints(player, pose);
     this.crouch = crouch;
     sneak(player, crouch);
 
     if (digging > 0.6) this.dig();
-    if (time >= DIG_END + 0.1 && !this.found) this.reveal();
-    if (this.found) this.sparkle();
+    if (time >= SIGH_AT && !this.sighed) this.sigh();
   }
 
   private comeBack(player: PlayerObject): void {
@@ -214,54 +171,22 @@ export class RummageEffect extends TeamEffect {
     });
   }
 
-  private reveal(): void {
-    this.found = true;
-    hopOthers(this.username, groundPoint(this.viewer), 0.6);
-  }
-
-  private sparkle(): void {
-    const now = performance.now();
-    if (now - this.lastSparkle < SPARKLE_EVERY_MS) return;
-    this.lastSparkle = now;
-    const at = this.handPoint();
-    fx.emit({
-      x: at.x + rand(-6, 6) * this.unit,
-      y: at.y - rand(2, 8) * this.unit,
-      vy: -rand(4, 10) * this.unit,
-      life: rand(0.35, 0.55),
-      size: rand(1, 1.6) * this.unit,
-      sizeEnd: 0.3 * this.unit,
-      colors: SPARKLE,
-      additive: true,
-    });
-  }
-
-  private paint = (ctx: CanvasRenderingContext2D, frame: FxFrame): boolean => {
-    if (!this.painting) return false;
-    const fading =
-      this.stoppedNow === null
-        ? 0
-        : clamp01((frame.now - this.stoppedNow) / ITEM_FADE_MS);
-    if (fading >= 1) {
-      this.painting = false;
-      return false;
+  private sigh(): void {
+    this.sighed = true;
+    const head = headPoint(this.viewer);
+    for (let puff = 0; puff < SIGH_PUFFS; puff++) {
+      fx.emit({
+        x: head.x + rand(-2, 2) * this.unit,
+        y: head.y + rand(0, 3) * this.unit,
+        vx: rand(-4, 4) * this.unit,
+        vy: -rand(6, 12) * this.unit,
+        drag: 1.2,
+        life: rand(0.7, 1.1),
+        size: rand(1.6, 2.4) * this.unit,
+        sizeEnd: 0.6 * this.unit,
+        colors: SMOKE,
+        alpha: 0.8,
+      });
     }
-    if (!this.found) return true;
-    const time = this.stoppedAt ?? this.progress;
-    const grow = easeOutBack(span(time, DIG_END + 0.05, DIG_END + 0.3), 2);
-    const scale = grow * (1 - fading);
-    if (scale <= 0) return true;
-    if (!this.item.complete || this.item.naturalWidth === 0) return true;
-    const size = Math.round(ITEM_SIZE * this.unit * scale);
-    const hand = this.handPoint();
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(
-      this.item,
-      Math.round(hand.x - size / 2),
-      Math.round(hand.y - size - this.unit),
-      size,
-      size,
-    );
-    return true;
-  };
+  }
 }
