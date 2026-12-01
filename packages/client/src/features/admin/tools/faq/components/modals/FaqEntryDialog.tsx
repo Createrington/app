@@ -46,7 +46,7 @@ const MATCH_MODE_COPY: Record<
     label: "Pattern (Regex)",
     placeholder: "how.*(register|sign up)",
     description:
-      "A regular expression pattern (case-insensitive). Use this for advanced matching.",
+      "A regular expression pattern (case-insensitive). Lookarounds and backreferences are not supported.",
   },
 };
 
@@ -99,15 +99,6 @@ export function FaqEntryDialog({
     if (!title || !pattern || !response) {
       toast.error("All fields are required");
       return;
-    }
-
-    if (draft.matchMode === "regex") {
-      try {
-        new RegExp(pattern, "i");
-      } catch {
-        toast.error("Invalid regex pattern");
-        return;
-      }
     }
 
     const input = { ...draft, title, pattern, response };

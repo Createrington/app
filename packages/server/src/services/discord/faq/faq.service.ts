@@ -7,10 +7,14 @@ import type {
   StickyMessageSpec,
 } from "@/services/discord/sticky-message";
 import { MessageFlags, type Message } from "discord.js";
+import {
+  compileFaqPattern,
+  type FaqMatcher,
+} from "@/services/discord/faq/pattern";
 
 interface CompiledPattern {
   id: number;
-  regex: RegExp;
+  matches: FaqMatcher;
   title: string;
   response: string;
 }
@@ -22,13 +26,13 @@ const FAQ_MAX_MATCH_LENGTH = 4000;
 /**
  * Auto-replies in the questions channel using FAQ patterns loaded from the
  * database. Patterns are compiled once (keywords are escaped + alternated into
- * a case-insensitive regex; raw regex entries are validated and skipped on
- * parse failure) and matched priority-first against a length-capped slice of
- * the incoming message to bound regex cost. The channel's sticky welcome
- * embed is delegated to DiscordStickyMessageService: any activity debounces a
- * `REPOST_DELAY_MS` repost so it stays at the bottom. Disabled in dev:
- * `handleMessage` and `repostWelcomeMessage` early-return and the welcome
- * message is not verified on startup.
+ * a case-insensitive regex; regex entries run on a linear-time RE2 engine and
+ * are skipped when it refuses them) and matched priority-first against a
+ * length-capped slice of the incoming message to bound regex cost. The
+ * channel's sticky welcome embed is delegated to DiscordStickyMessageService:
+ * any activity debounces a `REPOST_DELAY_MS` repost so it stays at the bottom.
+ * Disabled in dev: `handleMessage` and `repostWelcomeMessage` early-return and
+ * the welcome message is not verified on startup.
  */
 export class FaqService {
   private patterns: CompiledPattern[] = [];
@@ -85,14 +89,9 @@ export class FaqService {
 
     for (const entry of entries) {
       try {
-        const regex =
-          entry.matchMode === "keywords"
-            ? keywordsToRegex(entry.pattern)
-            : new RegExp(entry.pattern, "i");
-
         this.patterns.push({
           id: entry.id,
-          regex,
+          matches: compileFaqPattern(entry.matchMode, entry.pattern),
           title: entry.title,
           response: entry.response,
         });
@@ -120,33 +119,10 @@ export class FaqService {
         ? content.slice(0, FAQ_MAX_MATCH_LENGTH)
         : content;
     for (const pattern of this.patterns) {
-      if (pattern.regex.test(haystack)) {
+      if (pattern.matches(haystack)) {
         return pattern;
       }
     }
     return null;
   }
-
-  /** Converts a comma-separated keywords string to a case-insensitive alternation regex; throws when the input contains no keywords. */
-  static keywordsToRegex(keywords: string): RegExp {
-    return keywordsToRegex(keywords);
-  }
-}
-
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function keywordsToRegex(keywords: string): RegExp {
-  const words = keywords
-    .split(",")
-    .map((w) => w.trim())
-    .filter(Boolean)
-    .map(escapeRegex);
-
-  if (words.length === 0) {
-    throw new Error("Keywords pattern must contain at least one keyword");
-  }
-
-  return new RegExp(`(?:${words.join("|")})`, "i");
 }
