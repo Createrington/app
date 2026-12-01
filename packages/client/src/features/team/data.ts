@@ -18,7 +18,7 @@ export type HoverAnimation =
   | "hulk"
   | "nuke"
   | "explode"
-  | "rummage"
+  | "raccoon"
   | "void";
 
 export type TeamMember = {
@@ -99,7 +99,7 @@ const daCrazyRaccoon: TeamMember = {
   skin: daCrazyRaccoonSkin,
   role: "Admin",
   tier: "admin",
-  hoverAnimation: "rummage",
+  hoverAnimation: "raccoon",
 };
 
 const voidversa: TeamMember = {

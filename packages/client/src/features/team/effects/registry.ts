@@ -10,7 +10,7 @@ import { HulkEffect } from "./hulk";
 import { JetpackEffect } from "./jetpack";
 import { MoonwalkEffect } from "./moonwalk";
 import { NukeEffect } from "./nuke";
-import { RummageEffect } from "./rummage";
+import { RaccoonEffect } from "./raccoon";
 import { VoidEffect } from "./void";
 
 export function createEffect(
@@ -32,8 +32,8 @@ export function createEffect(
       return new HeadKickEffect(context);
     case "explode":
       return new ExplodeEffect(context);
-    case "rummage":
-      return new RummageEffect(context);
+    case "raccoon":
+      return new RaccoonEffect(context);
     case "void":
       return new VoidEffect(context);
   }
