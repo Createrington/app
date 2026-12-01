@@ -11,6 +11,7 @@ import {
   Vector3,
   type Material,
 } from "three";
+import { clamp } from "@/lib/math";
 import { prefersReducedMotion } from "@/lib/motion";
 import { TeamEffect, type EffectContext } from "./core/effect";
 import {
@@ -42,6 +43,7 @@ import {
   groundPoint,
   pixelsPerUnit,
   toViewport,
+  visibleBox,
   type Point,
 } from "./core/screen";
 import { stage } from "./core/stage";
@@ -50,9 +52,11 @@ import { BASE_BLEED, type Bleed } from "./core/view";
 const FLOOR_Y = -16;
 const BODY_HEIGHT = 32;
 const PORTAL_GAP = 46;
-const PORTAL_RADIUS = 16;
-const PORTAL_TEXTURE_SIZE = 32;
-const PORTAL_DEPTH = 0.72;
+const PORTAL_RADIUS = 21;
+const PORTAL_MIN_RADIUS = 17;
+const EDGE_MARGIN_PX = 6;
+const PORTAL_TEXTURE_SIZE = 42;
+const PORTAL_DEPTH = 0.8;
 const PORTAL_SPIN = 1.8;
 const PORTAL_LIFT = 0.15;
 const OPEN_SECONDS = 0.3;
@@ -68,7 +72,7 @@ const FLOOR_CLOSE_UNTIL = 3;
 const UPRIGHT_SECONDS = 0.3;
 const LANDING_SECONDS = 0.5;
 const STAND_DOWN_SECONDS = 0.4;
-const FALL_BLEED: Bleed = { x: 2.6, y: 2.4 };
+const FALL_BLEED: Bleed = { x: 2.6, y: 2.7 };
 const HALF_TURN = Math.PI;
 const FULL_TURN = Math.PI * 2;
 
@@ -248,8 +252,8 @@ function portalTexture(): CanvasTexture {
         if (radius > 1) continue;
         const arm =
           (Math.atan2(dy, dx) / FULL_TURN + radius * 1.5 + 2) % (1 / 3);
-        if (radius > 0.87) ctx.fillStyle = RIM;
-        else if (radius > 0.76) ctx.fillStyle = RIM_SHADE;
+        if (radius > 0.92) ctx.fillStyle = RIM;
+        else if (radius > 0.86) ctx.fillStyle = RIM_SHADE;
         else if (arm < 0.07) ctx.fillStyle = SWIRL[0];
         else if (arm < 0.13) ctx.fillStyle = SWIRL[1];
         else ctx.fillStyle = ABYSS;
@@ -284,13 +288,11 @@ function mixTurn(from: Turn, to: Turn, weight: number): Turn {
 
 export class VoidEffect extends TeamEffect {
   private readonly unit: number;
+  private readonly radius: number;
   private readonly reduced = prefersReducedMotion();
   private readonly twin = new PlayerObject();
   private readonly texture = portalTexture();
-  private readonly geometry = new PlaneGeometry(
-    PORTAL_RADIUS * 2,
-    PORTAL_RADIUS * 2,
-  );
+  private readonly geometry = new PlaneGeometry(2, 2);
   private readonly portalMaterial = new MeshBasicMaterial({
     map: this.texture,
     alphaTest: 0.5,
@@ -324,6 +326,16 @@ export class VoidEffect extends TeamEffect {
 
     this.setBleed(FALL_BLEED);
     this.unit = pixelsPerUnit(viewer);
+
+    const rect = viewer.canvas.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    const box = visibleBox(viewer.canvas);
+    this.radius = clamp(
+      (Math.min(center - box.left, box.right - center) - EDGE_MARGIN_PX) /
+        this.unit,
+      PORTAL_MIN_RADIUS,
+      PORTAL_RADIUS,
+    );
 
     wrapper.updateMatrixWorld(true);
     const floor = wrapper.localToWorld(new Vector3(0, FLOOR_Y, 0)).y;
@@ -378,7 +390,7 @@ export class VoidEffect extends TeamEffect {
 
   protected onStop(): void {
     this.stopPose = capturePose(this.viewer.playerObject);
-    this.stopOpen = this.floorPortal.scale.x;
+    this.stopOpen = this.floorPortal.scale.x / this.radius;
     this.modeStart = this.progress;
     if (this.fallen === 0) {
       this.mode = "standDown";
@@ -415,8 +427,8 @@ export class VoidEffect extends TeamEffect {
   private openPortals(floor: number, ceiling: number): void {
     this.floorPortal.visible = floor > 0.01;
     this.ceilingPortal.visible = ceiling > 0.01;
-    const floorSize = Math.max(floor, 0.01);
-    const ceilingSize = Math.max(ceiling, 0.01);
+    const floorSize = Math.max(floor, 0.01) * this.radius;
+    const ceilingSize = Math.max(ceiling, 0.01) * this.radius;
     this.floorPortal.scale.set(floorSize, 1, floorSize * PORTAL_DEPTH);
     this.ceilingPortal.scale.set(ceilingSize, 1, ceilingSize * PORTAL_DEPTH);
   }
