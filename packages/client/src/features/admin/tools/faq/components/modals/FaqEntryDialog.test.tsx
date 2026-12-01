@@ -73,8 +73,13 @@ describe("FaqEntryDialog", () => {
     expect(backend.inputsOf("admin.faq.create")).toEqual([]);
   });
 
-  it("refuses a regex that does not compile", async () => {
-    const { user, backend } = renderDialog(null);
+  it("shows why the server refused a regex and stays open", async () => {
+    const { user, onClose } = renderDialog(null, {
+      "admin.faq.create": fails(
+        "BAD_REQUEST",
+        "Invalid regex pattern: missing closing )",
+      ),
+    });
 
     await user.type(screen.getByLabelText("Title"), "Broken");
     await user.click(screen.getByRole("tab", { name: "Regex" }));
@@ -82,8 +87,37 @@ describe("FaqEntryDialog", () => {
     await user.type(screen.getByLabelText("Response"), "Hi");
     await user.click(screen.getByRole("button", { name: "Create" }));
 
-    expect(await screen.findByText("Invalid regex pattern")).toBeTruthy();
-    expect(backend.inputsOf("admin.faq.create")).toEqual([]);
+    expect(
+      await screen.findByText("Invalid regex pattern: missing closing )"),
+    ).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("leaves judging regex syntax to the server", async () => {
+    const { user, backend } = renderDialog(null, {
+      "admin.faq.create": ENTRY,
+    });
+
+    await user.type(screen.getByLabelText("Title"), "Joining");
+    await user.click(screen.getByRole("tab", { name: "Regex" }));
+    await user.type(
+      screen.getByLabelText("Pattern (Regex)"),
+      "(?P<topic>how.*join)",
+    );
+    await user.type(screen.getByLabelText("Response"), "Hi");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+
+    expect(await screen.findByText("FAQ entry created")).toBeTruthy();
+    expect(backend.inputsOf("admin.faq.create")).toEqual([
+      {
+        title: "Joining",
+        matchMode: "regex",
+        pattern: "(?P<topic>how.*join)",
+        response: "Hi",
+        priority: 0,
+        enabled: true,
+      },
+    ] satisfies RouterInput["admin"]["faq"]["create"][]);
   });
 
   it("saves changes to an existing entry", async () => {
