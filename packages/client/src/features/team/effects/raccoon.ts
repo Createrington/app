@@ -1,4 +1,4 @@
-import type { PlayerObject } from "skinview3d";
+import { PlayerAnimation, type PlayerObject } from "skinview3d";
 import {
   BoxGeometry,
   CanvasTexture,
@@ -26,9 +26,15 @@ import {
   headPoint,
   pixelsPerUnit,
   toViewport,
+  type Point,
 } from "./core/screen";
 import { SkinDissolve } from "./core/skin-dissolve";
-import { stage } from "./core/stage";
+import {
+  stage,
+  type GuestAnimation,
+  type GuestHandle,
+  type StageMember,
+} from "./core/stage";
 
 const TRANSFORM_SECONDS = 0.55;
 const FIRST_CYCLE_AT = 0.95;
@@ -55,6 +61,14 @@ const LIMB_LENGTH = 5;
 const BODY_GIRTH = 1.4;
 const JUNK_EVERY_MS = 110;
 const DUST_EVERY_MS = 420;
+const BEG_AFTER_ARRIVAL = 0.05;
+const BEG_YAW = 1.1;
+const TOSS_RELEASE = 1.05;
+const TOSS_SECONDS = 1.9;
+const FLIGHT_SECONDS = 0.65;
+const FLIGHT_ARC = 12;
+const GIVE_UP_AFTER = 0.5;
+const ROW_TOLERANCE = 0.5;
 const FUR_EDGE = [232, 232, 236] as const;
 
 const FUR_COLOR = "#8d8e93";
@@ -266,6 +280,52 @@ function cookieTexture(): CanvasTexture {
   return texture;
 }
 
+type Donor = { member: StageMember; side: -1 | 1 };
+
+type Flight = { start: number; hand: Point };
+
+class TossAnimation extends PlayerAnimation implements GuestAnimation {
+  private readonly side: -1 | 1;
+  private readonly onRelease: () => void;
+  private readonly done: () => void;
+  private released = false;
+
+  constructor(side: -1 | 1, onRelease: () => void, done: () => void) {
+    super();
+    this.side = side;
+    this.onRelease = onRelease;
+    this.done = done;
+  }
+
+  protected animate(player: PlayerObject): void {
+    const time = this.progress;
+    const out =
+      1 - easeInOutCubic(span(time, TOSS_SECONDS - 0.4, TOSS_SECONDS));
+    const look = easeInOutCubic(span(time, 0, 0.3)) * out;
+    const wind =
+      easeInOutCubic(span(time, 0.45, 0.85)) *
+      (1 - span(time, TOSS_RELEASE - 0.1, TOSS_RELEASE + 0.03));
+    const swing =
+      easeOutBack(span(time, TOSS_RELEASE - 0.1, TOSS_RELEASE + 0.07)) * out;
+    const skin = player.skin;
+    const arm = this.side > 0 ? skin.leftArm : skin.rightArm;
+    const other = this.side > 0 ? skin.rightArm : skin.leftArm;
+
+    skin.head.rotation.x = 0.4 * look;
+    skin.head.rotation.y = this.side * 0.75 * look;
+    skin.body.rotation.y = this.side * 0.25 * look;
+    arm.rotation.x = 0.85 * wind - 1.25 * swing;
+    arm.rotation.z = this.side * (0.06 + 0.5 * swing);
+    other.rotation.z = -this.side * 0.06;
+
+    if (!this.released && time >= TOSS_RELEASE) {
+      this.released = true;
+      this.onRelease();
+    }
+    if (time >= TOSS_SECONDS) this.done();
+  }
+}
+
 export class RaccoonEffect extends TeamEffect {
   private readonly unit: number;
   private readonly fur: SkinDissolve | null;
@@ -284,6 +344,14 @@ export class RaccoonEffect extends TeamEffect {
   private stopForm: Form | null = null;
   private stopFur = 0;
   private stopCookie = 0;
+  private side: -1 | 1 = 1;
+  private fromX = 0;
+  private fromYaw = REST_YAW;
+  private donor: Donor | null = null;
+  private asked = false;
+  private toss: GuestHandle | null = null;
+  private flight: Flight | null = null;
+  private foundAt = Number.POSITIVE_INFINITY;
 
   constructor(context: EffectContext) {
     super(context);
@@ -351,11 +419,13 @@ export class RaccoonEffect extends TeamEffect {
     this.stopForm = this.shown;
     this.stopFur = this.furAmount;
     this.stopCookie = this.cookieSize;
+    this.endToss();
     stage.blur(this.username);
   }
 
   dispose(): void {
     stage.blur(this.username);
+    this.endToss();
     const player = this.viewer.playerObject;
     this.fur?.dispose();
     this.cookieSize = 0;
@@ -441,44 +511,60 @@ export class RaccoonEffect extends TeamEffect {
     const since = time - FIRST_CYCLE_AT;
     const cycle = Math.floor(since / CYCLE_SECONDS);
     const at = since - cycle * CYCLE_SECONDS;
-    if (cycle !== this.cycle) {
-      this.cycle = cycle;
-      this.bites = 0;
-      this.cookieSize = 0;
+    if (cycle !== this.cycle) this.beginCycle(cycle);
+    if (this.donor && !this.asked && at >= SCURRY_END) this.ask(this.donor);
+    if (this.flight && time >= this.flight.start + FLIGHT_SECONDS) {
+      this.flight = null;
+      this.foundAt = at;
     }
-    const side = cycle % 2 === 0 ? -1 : 1;
-    const from = cycle === 0 ? 0 : -side * SCURRY_RANGE;
-    const heading = side * TRAVEL_YAW;
+    if (this.donor && at >= DIG_END + GIVE_UP_AFTER) {
+      this.foundAt = Math.min(this.foundAt, at);
+    }
+
+    const begging = this.donor !== null;
+    const side = this.side;
+    const target = side * SCURRY_RANGE;
+    const heading = (target >= this.fromX ? 1 : -1) * TRAVEL_YAW;
     const facing = -side * REST_YAW;
-    const lastFacing = cycle === 0 ? REST_YAW : side * REST_YAW;
+    const sitAt = begging ? SCURRY_END + BEG_AFTER_ARRIVAL : DIG_END;
+    const caught = Number.isFinite(this.foundAt)
+      ? span(at, this.foundAt, this.foundAt + 0.2)
+      : 0;
 
     const sit =
-      easeOutBack(span(at, DIG_END, DIG_END + SIT_SECONDS), 1.2) *
+      easeOutBack(span(at, sitAt, sitAt + SIT_SECONDS), 1.2) *
       (1 - easeInOutCubic(span(at, MOURN_END, MOURN_END + DROP_SECONDS)));
     const form = mixForms(FOURS, SIT, sit);
 
     const gait =
       span(at, 0, 0.08) * (1 - span(at, SCURRY_END - 0.1, SCURRY_END));
-    const sniff =
-      span(at, SCURRY_END, SCURRY_END + 0.15) *
-      (1 - span(at, DIG_END - 0.05, DIG_END + 0.1));
-    const dig =
-      span(at, SNIFF_END, SNIFF_END + 0.12) *
-      (1 - span(at, DIG_END - 0.08, DIG_END));
+    const beg = begging ? span(at, sitAt, sitAt + 0.2) * (1 - caught) : 0;
+    const sniff = begging
+      ? 0
+      : span(at, SCURRY_END, SCURRY_END + 0.15) *
+        (1 - span(at, DIG_END - 0.05, DIG_END + 0.1));
+    const dig = begging
+      ? 0
+      : span(at, SNIFF_END, SNIFF_END + 0.12) *
+        (1 - span(at, DIG_END - 0.08, DIG_END));
     const alert =
       easeOutBack(span(at, ALERT_START, ALERT_START + 0.1)) *
       (1 - easeInOutCubic(span(at, ALERT_END, ALERT_END + 0.2)));
     const mourn = bump(span(at, EAT_END, MOURN_END + DROP_SECONDS));
-    const eating = clamp01(sit) * (1 - span(at, EAT_END, EAT_END + 0.15));
+    const eating =
+      clamp01(sit) *
+      (begging ? caught : 1) *
+      (1 - span(at, EAT_END, EAT_END + 0.15));
 
     form[ROOT_X] = lerp(
-      from,
-      side * SCURRY_RANGE,
+      this.fromX,
+      target,
       easeInOutSine(span(at, 0, SCURRY_END)),
     );
+    const settled = begging ? lerp(side * BEG_YAW, facing, caught) : facing;
     const yaw = lerp(
-      lerp(lastFacing, heading, easeInOutCubic(span(at, 0, 0.16))),
-      facing,
+      lerp(this.fromYaw, heading, easeInOutCubic(span(at, 0, 0.16))),
+      settled,
       easeInOutCubic(span(at, SCURRY_END - 0.12, SCURRY_END + 0.2)),
     );
     form[ROOT_YAW] = yaw;
@@ -496,12 +582,18 @@ export class RaccoonEffect extends TeamEffect {
     form[head + ROTATION] +=
       0.5 * sniff + Math.sin(time * 26) * 0.05 * sniff * (1 - dig);
     form[head + ROTATION + 1] +=
-      -yaw * 0.55 * (1 - gait) * (1 - sniff * 0.7) + side * 0.95 * alert;
+      -yaw * 0.55 * (1 - gait) * (1 - sniff * 0.7) * (1 - beg) +
+      side * 0.95 * alert;
 
     const scoop = Math.sin(time * DIG_SPEED);
     form[OFFSET.leftArm + ROTATION] += (-0.35 + scoop * 0.6) * dig;
     form[OFFSET.rightArm + ROTATION] += (-0.35 - scoop * 0.6) * dig;
     form[head + ROTATION] += Math.abs(scoop) * 0.07 * dig;
+
+    const plead = (-0.5 + Math.sin(time * 10) * 0.14) * beg;
+    form[OFFSET.leftArm + ROTATION] += plead;
+    form[OFFSET.rightArm + ROTATION] += plead;
+    form[head + ROTATION] -= 0.5 * beg;
 
     let nibble = 0;
     for (const bite of BITES) {
@@ -514,7 +606,8 @@ export class RaccoonEffect extends TeamEffect {
 
     form[TAIL_SWEEP] +=
       Math.sin(time * GAIT_SPEED * 0.5) * 0.12 * gait +
-      Math.sin(time * 2.4) * 0.07 * (1 - gait);
+      Math.sin(time * 2.4) * 0.07 * (1 - gait) +
+      Math.sin(time * 15) * 0.16 * beg;
 
     this.updateCookie(at);
     this.apply(player, form);
@@ -522,12 +615,101 @@ export class RaccoonEffect extends TeamEffect {
     if (dig > 0.6) this.dig();
   }
 
+  private beginCycle(cycle: number): void {
+    this.cycle = cycle;
+    this.bites = 0;
+    this.cookieSize = 0;
+    this.fromX = this.shown[ROOT_X];
+    this.fromYaw = this.shown[ROOT_YAW];
+    this.asked = false;
+    this.donor = cycle % 2 === 0 ? this.findDonor() : null;
+    this.side = this.donor ? this.donor.side : this.side > 0 ? -1 : 1;
+    this.foundAt = this.donor ? Number.POSITIVE_INFINITY : DIG_END + 0.02;
+  }
+
+  private findDonor(): Donor | null {
+    const mine = this.viewer.canvas.getBoundingClientRect();
+    const mineX = mine.left + mine.width / 2;
+    const mineY = mine.top + mine.height / 2;
+    let best: Donor | null = null;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    for (const member of stage.others(this.username)) {
+      if (member.isBusy()) continue;
+      const rect = member.viewer.canvas.getBoundingClientRect();
+      const offsetX = rect.left + rect.width / 2 - mineX;
+      const offsetY = rect.top + rect.height / 2 - mineY;
+      if (Math.abs(offsetY) > mine.height * ROW_TOLERANCE) continue;
+      if (Math.abs(offsetX) >= bestDistance) continue;
+      bestDistance = Math.abs(offsetX);
+      best = { member, side: offsetX > 0 ? 1 : -1 };
+    }
+    return best;
+  }
+
+  private ask(donor: Donor): void {
+    this.asked = true;
+    const toward = donor.side > 0 ? -1 : 1;
+    this.toss = donor.member.playGuest(
+      (_viewer, done) =>
+        new TossAnimation(toward, () => this.release(donor, toward), done),
+    );
+    if (this.toss) return;
+    this.donor = null;
+    this.foundAt = DIG_END + 0.02;
+  }
+
+  private release(donor: Donor, toward: -1 | 1): void {
+    if (this.stoppedAt !== null || this.donor !== donor) return;
+    const skin = donor.member.viewer.playerObject.skin;
+    const hand = toViewport(
+      donor.member.viewer,
+      toward > 0 ? skin.leftArm : skin.rightArm,
+      0,
+      -10,
+      0,
+    );
+    const flight: Flight = { start: this.progress, hand };
+    this.flight = flight;
+    fx.paint((ctx) => {
+      if (this.flight !== flight) return false;
+      const t = span(
+        this.progress,
+        flight.start,
+        flight.start + FLIGHT_SECONDS,
+      );
+      const paws = toViewport(this.viewer, this.cookie, 0, 0, 0);
+      const block = Math.max(Math.round(this.unit * 0.9), 1);
+      const x = Math.round(lerp(hand.x, paws.x, t) - block * 1.5);
+      const y = Math.round(
+        lerp(hand.y, paws.y, t) -
+          bump(t) * FLIGHT_ARC * this.unit -
+          block * 1.5,
+      );
+      ctx.fillStyle = "#c98f52";
+      ctx.fillRect(x, y, block * 3, block * 3);
+      ctx.fillStyle = "#a8703a";
+      ctx.fillRect(x, y + block * 2, block * 3, block);
+      ctx.fillStyle = "#5a3418";
+      ctx.fillRect(x + block, y, block, block);
+      ctx.fillRect(x + block * 2, y + block, block, block);
+      return true;
+    });
+  }
+
+  private endToss(): void {
+    this.toss?.cancel();
+    this.toss = null;
+    this.flight = null;
+  }
+
   private updateCookie(at: number): void {
     while (this.bites < BITES.length && at >= BITES[this.bites]) {
       this.bites++;
       this.crumble();
     }
-    const found = easeOutBack(span(at, DIG_END + 0.02, DIG_END + 0.2));
+    const found = Number.isFinite(this.foundAt)
+      ? easeOutBack(span(at, this.foundAt, this.foundAt + 0.18))
+      : 0;
     const bitten = this.bites === 0 ? 0 : at - BITES[this.bites - 1];
     this.cookieSize =
       found *
