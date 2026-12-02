@@ -1,3 +1,5 @@
+import { ConflictError } from "@/errors";
+
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 
 export function toCamelCase(name: string): string {
@@ -36,13 +38,13 @@ export function keyEntities(
   for (const entity of entities) {
     const key = keyOf(entity.name);
     if (!IDENTIFIER.test(key)) {
-      throw new Error(
+      throw new ConflictError(
         `${section} "${entity.name}" (${entity.id}) gives the key "${key}", which is not a valid identifier. Rename it in Discord.`,
       );
     }
     const owner = owners.get(key);
     if (owner) {
-      throw new Error(
+      throw new ConflictError(
         `${section} "${entity.name}" (${entity.id}) and "${owner.name}" (${owner.id}) both give the key "${key}". Rename one of them in Discord.`,
       );
     }
