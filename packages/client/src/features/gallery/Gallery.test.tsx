@@ -23,7 +23,7 @@ function shot(id: number, caption: string | null = `Shot ${id}`): Item {
       full: `https://cdn.example/${id}/full.webp`,
       thumb: `https://cdn.example/${id}/thumb.webp`,
     },
-    publishedAt: "2026-11-20T12:00:00.000Z",
+    submittedAt: "2026-11-20T12:00:00.000Z",
     author: { minecraftUuid: `uuid-${id}`, minecraftUsername: "Steve" },
     credits: [],
   };

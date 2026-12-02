@@ -1,0 +1,1 @@
+DROP INDEX "idx_gallery_submission_status_reviewed";

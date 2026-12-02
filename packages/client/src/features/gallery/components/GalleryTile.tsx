@@ -42,11 +42,9 @@ export function GalleryTile({ item, onOpen }: GalleryTileProps) {
             name={creditName(item.author)}
             size={20}
           />
-          {item.publishedAt ? (
-            <span className="ml-auto shrink-0">
-              {formatRelativeDate(item.publishedAt)}
-            </span>
-          ) : null}
+          <span className="ml-auto shrink-0">
+            {formatRelativeDate(item.submittedAt)}
+          </span>
         </div>
       </figcaption>
     </figure>
