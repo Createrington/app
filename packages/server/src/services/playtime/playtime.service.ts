@@ -530,14 +530,19 @@ export class PlaytimeService extends typedEmitter<PlaytimeServiceEvents>() {
   }
 
   /** Attaches the DB-generated session id to the in-memory session so later events can reference it. */
-  setSessionId(uuid: string, sessionId: number): void {
-    const session = this.activeSessions.get(uuid);
-    if (session) {
+  setSessionId(event: SessionStartEvent, sessionId: number): void {
+    const session = this.activeSessions.get(event.uuid);
+    if (
+      session &&
+      session.sessionStart.getTime() === event.sessionStart.getTime()
+    ) {
       session.sessionId = sessionId;
       session.startPending = false;
-      logger.debug(`Set sessionId ${sessionId} for player ${uuid}`);
+      logger.debug(`Set sessionId ${sessionId} for player ${event.uuid}`);
     } else {
-      logger.warn(`Cannot set sessionId for ${uuid} - session not found`);
+      logger.warn(
+        `Cannot set sessionId ${sessionId} for ${event.uuid}: the session it was stored for is no longer tracked`,
+      );
     }
   }
 

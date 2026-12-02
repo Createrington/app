@@ -59,8 +59,9 @@ export interface StatsReconcileResult {
 export class PlaytimeRepository {
   /**
    * Persist a session start. Closes any orphaned active sessions for the same
-   * (player, server) pair first, retries once on the unique-index race, then
-   * flips the player online. The UUID is authoritative: a player who joins
+   * (player, server) pair first, each at its last observation and counted like
+   * a normal session end, retries once on the unique-index race, then flips
+   * the player online. The UUID is authoritative: a player who joins
    * under a new Minecraft name has the stored name updated (audited, votes
    * under the new name linked) before the session opens. Returns the new row
    * id with the player's Discord id and the name they had before a rename,
@@ -89,15 +90,22 @@ export class PlaytimeRepository {
         : null;
 
     const closeOrphans = async (): Promise<void> => {
-      const closedCount = await Q.player.session.closeOpen(
-        event.uuid,
-        event.serverId,
-        event.sessionStart,
-      );
+      const orphans = await Q.player.session.findAll({
+        playerMinecraftUuid: event.uuid,
+        serverId: event.serverId,
+        sessionEnd: null,
+      });
+      for (const orphan of orphans) {
+        await this.closeRow(
+          orphan,
+          orphan.lastSeenAt ?? orphan.sessionStart,
+          undefined,
+        );
+      }
 
-      if (closedCount > 0) {
+      if (orphans.length > 0) {
         logger.warn(
-          `Closed ${closedCount} orphaned active session(s) for ${event.username} (${event.uuid}) on server ${event.serverId}`,
+          `Closed ${orphans.length} orphaned active session(s) for ${event.username} (${event.uuid}) on server ${event.serverId} at their last observation`,
         );
       }
     };
@@ -175,14 +183,18 @@ export class PlaytimeRepository {
     return true;
   }
 
-  /** Persist a heartbeat observation: advance the row and credit the slice into the playtime tables, atomically. */
+  /** Persist a heartbeat observation: advance the row and credit the slice into the playtime tables, atomically; a heartbeat for a closed session credits nothing. */
   async progressSession(event: SessionProgressEvent): Promise<void> {
     await db.inTransaction(async (tx) => {
-      await tx.player.session.recordObservation(event.sessionId, {
-        lastSeenAt: event.credit.periodEnd,
-        lastPlayTicks: event.credit.playTimeTicks,
-        creditedSeconds: event.credit.seconds,
-      });
+      const observed = await tx.player.session.recordObservation(
+        event.sessionId,
+        {
+          lastSeenAt: event.credit.periodEnd,
+          lastPlayTicks: event.credit.playTimeTicks,
+          creditedSeconds: event.credit.seconds,
+        },
+      );
+      if (!observed) return;
 
       await this.creditPlaytime(tx, event.uuid, event.serverId, event.credit);
     });
@@ -196,7 +208,9 @@ export class PlaytimeRepository {
 
   /**
    * Persist a session end: close the row, credit the final slice, count the
-   * session, then sync the player's online flag and logout position.
+   * session, then sync the player's online flag and logout position. Ending a
+   * session that is already closed credits and counts nothing, so a retried
+   * end is safe.
    * event.sessionId === 0 means "close every open session for this player on
    * this server", crediting each from its own last observation.
    */
@@ -227,12 +241,16 @@ export class PlaytimeRepository {
       };
 
       await db.inTransaction(async (tx) => {
-        await tx.player.session.recordObservation(event.sessionId, {
-          lastSeenAt: end,
-          lastPlayTicks: credit.playTimeTicks,
-          creditedSeconds: credit.seconds,
-          sessionEnd: end,
-        });
+        const closed = await tx.player.session.recordObservation(
+          event.sessionId,
+          {
+            lastSeenAt: end,
+            lastPlayTicks: credit.playTimeTicks,
+            creditedSeconds: credit.seconds,
+            sessionEnd: end,
+          },
+        );
+        if (!closed) return;
 
         await this.creditPlaytime(tx, event.uuid, event.serverId, credit);
         await tx.player.playtime.summary.recordSessionEnd(
@@ -407,12 +425,13 @@ export class PlaytimeRepository {
     });
 
     await db.inTransaction(async (tx) => {
-      await tx.player.session.recordObservation(session.id, {
+      const closed = await tx.player.session.recordObservation(session.id, {
         lastSeenAt: end,
         lastPlayTicks: credit.playTimeTicks,
         creditedSeconds: credit.seconds,
         sessionEnd: end,
       });
+      if (!closed) return;
 
       await this.creditPlaytime(
         tx,
@@ -469,26 +488,16 @@ export class PlaytimeRepository {
       return;
     }
 
-    const remaining = await Q.player.session.count({
-      playerMinecraftUuid,
-      sessionEnd: null,
+    await Q.player.updateUnlessInSession(playerMinecraftUuid, {
+      online: false,
+      lastSeen,
+      currentServerId: null,
+      ...(metadata?.position && {
+        logoutX: Math.floor(metadata.position.x),
+        logoutY: Math.floor(metadata.position.y),
+        logoutZ: Math.floor(metadata.position.z),
+      }),
+      ...(metadata && { logoutDimension: metadata.dimension ?? null }),
     });
-
-    if (remaining === 0) {
-      await Q.player.update(
-        { minecraftUuid: playerMinecraftUuid },
-        {
-          online: false,
-          lastSeen,
-          currentServerId: null,
-          ...(metadata?.position && {
-            logoutX: Math.floor(metadata.position.x),
-            logoutY: Math.floor(metadata.position.y),
-            logoutZ: Math.floor(metadata.position.z),
-          }),
-          ...(metadata && { logoutDimension: metadata.dimension ?? null }),
-        },
-      );
-    }
   }
 }
