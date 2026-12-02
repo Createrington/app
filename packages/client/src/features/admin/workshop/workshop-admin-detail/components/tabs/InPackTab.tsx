@@ -69,6 +69,9 @@ export function InPackTab({
           void queryClient.invalidateQueries(
             trpc.admin.modpacks.listReleases.queryFilter({ modpackId }),
           );
+          void queryClient.invalidateQueries(
+            trpc.admin.modpacks.list.pathFilter(),
+          );
         },
       }),
     ),
