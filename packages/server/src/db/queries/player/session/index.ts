@@ -76,23 +76,26 @@ export class PlayerSessionQueries extends PlayerSessionBaseQueries {
   /**
    * Records a presence observation on a session: advances last_seen_at,
    * stores the newest play_time tick reading when one was reported, adds the
-   * credited seconds, and optionally closes the session.
+   * credited seconds, and optionally closes the session. Applies only while
+   * the session is still open, so a repeated close or a late heartbeat for a
+   * closed session changes nothing.
    *
    * @param id - Session row ID
    * @param observation - What was observed and how much to credit
+   * @returns false when the session is already closed or does not exist
    */
   async recordObservation(
     id: number,
     observation: SessionObservation,
-  ): Promise<void> {
-    await this.runQuery(
+  ): Promise<boolean> {
+    const result = await this.runQuery(
       "record session observation",
       `UPDATE ${this.table}
        SET last_seen_at = $2,
            last_play_ticks = COALESCE($3, last_play_ticks),
            active_seconds = active_seconds + $4,
            session_end = COALESCE($5, session_end)
-       WHERE id = $1`,
+       WHERE id = $1 AND session_end IS NULL`,
       [
         id,
         observation.lastSeenAt,
@@ -101,6 +104,7 @@ export class PlayerSessionQueries extends PlayerSessionBaseQueries {
         observation.sessionEnd ?? null,
       ],
     );
+    return (result.rowCount ?? 0) > 0;
   }
 
   /**

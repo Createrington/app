@@ -183,14 +183,18 @@ export class PlaytimeRepository {
     return true;
   }
 
-  /** Persist a heartbeat observation: advance the row and credit the slice into the playtime tables, atomically. */
+  /** Persist a heartbeat observation: advance the row and credit the slice into the playtime tables, atomically; a heartbeat for a closed session credits nothing. */
   async progressSession(event: SessionProgressEvent): Promise<void> {
     await db.inTransaction(async (tx) => {
-      await tx.player.session.recordObservation(event.sessionId, {
-        lastSeenAt: event.credit.periodEnd,
-        lastPlayTicks: event.credit.playTimeTicks,
-        creditedSeconds: event.credit.seconds,
-      });
+      const observed = await tx.player.session.recordObservation(
+        event.sessionId,
+        {
+          lastSeenAt: event.credit.periodEnd,
+          lastPlayTicks: event.credit.playTimeTicks,
+          creditedSeconds: event.credit.seconds,
+        },
+      );
+      if (!observed) return;
 
       await this.creditPlaytime(tx, event.uuid, event.serverId, event.credit);
     });
@@ -204,7 +208,9 @@ export class PlaytimeRepository {
 
   /**
    * Persist a session end: close the row, credit the final slice, count the
-   * session, then sync the player's online flag and logout position.
+   * session, then sync the player's online flag and logout position. Ending a
+   * session that is already closed credits and counts nothing, so a retried
+   * end is safe.
    * event.sessionId === 0 means "close every open session for this player on
    * this server", crediting each from its own last observation.
    */
@@ -235,12 +241,16 @@ export class PlaytimeRepository {
       };
 
       await db.inTransaction(async (tx) => {
-        await tx.player.session.recordObservation(event.sessionId, {
-          lastSeenAt: end,
-          lastPlayTicks: credit.playTimeTicks,
-          creditedSeconds: credit.seconds,
-          sessionEnd: end,
-        });
+        const closed = await tx.player.session.recordObservation(
+          event.sessionId,
+          {
+            lastSeenAt: end,
+            lastPlayTicks: credit.playTimeTicks,
+            creditedSeconds: credit.seconds,
+            sessionEnd: end,
+          },
+        );
+        if (!closed) return;
 
         await this.creditPlaytime(tx, event.uuid, event.serverId, credit);
         await tx.player.playtime.summary.recordSessionEnd(
@@ -415,12 +425,13 @@ export class PlaytimeRepository {
     });
 
     await db.inTransaction(async (tx) => {
-      await tx.player.session.recordObservation(session.id, {
+      const closed = await tx.player.session.recordObservation(session.id, {
         lastSeenAt: end,
         lastPlayTicks: credit.playTimeTicks,
         creditedSeconds: credit.seconds,
         sessionEnd: end,
       });
+      if (!closed) return;
 
       await this.creditPlaytime(
         tx,

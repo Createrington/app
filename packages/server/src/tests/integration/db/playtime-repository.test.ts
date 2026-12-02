@@ -475,6 +475,44 @@ describe("PlaytimeRepository (integration)", () => {
     expect(player.currentServerId).toBe(serverId);
   });
 
+  it("credits and counts a session once when its end is written twice", async () => {
+    const sessionId = (await playtimeRepo.startSession({
+      uuid: STEVE,
+      username: "steve",
+      serverId,
+      sessionStart: T0,
+      playTimeTicks: ticks(1000),
+    }))!.sessionId;
+    const end = {
+      sessionId,
+      uuid: STEVE,
+      username: "steve",
+      serverId,
+      sessionStart: T0,
+      sessionEnd: at(60),
+      secondsPlayed: 60,
+      playTimeTicks: ticks(1060),
+      credit: {
+        periodStart: T0,
+        periodEnd: at(60),
+        seconds: 60,
+        playTimeTicks: ticks(1060),
+      },
+    };
+
+    await playtimeRepo.endSession(end);
+    await playtimeRepo.endSession(end);
+
+    const row = await Q.player.session.get({ id: sessionId });
+    expect(row.activeSeconds).toBe(60n);
+    const summary = await Q.player.playtime.summary.get({
+      playerMinecraftUuid: STEVE,
+      serverId,
+    });
+    expect(summary.totalSeconds).toBe(60n);
+    expect(summary.totalSessions).toBe(1);
+  });
+
   it("marks the player offline once their last session ends", async () => {
     const sessionId = (await playtimeRepo.startSession({
       uuid: STEVE,
