@@ -4,12 +4,9 @@ import { ilikeContains } from "@/db/utils";
 import { z } from "zod";
 import {
   coercedId,
-  parsePlayerId,
   paginationInput,
   paginateQuery,
   sortDirection,
-  findOrThrow,
-  trpcError,
 } from "@/trpc/utils";
 import { resolveUsername } from "@/services/skin-api/username-resolver";
 import { mcUuid } from "@/utils/zod-schemas";
@@ -35,33 +32,6 @@ function toPublicPlayer(player: Player) {
 }
 
 export const playersRouter = router({
-  get: publicProcedure
-    .use(playersReadLimit)
-    .meta({
-      description:
-        "Looks up a single player by Minecraft UUID or Minecraft username. Returns a public player record or NOT_FOUND",
-    })
-    .input(
-      z.object({
-        id: z.string().min(1, "Player ID is required"),
-      }),
-    )
-    .query(async ({ input }) => {
-      const identifier = parsePlayerId(input.id);
-      if ("discordId" in identifier) {
-        throw trpcError.badRequest(
-          "Lookup by Discord ID is not supported. Use a Minecraft UUID or username.",
-        );
-      }
-
-      const player = await findOrThrow(
-        Q.player.find(identifier),
-        `Player with ID ${input.id} not found`,
-      );
-
-      return toPublicPlayer(player);
-    }),
-
   resolveUsername: publicProcedure
     .use(playersReadLimit)
     .meta({
