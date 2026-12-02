@@ -1,4 +1,5 @@
 import { messageSendLimiter, route, validate } from "@/app/middleware";
+import { requireTrustedOrigin } from "@/app/middleware/auth.middleware";
 import { SendMessageBodySchema } from "@createrington/shared/api";
 import { BadRequestError } from "@/errors";
 import { Router } from "express";
@@ -26,6 +27,7 @@ const upload = multer({
 
 router.post(
   "/",
+  requireTrustedOrigin,
   ...route(
     "user",
     messageSendLimiter,
