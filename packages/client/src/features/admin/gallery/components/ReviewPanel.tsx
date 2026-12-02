@@ -59,9 +59,7 @@ export function ReviewPanel({
 
   const invalidate = () => {
     void queryClient.invalidateQueries(trpc.admin.gallery.list.pathFilter());
-    void queryClient.invalidateQueries(
-      trpc.admin.gallery.get.queryFilter({ id: item.id }),
-    );
+    void queryClient.invalidateQueries(trpc.admin.gallery.get.pathFilter());
   };
 
   const approveMutation = useMutation(
@@ -93,10 +91,10 @@ export function ReviewPanel({
     ),
   );
 
-  const parsedReward = Number.parseInt(reward, 10);
-  const rewardValid = Number.isInteger(parsedReward) && parsedReward >= 0;
-  const busy = approveMutation.isPending || rejectMutation.isPending;
   const { capReached, weeklyUsed, weeklyCap } = item.reward;
+  const rewardAmount = capReached ? 0 : Number.parseInt(reward, 10);
+  const rewardValid = Number.isInteger(rewardAmount) && rewardAmount >= 0;
+  const busy = approveMutation.isPending || rejectMutation.isPending;
   const dimensions = formatDimensions(item.width, item.height);
   const submittedAt = new Date(item.createdAt);
 
@@ -104,7 +102,7 @@ export function ReviewPanel({
     approveMutation.mutateAsync({
       id: item.id,
       caption: caption.trim() || null,
-      rewardAmount: parsedReward,
+      rewardAmount,
       creditPlayerUuids: credits.map((credit) => credit.minecraftUuid),
     });
 
@@ -258,7 +256,7 @@ export function ReviewPanel({
         open={approveOpen}
         onOpenChange={setApproveOpen}
         authorName={item.author.minecraftUsername}
-        rewardAmount={parsedReward}
+        rewardAmount={rewardAmount}
         capReached={capReached}
         onConfirm={approve}
       />
