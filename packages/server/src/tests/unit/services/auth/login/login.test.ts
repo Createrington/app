@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { AuthRole, type JWTPayload } from "@createrington/shared/auth";
+import type { JWTPayload } from "@createrington/shared/auth";
 
 const mocks = vi.hoisted(() => ({
   isAdmin: vi.fn<(discordId: string) => Promise<boolean>>(),
@@ -51,7 +51,7 @@ const USER: JWTPayload = {
   discordId: "user-1",
   username: "alice",
   avatar: "avatar-hash",
-  role: AuthRole.USER,
+  role: "user",
   isAdmin: false,
   minecraftUuid: "069a79f4-44e9-4726-a5be-fca90e38aaf5",
   minecraftUsername: "Alice_MC",
@@ -63,12 +63,12 @@ beforeEach(() => {
 
 describe("deriveRole", () => {
   it("keeps an unverified user unverified whatever the admin flag", async () => {
-    expect(deriveRole(AuthRole.UNVERIFIED, true)).toBe(AuthRole.UNVERIFIED);
+    expect(deriveRole("unverified", true)).toBe("unverified");
   });
 
   it("follows the admin flag for a verified user", async () => {
-    expect(deriveRole(AuthRole.USER, true)).toBe(AuthRole.ADMIN);
-    expect(deriveRole(AuthRole.ADMIN, false)).toBe(AuthRole.USER);
+    expect(deriveRole("user", true)).toBe("admin");
+    expect(deriveRole("admin", false)).toBe("user");
   });
 });
 
@@ -77,7 +77,7 @@ describe("withLiveAdminStatus", () => {
     mocks.isAdmin.mockResolvedValue(false);
     const stale = {
       ...USER,
-      role: AuthRole.ADMIN,
+      role: "admin" as const,
       isAdmin: true,
       exp: 1700000000,
     };
@@ -87,7 +87,7 @@ describe("withLiveAdminStatus", () => {
     expect(mocks.isAdmin).toHaveBeenCalledWith("user-1");
     expect(user).toEqual({
       ...stale,
-      role: AuthRole.USER,
+      role: "user",
       isAdmin: false,
     });
   });
@@ -142,7 +142,7 @@ describe("issueSsoCodeFor", () => {
   it("marks an unverified user as not a member", async () => {
     mocks.issueSsoCode.mockResolvedValue("sso-code");
 
-    await issueSsoCodeFor({ ...USER, role: AuthRole.UNVERIFIED });
+    await issueSsoCodeFor({ ...USER, role: "unverified" });
 
     expect(mocks.issueSsoCode).toHaveBeenCalledWith(
       expect.objectContaining({ isMember: false, isOwner: false }),

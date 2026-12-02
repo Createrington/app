@@ -43,7 +43,7 @@ vi.mock("@/services/auth/admin-status/admin-status.service", () => ({
 }));
 
 import { TRPCError } from "@trpc/server";
-import { AuthRole, type JWTPayload } from "@createrington/shared/auth";
+import type { JWTPayload } from "@createrington/shared/auth";
 import { adminRouter } from "@/trpc/routers/admin";
 import { testContext } from "@/tests/helpers/trpc";
 
@@ -55,7 +55,7 @@ function user(overrides: Partial<JWTPayload>): JWTPayload {
   return {
     discordId: "100000000000000001",
     username: "steve",
-    role: AuthRole.USER,
+    role: "user",
     isAdmin: false,
     minecraftUuid: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     minecraftUsername: "Steve",
@@ -72,7 +72,7 @@ const CALLERS = [
   },
   {
     who: "an unverified account",
-    user: user({ role: AuthRole.UNVERIFIED }),
+    user: user({ role: "unverified" }),
     code: "FORBIDDEN",
     message: "Account verification required",
   },
@@ -84,7 +84,7 @@ const CALLERS = [
   },
   {
     who: "a former admin whose JWT still says admin",
-    user: user({ role: AuthRole.ADMIN, isAdmin: true }),
+    user: user({ role: "admin", isAdmin: true }),
     code: "FORBIDDEN",
     message: "Admin access required",
   },
@@ -134,7 +134,7 @@ describe.each(CALLERS)("as $who", ({ user, code, message }) => {
 });
 
 it("checks the database before trusting an admin flag in the JWT", async () => {
-  const formerAdmin = user({ role: AuthRole.ADMIN, isAdmin: true });
+  const formerAdmin = user({ role: "admin", isAdmin: true });
 
   await rejection(procedureAt(formerAdmin, "refetchDiscordEntities")());
 

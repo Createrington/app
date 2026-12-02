@@ -44,11 +44,10 @@ import { verifyDevLoginToken } from "@/services/auth/dev-login/hmac";
 import config from "@/config";
 import { siteUrl } from "@/config/site-url";
 import { Q } from "@/db";
-import {
-  AuthRole,
-  type AuthSession,
-  type DiscordAuthUrl,
-  type JWTPayload,
+import type {
+  AuthSession,
+  DiscordAuthUrl,
+  JWTPayload,
 } from "@createrington/shared/auth";
 
 const STATE_COOKIE_NAME = "oauth_state";
@@ -149,7 +148,7 @@ export class AuthController {
 
     const player = await Q.player.get({ discordId: result.discordId });
     const isAdmin = await adminStatusService.isAdmin(result.discordId);
-    const role = deriveRole(AuthRole.USER, isAdmin);
+    const role = deriveRole("user", isAdmin);
 
     const payload: JWTPayload = {
       discordId: result.discordId,

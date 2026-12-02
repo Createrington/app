@@ -1,4 +1,4 @@
-import { AuthRole, type JWTPayload } from "@createrington/shared/auth";
+import type { JWTPayload } from "@createrington/shared/auth";
 import type { Context } from "@/trpc/context";
 
 export const TEST_ADMIN: JWTPayload = {
@@ -6,7 +6,7 @@ export const TEST_ADMIN: JWTPayload = {
   username: "admin",
   minecraftUsername: "Admin",
   minecraftUuid: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-  role: AuthRole.ADMIN,
+  role: "admin",
   isAdmin: true,
 };
 
@@ -15,7 +15,7 @@ export const TEST_USER: JWTPayload = {
   username: "steve",
   minecraftUsername: "Steve",
   minecraftUuid: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  role: AuthRole.USER,
+  role: "user",
   isAdmin: false,
 };
 

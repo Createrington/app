@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { signTestJwt } from "@/tests/helpers/jwt";
 import { decodeJwt } from "jose";
-import { AuthRole, type JWTPayload } from "@createrington/shared/auth";
+import type { JWTPayload } from "@createrington/shared/auth";
 
 const { SECRET, RETURN_TO, mocks } = vi.hoisted(() => ({
   SECRET: "test-secret-32-chars-min-xxxxxxx",
@@ -78,7 +78,7 @@ import { fakeReq, fakeRes } from "@/tests/helpers/http";
 const PAYLOAD: JWTPayload = {
   discordId: "123",
   username: "alice",
-  role: AuthRole.USER,
+  role: "user",
   isAdmin: false,
   minecraftUuid: "069a79f4-44e9-4726-a5be-fca90e38aaf5",
   minecraftUsername: "Alice_MC",

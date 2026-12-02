@@ -1,8 +1,5 @@
-export enum AuthRole {
-  ADMIN = "admin",
-  USER = "user",
-  UNVERIFIED = "unverified",
-}
+export const AUTH_ROLES = ["admin", "user", "unverified"] as const;
+export type AuthRole = (typeof AUTH_ROLES)[number];
 
 export interface JWTPayload {
   discordId: string;

@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { AuthRole, type JWTPayload } from "@createrington/shared/auth";
+import type { AuthRole, JWTPayload } from "@createrington/shared/auth";
 import config from "@/config";
 import { TooManyRequestsError } from "@/errors";
 import { adminStatusService } from "@/services/auth/admin-status/admin-status.service";
@@ -10,8 +10,8 @@ import { accessCookieService } from "@/services/auth/token/access-cookie.service
 import { refreshTokenService } from "@/services/auth/token/refresh-token.service";
 
 export function deriveRole(currentRole: AuthRole, isAdmin: boolean): AuthRole {
-  if (currentRole === AuthRole.UNVERIFIED) return AuthRole.UNVERIFIED;
-  return isAdmin ? AuthRole.ADMIN : AuthRole.USER;
+  if (currentRole === "unverified") return "unverified";
+  return isAdmin ? "admin" : "user";
 }
 
 export async function withLiveAdminStatus<T extends JWTPayload>(
@@ -56,7 +56,7 @@ export async function issueSsoCodeFor(user: JWTPayload): Promise<string> {
   const code = await issueSsoCode({
     playerId: user.minecraftUuid,
     minecraftUsername: user.minecraftUsername,
-    isMember: user.role !== AuthRole.UNVERIFIED,
+    isMember: user.role !== "unverified",
     isOwner: user.discordId === config.app.auth.owner.discordId,
   });
   if (!code) {

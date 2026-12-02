@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { AuthRole } from "@createrington/shared/auth";
+
 import { RewardCommandsCard } from "@/features/admin/tools/votes/components/RewardCommandsCard";
 import type { RouterInput, RouterOutput } from "@/lib/trpc";
 import { fails, type Answers } from "@/test/backend";
@@ -21,7 +21,7 @@ function accountOf(isOwner: boolean): Account {
     discordAvatar: null,
     minecraftUuid: ADMIN.minecraftUuid ?? "",
     minecraftUsername: ADMIN.minecraftUsername ?? "",
-    role: AuthRole.ADMIN,
+    role: "admin",
     isOwner,
     createdAt: "2026-01-01T00:00:00.000Z",
   };

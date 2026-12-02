@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { AuthRole } from "@createrington/shared/auth";
+
 import { AdminVotes } from "@/features/admin/tools/votes/AdminVotes";
 import type { RouterOutput } from "@/lib/trpc";
 import { fails, type Answer } from "@/test/backend";
@@ -38,7 +38,7 @@ const ACCOUNT: RouterOutput["user"]["account"]["me"] = {
   discordAvatar: null,
   minecraftUuid: ADMIN.minecraftUuid ?? "",
   minecraftUsername: ADMIN.minecraftUsername ?? "",
-  role: AuthRole.ADMIN,
+  role: "admin",
   isOwner: false,
   createdAt: "2026-01-01T00:00:00.000Z",
 };
