@@ -5,6 +5,7 @@ import type {
   StrikeClassification,
 } from "@createrington/shared/db";
 import { BasePlayerRepository, type PlayerIdentifier } from "../base";
+import { ConflictError } from "@/errors";
 
 /**
  * Player strike lifecycle: issue, pardon, and per-player history and statistics.
@@ -66,26 +67,15 @@ export class PlayerStrikeRepository extends BasePlayerRepository {
     });
   }
 
-  /** Pardon a strike by ID; throws if it was already removed. */
+  /** Pardon a strike by ID; throws if it was already removed, also when two removals race. */
   async remove(
     strikeId: number,
     adminDiscordId: string,
     adminUsername: string,
     reason: string,
   ): Promise<PlayerStrike> {
-    const strike = await Q.player.strike.get({ id: strikeId });
-
-    if (strike.removed) {
-      throw new Error(`Strike #${strikeId} has already been removed`);
-    }
-
-    const player = await Q.player.get({
-      minecraftUuid: strike.playerMinecraftUuid,
-    });
-
     return await db.inTransaction(async (tx) => {
-      const updatedStrike = await tx.player.strike.updateAndReturn(
-        { id: strikeId },
+      const [strike] = await tx.player.strike.updateAllAndReturn(
         {
           removed: true,
           removedByDiscordId: adminDiscordId,
@@ -93,7 +83,16 @@ export class PlayerStrikeRepository extends BasePlayerRepository {
           removedAt: new Date(),
           removalReason: reason,
         },
+        { id: strikeId, removed: false },
       );
+      if (!strike) {
+        await tx.player.strike.get({ id: strikeId });
+        throw new ConflictError(`Strike #${strikeId} has already been removed`);
+      }
+
+      const player = await tx.player.get({
+        minecraftUuid: strike.playerMinecraftUuid,
+      });
 
       await tx.admin.log.action.create({
         adminDiscordId,
@@ -118,7 +117,7 @@ export class PlayerStrikeRepository extends BasePlayerRepository {
         `Strike #${strikeId} removed for ${player.minecraftUsername} by ${adminUsername}: ${reason}`,
       );
 
-      return updatedStrike;
+      return strike;
     });
   }
 
