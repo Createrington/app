@@ -44,7 +44,11 @@ function stripeId(
  * support tiers, processes webhook events into donation records, and manages active
  * subscriptions (status lookup, cancel-at-period-end, reactivate, MRR stats). A player
  * has at most one monthly subscription: a second monthly checkout is refused while any
- * stored subscription of theirs is still live in Stripe, and every paid renewal invoice
+ * stored subscription of theirs is still live in Stripe, opening a monthly checkout
+ * expires the player's other open monthly checkouts, and when a monthly checkout still
+ * completes while another subscription of theirs is renewing, every renewing one but the
+ * oldest is cancelled at once (their first payments stay recorded as donations), whichever
+ * webhook arrives first. Every paid renewal invoice
  * after the first becomes its own donation row. The lookup, cancel and
  * reactivate calls resolve the subscription across all of them, preferring one that is
  * still renewing. Deleting a player cancels all of their live subscriptions at once,
@@ -77,6 +81,9 @@ export class DonationService {
       throw new ConflictError(
         "You already have a monthly subscription. Cancel it and wait for it to end before starting a new one.",
       );
+    }
+    if (isMonthly) {
+      await this.expireOpenMonthlyCheckouts(opts.discordId);
     }
 
     const session = await this.stripe.checkout.sessions.create({
@@ -246,9 +253,68 @@ export class DonationService {
     }
   }
 
+  private async expireOpenMonthlyCheckouts(discordId: string): Promise<void> {
+    for await (const session of this.stripe.checkout.sessions.list({
+      status: "open",
+      limit: 100,
+    })) {
+      if (
+        session.mode !== "subscription" ||
+        session.metadata?.discordId !== discordId
+      ) {
+        continue;
+      }
+      try {
+        await this.stripe.checkout.sessions.expire(session.id);
+        logger.info(
+          `Expired open monthly checkout ${session.id} of discord ${discordId} before opening a new one`,
+        );
+      } catch (error) {
+        logger.warn(
+          `Failed to expire open monthly checkout ${session.id} of discord ${discordId}:`,
+          error,
+        );
+      }
+    }
+  }
+
+  private async cancelDuplicateSubscriptions(discordId: string): Promise<void> {
+    const renewing = (await this.liveSubscriptions(discordId))
+      .map((entry) => entry.subscription)
+      .filter((subscription) => !subscription.cancel_at_period_end)
+      .sort((a, b) => a.created - b.created || a.id.localeCompare(b.id));
+    const [kept, ...duplicates] = renewing;
+
+    for (const duplicate of duplicates) {
+      try {
+        await this.stripe.subscriptions.cancel(duplicate.id);
+        logger.warn(
+          `Cancelled subscription ${duplicate.id} of discord ${discordId}: subscription ${kept.id} was already renewing, the first payment stays recorded`,
+        );
+      } catch (error) {
+        logger.error(
+          `Failed to cancel duplicate subscription ${duplicate.id} of discord ${discordId}:`,
+          error,
+        );
+      }
+    }
+  }
+
   private async findLiveSubscription(
     discordId: string,
   ): Promise<LiveSubscription | null> {
+    const live = await this.liveSubscriptions(discordId);
+
+    return (
+      live.find((entry) => !entry.subscription.cancel_at_period_end) ??
+      live[0] ??
+      null
+    );
+  }
+
+  private async liveSubscriptions(
+    discordId: string,
+  ): Promise<LiveSubscription[]> {
     const donations = await Q.donation.getLatestPerSubscription(discordId);
     const resolved = await Promise.all(
       donations.map(async (donation) => {
@@ -262,13 +328,7 @@ export class DonationService {
           : null;
       }),
     );
-    const live = resolved.filter((entry) => entry !== null);
-
-    return (
-      live.find((entry) => !entry.subscription.cancel_at_period_end) ??
-      live[0] ??
-      null
-    );
+    return resolved.filter((entry) => entry !== null);
   }
 
   private async retrieveSubscription(
@@ -401,6 +461,17 @@ export class DonationService {
     logger.info(
       `Donation completed: ${session.id}, €${(donation.amountCents / 100).toFixed(2)} from discord ${discordId}`,
     );
+
+    if (donation.stripeSubscriptionId) {
+      await this.cancelDuplicateSubscriptions(discordId).catch(
+        (error: unknown) => {
+          logger.error(
+            `Failed to check the subscriptions of discord ${discordId} for a duplicate:`,
+            error,
+          );
+        },
+      );
+    }
 
     await this.syncSupporterRole(discordId);
   }
