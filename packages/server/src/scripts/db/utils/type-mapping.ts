@@ -69,6 +69,9 @@ function getBaseType(
   if (enumType) {
     return snakeToPascal(enumType.typeName);
   }
+  if (udtName.startsWith("_")) {
+    return `${getBaseType(udtName.slice(1), numericPrecision, numericScale, enums)}[]`;
+  }
   // Handle numeric type with precision/scale considerations
   if (udtName === "numeric") {
     return getNumericType(numericPrecision, numericScale);

@@ -8,6 +8,7 @@ import * as schema from "@/db/schema";
 import {
   getTableConfig,
   isPgEnum,
+  PgArray,
   PgEnumColumn,
   PgNumeric,
   PgTable,
@@ -201,6 +202,20 @@ function mapColumn(
   } else if (is(col, PgEnumColumn)) {
     dataType = "USER-DEFINED";
     udtName = col.enum.enumName;
+  } else if (is(col, PgArray)) {
+    if (is(col.baseColumn, PgEnumColumn)) {
+      throw new Error(
+        `Enum array column "${columnName}" is not supported by the generator; store the values in a join table instead`,
+      );
+    }
+    const elementUdt = COLUMN_TYPE_TO_UDT[col.baseColumn.columnType];
+    if (!elementUdt) {
+      throw new Error(
+        `No PostgreSQL type mapping for the elements of array column "${columnName}" (${col.baseColumn.columnType}); add it to COLUMN_TYPE_TO_UDT in scripts/db/schema/drizzle-reader.ts`,
+      );
+    }
+    dataType = "ARRAY";
+    udtName = `_${elementUdt}`;
   } else {
     const mappedDataType = COLUMN_TYPE_TO_DATA_TYPE[columnType];
     const mappedUdt = COLUMN_TYPE_TO_UDT[columnType];

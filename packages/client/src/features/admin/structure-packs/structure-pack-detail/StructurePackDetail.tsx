@@ -117,6 +117,7 @@ export function StructurePackDetail() {
 
       <ModsList
         mods={pack.mods}
+        locked={pack.isActive}
         onAdd={() => setAddModOpen(true)}
         onRemove={setRemoveTarget}
       />

@@ -659,9 +659,77 @@ describe("StructurePackRotationService", () => {
     await service.clearRotation();
 
     expect(packUpdates).toEqual([
-      { where: { id: 1 }, data: { isActive: false } },
+      { where: { id: 1 }, data: { isActive: false, installedFiles: null } },
     ]);
     expect(boostDeletes).toHaveLength(0);
+  });
+
+  it("leaves a jar it did not install when the pack rotates out", async () => {
+    fileOpsAllowed = true;
+    activePack = makePack(1, { isActive: true, installedFiles: ["old.jar"] });
+    packs = [activePack, makePack(3)];
+    eligiblePacks = [packs[1]];
+    packMods = new Map([
+      [1, ["old.jar", "library.jar"]],
+      [3, ["new.jar"]],
+    ]);
+    serverFiles = new Set(["mods/old.jar", "mods/library.jar"]);
+    const service = makeService();
+
+    await service.executeRotation();
+
+    expect([...serverFiles].sort()).toEqual([
+      "mods/library.jar",
+      "mods/new.jar",
+    ]);
+    service.shutdown();
+  });
+
+  it("records the files the incoming pack owns, including ones it keeps from the outgoing pack", async () => {
+    fileOpsAllowed = true;
+    activePack = makePack(1, {
+      isActive: true,
+      installedFiles: ["old.jar", "shared.jar"],
+    });
+    packs = [activePack, makePack(3)];
+    eligiblePacks = [packs[1]];
+    packMods = new Map([
+      [1, ["old.jar", "shared.jar"]],
+      [3, ["shared.jar", "new.jar", "library.jar"]],
+    ]);
+    serverFiles = new Set([
+      "mods/old.jar",
+      "mods/shared.jar",
+      "mods/library.jar",
+    ]);
+    const service = makeService();
+
+    await service.executeRotation();
+
+    expect(packUpdates).toEqual([
+      { where: { id: 1 }, data: { isActive: false, installedFiles: null } },
+      {
+        where: { id: 3 },
+        data: expect.objectContaining({
+          isActive: true,
+          installedFiles: ["new.jar", "shared.jar"],
+        }),
+      },
+    ]);
+    service.shutdown();
+  });
+
+  it("removes only the files the rotation installed when an admin clears it", async () => {
+    fileOpsAllowed = true;
+    activePack = makePack(1, { isActive: true, installedFiles: ["old.jar"] });
+    packs = [activePack];
+    packMods = new Map([[1, ["old.jar", "library.jar"]]]);
+    serverFiles = new Set(["mods/old.jar", "mods/library.jar"]);
+    const service = makeService();
+
+    await service.clearRotation();
+
+    expect([...serverFiles]).toEqual(["mods/library.jar"]);
   });
 
   it("waits for a monthly rotation 30 days out instead of firing at once", async () => {

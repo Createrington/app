@@ -109,7 +109,7 @@ export class StructurePackService {
     packId: number,
     data: Omit<StructurePackModCreate, "packId">,
   ): Promise<StructurePackMod> {
-    await this.ensurePackExists(packId);
+    await this.ensurePackEditable(packId);
     return Q.structure.pack.mod.createAndReturn({ ...data, packId });
   }
 
@@ -117,14 +117,14 @@ export class StructurePackService {
     packId: number,
     mods: Array<Omit<StructurePackModCreate, "packId">>,
   ): Promise<void> {
-    await this.ensurePackExists(packId);
+    await this.ensurePackEditable(packId);
     await Q.structure.pack.mod.createMany(
       mods.map((data) => ({ ...data, packId })),
     );
   }
 
   async removeMod(packId: number, modId: number): Promise<void> {
-    await this.ensurePackExists(packId);
+    await this.ensurePackEditable(packId);
     const mod = await Q.structure.pack.mod.find({ id: modId });
     if (!mod || mod.packId !== packId) {
       throw new NotFoundError(`Mod ${modId} not found in pack ${packId}`);
@@ -206,6 +206,16 @@ export class StructurePackService {
         `A structure pack named "${name}" already exists`,
       );
     }
+  }
+
+  private async ensurePackEditable(id: number): Promise<StructurePack> {
+    const pack = await this.ensurePackExists(id);
+    if (pack.isActive) {
+      throw new BadRequestError(
+        "Cannot change the mods of the active pack, clear or rotate it first",
+      );
+    }
+    return pack;
   }
 
   private async ensurePackExists(id: number): Promise<StructurePack> {

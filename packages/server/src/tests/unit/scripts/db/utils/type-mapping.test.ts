@@ -43,6 +43,20 @@ describe("pgTypeToTsType", () => {
     });
   });
 
+  describe("array types", () => {
+    it("maps an array column to an array of its element type", () => {
+      expect(pgTypeToTsType("_text", false, null, null)).toBe("string[]");
+      expect(pgTypeToTsType("_text", true, null, null)).toBe("string[] | null");
+      expect(pgTypeToTsType("_int4", false, null, null)).toBe("number[]");
+    });
+
+    it("throws for an array of an unknown element type", () => {
+      expect(() => pgTypeToTsType("_mystery", false, null, null)).toThrow(
+        'No TypeScript mapping for PostgreSQL type "mystery"',
+      );
+    });
+  });
+
   describe("numeric types", () => {
     it("uses 'string' when scale > 0 (decimals would lose precision)", () => {
       expect(pgTypeToTsType("numeric", false, 10, 2)).toBe("string");
