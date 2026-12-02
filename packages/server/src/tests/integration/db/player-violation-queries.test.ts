@@ -17,13 +17,6 @@ const REMOVED = {
   removedAt: new Date(),
   removalReason: "appeal",
 };
-const UNBANNED = {
-  unbanned: true,
-  unbannedByDiscordId: "1",
-  unbannedByUsername: "admin",
-  unbannedAt: new Date(),
-  unbanReason: "appeal",
-};
 
 async function seedPlayers(): Promise<void> {
   for (const [index, minecraftUuid] of UUIDS.entries()) {
@@ -171,75 +164,5 @@ describe("Q.player.getWithViolations", () => {
     expect(second.rows.map((row) => row.minecraftUsername)).toEqual([
       "violation_1",
     ]);
-  });
-});
-
-describe("Q.player.strike.getPlayerStatistics", () => {
-  it("counts totals, status, classification and severity with the latest issue date", async () => {
-    await Q.player.strike.create({
-      playerMinecraftUuid: STRUCK,
-      classification: "griefing",
-      severity: 4,
-      description: "older",
-      issuedAt: new Date(Date.now() - 10 * DAY),
-      ...REMOVED,
-      ...ADMIN,
-    });
-
-    const stats = await Q.player.strike.getPlayerStatistics(STRUCK);
-
-    expect(stats).toMatchObject({
-      total: 2,
-      active: 1,
-      removed: 1,
-      byClassification: expect.objectContaining({ griefing: 2, pvp: 0 }),
-      bySeverity: expect.objectContaining({ 2: 1, 4: 1, 1: 0 }),
-    });
-    expect(stats.mostRecent!.getTime()).toBeGreaterThan(Date.now() - DAY);
-    expect(await Q.player.strike.getPlayerStatistics(CLEAN)).toMatchObject({
-      total: 0,
-      active: 0,
-      removed: 0,
-    });
-    expect(
-      (await Q.player.strike.getPlayerStatistics(CLEAN)).mostRecent,
-    ).toBeUndefined();
-  });
-});
-
-describe("Q.player.ban.getPlayerStatistics", () => {
-  it("splits bans by type and by active, expired and unbanned", async () => {
-    await Q.player.ban.create({
-      playerMinecraftUuid: STRUCK,
-      banType: "permanent",
-      reason: "lifted",
-      ...UNBANNED,
-      ...BANNER,
-    });
-
-    expect(await Q.player.ban.getPlayerStatistics(STRUCK)).toEqual({
-      total: 2,
-      active: 0,
-      unbanned: 1,
-      temporary: 1,
-      permanent: 1,
-      expired: 1,
-    });
-    expect(await Q.player.ban.getPlayerStatistics(BOTH)).toEqual({
-      total: 1,
-      active: 1,
-      unbanned: 0,
-      temporary: 1,
-      permanent: 0,
-      expired: 0,
-    });
-    expect(await Q.player.ban.getPlayerStatistics(CLEAN)).toEqual({
-      total: 0,
-      active: 0,
-      unbanned: 0,
-      temporary: 0,
-      permanent: 0,
-      expired: 0,
-    });
   });
 });

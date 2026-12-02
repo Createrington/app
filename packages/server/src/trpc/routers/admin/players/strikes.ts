@@ -9,28 +9,6 @@ import { playerStrikeRepo } from "@/db";
 import { id, playerId } from "@/trpc/utils";
 
 export const strikesRouter = router({
-  list: adminProcedure
-    .meta({
-      description:
-        "Get all strikes for a player with statistics. Optionally filter to active-only",
-    })
-    .input(
-      z.object({
-        id: playerId(),
-        activeOnly: z.boolean().optional(),
-      }),
-    )
-    .query(async ({ input }) => {
-      const [strikes, statistics] = await Promise.all([
-        playerStrikeRepo.getHistory(input.id, {
-          includeRemoved: !input.activeOnly,
-        }),
-        playerStrikeRepo.getStatistics(input.id),
-      ]);
-
-      return { strikes, statistics };
-    }),
-
   issue: adminProcedure
     .meta({ description: "Issue a strike to a player" })
     .input(

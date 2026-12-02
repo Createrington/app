@@ -4,15 +4,6 @@ import type { PlayerBan, PlayerBanRow } from "@createrington/shared/db";
 import type { Granularity } from "@/db/utils";
 import { ACTIVE_BAN_WHERE, EXPIRED_BAN_WHERE } from "./sql";
 
-export interface BanStatistics {
-  total: number;
-  active: number;
-  unbanned: number;
-  temporary: number;
-  permanent: number;
-  expired: number;
-}
-
 /**
  * Custom queries for player_ban table
  *
@@ -157,59 +148,6 @@ export class PlayerBanQueries extends PlayerBanBaseQueries {
       orderBy: "bannedAt",
       orderDirection: "desc",
     });
-  }
-
-  /**
-   * Get ban statistics for a player
-   *
-   * @param playerMinecraftUuid - Player Minecraft UUID
-   * @returns Promise resolving to ban statistics
-   */
-  async getPlayerStatistics(
-    playerMinecraftUuid: string,
-  ): Promise<BanStatistics> {
-    const result = await this.runQuery<{
-      ban_type: string;
-      unbanned: boolean;
-      expired: boolean;
-      count: number;
-    }>(
-      "get player ban statistics",
-      `SELECT ban_type, unbanned,
-              (expires_at IS NOT NULL AND expires_at <= NOW()) AS expired,
-              COUNT(*)::int AS count
-       FROM ${this.table}
-       WHERE player_minecraft_uuid = $1
-       GROUP BY ban_type, unbanned, expired`,
-      [playerMinecraftUuid],
-    );
-
-    const stats: BanStatistics = {
-      total: 0,
-      active: 0,
-      unbanned: 0,
-      temporary: 0,
-      permanent: 0,
-      expired: 0,
-    };
-
-    for (const group of result.rows) {
-      stats.total += group.count;
-      if (group.unbanned) {
-        stats.unbanned += group.count;
-      } else if (group.expired) {
-        stats.expired += group.count;
-      } else {
-        stats.active += group.count;
-      }
-      if (group.ban_type === "temporary") {
-        stats.temporary += group.count;
-      } else {
-        stats.permanent += group.count;
-      }
-    }
-
-    return stats;
   }
 
   /**

@@ -4,7 +4,6 @@ import type {
   PlayerStrike,
   StrikeClassification,
 } from "@createrington/shared/db";
-import type { StrikeStatistics } from "@/db/queries/player/strike";
 import { BasePlayerRepository, type PlayerIdentifier } from "../base";
 
 /**
@@ -130,11 +129,5 @@ export class PlayerStrikeRepository extends BasePlayerRepository {
   ): Promise<PlayerStrike[]> {
     const uuid = await this.resolvePlayerUuid(identifier);
     return await Q.player.strike.getStrikeHistory(uuid, options);
-  }
-
-  /** Aggregate strike statistics for a single player. */
-  async getStatistics(identifier: PlayerIdentifier): Promise<StrikeStatistics> {
-    const uuid = await this.resolvePlayerUuid(identifier);
-    return await Q.player.strike.getPlayerStatistics(uuid);
   }
 }
