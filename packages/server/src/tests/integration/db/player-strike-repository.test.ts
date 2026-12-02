@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { Q, playerStrikeRepo } from "@/db";
+import { ConflictError } from "@/errors";
 
 const PLAYER = "aaaa0000-0000-4000-8000-000000000022";
 
@@ -48,7 +49,7 @@ describe("playerStrikeRepo.remove", () => {
     expect(removed).toMatchObject({ removed: true, removalReason: "appeal" });
     await expect(
       playerStrikeRepo.remove(strike.id, "2", "other", "again"),
-    ).rejects.toThrow(/already been removed/);
+    ).rejects.toThrow(ConflictError);
     expect(await removalAudits()).toHaveLength(1);
   });
 

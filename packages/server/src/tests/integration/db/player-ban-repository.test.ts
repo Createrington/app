@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import { Q, playerBanRepo } from "@/db";
 import { NotFoundError } from "@/db/utils";
+import { ConflictError } from "@/errors";
 
 const PLAYER = "aaaa0000-0000-4000-8000-000000000021";
 const DAY = 24 * 60 * 60 * 1000;
@@ -99,7 +100,7 @@ describe("playerBanRepo.unban", () => {
 
     await expect(
       playerBanRepo.unban(ban.id, "2", "other", "again"),
-    ).rejects.toThrow(/already been lifted/);
+    ).rejects.toThrow(ConflictError);
     expect(await unbanAudits()).toHaveLength(1);
   });
 

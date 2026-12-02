@@ -5,6 +5,7 @@ import type {
   StrikeClassification,
 } from "@createrington/shared/db";
 import { BasePlayerRepository, type PlayerIdentifier } from "../base";
+import { ConflictError } from "@/errors";
 
 /**
  * Player strike lifecycle: issue, pardon, and per-player history and statistics.
@@ -86,7 +87,7 @@ export class PlayerStrikeRepository extends BasePlayerRepository {
       );
       if (!strike) {
         await tx.player.strike.get({ id: strikeId });
-        throw new Error(`Strike #${strikeId} has already been removed`);
+        throw new ConflictError(`Strike #${strikeId} has already been removed`);
       }
 
       const player = await tx.player.get({

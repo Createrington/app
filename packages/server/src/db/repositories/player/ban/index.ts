@@ -3,6 +3,7 @@ import { DatabaseTable, type DatabaseQueries } from "@/generated/db";
 import type { PlayerBan } from "@createrington/shared/db";
 import { BasePlayerRepository, type PlayerIdentifier } from "../base";
 import { NotFoundError } from "@/db/utils";
+import { ConflictError } from "@/errors";
 
 /**
  * Player ban lifecycle: issuing temporary or permanent bans, unbanning, and
@@ -195,7 +196,7 @@ export class PlayerBanRepository extends BasePlayerRepository {
       );
       if (!ban) {
         await tx.player.ban.get({ id: banId });
-        throw new Error(`Ban #${banId} has already been lifted`);
+        throw new ConflictError(`Ban #${banId} has already been lifted`);
       }
 
       const { minecraftUsername: playerName } = await tx.player.get({
