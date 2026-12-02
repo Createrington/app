@@ -1,7 +1,7 @@
 import { db, Q, playerBanRepo } from "@/db";
 import { SYSTEM_AUDIT_ACTOR } from "@/db/queries/admin/log/action";
 import type { PlayerIdObject } from "@/utils/player-identifier";
-import { ServiceUnavailableError } from "@/errors";
+import { ConflictError, ServiceUnavailableError } from "@/errors";
 import { minecraftRcon, WhitelistAction } from "@/utils/rcon";
 import { Discord } from "@/discord/constants";
 import { EmbedPresets } from "@/discord/embeds";
@@ -304,6 +304,12 @@ export class PlayerBanService {
         try {
           await this.processExpiredBan(ban);
         } catch (error) {
+          if (error instanceof ConflictError) {
+            logger.info(
+              `Expired ban #${ban.id} was lifted elsewhere before the sweep reached it`,
+            );
+            continue;
+          }
           logger.error(`Failed to auto-unban expired ban #${ban.id}:`, error);
         }
       }
@@ -339,12 +345,21 @@ export class PlayerBanService {
             "Temporary ban expired",
             { tx, metadata: { automatic: true } },
           );
-          await applyInGame();
+          const newerBan = await tx.player.ban.findCurrentBan(
+            ban.playerMinecraftUuid,
+          );
+          if (newerBan) {
+            logger.info(
+              `Ban #${ban.id} expired while ban #${newerBan.id} is active, keeping ${minecraftUsername} banned in game`,
+            );
+          } else {
+            await applyInGame();
+            logger.info(
+              `Auto-pardoned ${minecraftUsername} on all Minecraft servers (ban #${ban.id})`,
+            );
+          }
           return unbanned;
         }),
-    );
-    logger.info(
-      `Auto-pardoned ${minecraftUsername} on all Minecraft servers (ban #${ban.id})`,
     );
 
     await this.notify(

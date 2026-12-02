@@ -144,4 +144,24 @@ describe("PlayerBanService expired-ban sweep", () => {
 
     expect((await Q.player.ban.get({ id: failing.id })).unbanned).toBe(true);
   });
+
+  it("lifts an expired ban without pardoning in game while a newer ban is active", async () => {
+    const expired = await seedExpiredBan(UUIDS[0]);
+    await Q.player.ban.create({
+      playerMinecraftUuid: UUIDS[0],
+      banType: "temporary",
+      reason: "griefing again",
+      bannedByDiscordId: "1",
+      bannedByUsername: "admin",
+      expiresAt: new Date(Date.now() + HOUR),
+    });
+
+    await sweep();
+
+    expect((await Q.player.ban.get({ id: expired.id })).unbanned).toBe(true);
+    expect(rcon.pardonAll).not.toHaveBeenCalled();
+    expect((await Q.player.ban.findCurrentBan(UUIDS[0]))?.reason).toBe(
+      "griefing again",
+    );
+  });
 });
