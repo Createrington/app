@@ -4,7 +4,13 @@ import {
   FtbRanksClient,
   FtbRanksCommandError,
 } from "@/services/mc-server/ftb-ranks";
+import { resolveUsername } from "@/services/skin-api/username-resolver";
 import type { TopRoleRule } from "./types";
+
+export interface FormerRankHolder {
+  discordId: string;
+  minecraftUuid?: string;
+}
 
 export function isGameRankSyncAllowed(): boolean {
   return config.envMode.isProductionDeployment;
@@ -23,7 +29,10 @@ function isNothingToRevoke(error: unknown): boolean {
  * check in RoleManagementService. `revoke` runs before the Discord role is
  * stripped from former holders and reports which of them still carry the
  * in-game rank, so the caller keeps their Discord role as the retry ledger
- * for the next pass. `grant` runs once the current #1 holds the Discord role
+ * for the next pass. A former holder known only from the stored holder row
+ * (no longer in the guild or stripped of the role by hand) comes with its
+ * Minecraft UUID, so the revoke still finds the username after the player row
+ * is gone. `grant` runs once the current #1 holds the Discord role
  * and is repeated on every pass: the mod treats a repeated grant as a no-op,
  * so a day the game server was unreachable self-heals. Runs only on the
  * production deployment (local dev and dev.createrington.com share the
@@ -37,14 +46,14 @@ export class GameRankSyncService {
     private readonly isAllowed: () => boolean = isGameRankSyncAllowed,
   ) {}
 
-  /** Revokes the rule's in-game rank from each former holder (Discord ids) and resolves the ids whose revoke did not go through. */
+  /** Revokes the rule's in-game rank from each former holder and resolves the Discord ids whose revoke did not go through. */
   async revoke(
     rule: TopRoleRule,
-    formerHolderDiscordIds: string[],
+    formerHolders: FormerRankHolder[],
   ): Promise<Set<string>> {
     const pending = new Set<string>();
 
-    if (formerHolderDiscordIds.length === 0) return pending;
+    if (formerHolders.length === 0) return pending;
 
     if (!this.isAllowed()) {
       logger.debug(
@@ -53,9 +62,9 @@ export class GameRankSyncService {
       return pending;
     }
 
-    for (const discordId of formerHolderDiscordIds) {
-      if (!(await this.revokeFrom(rule, discordId))) {
-        pending.add(discordId);
+    for (const holder of formerHolders) {
+      if (!(await this.revokeFrom(rule, holder))) {
+        pending.add(holder.discordId);
       }
     }
 
@@ -90,35 +99,43 @@ export class GameRankSyncService {
 
   private async revokeFrom(
     rule: TopRoleRule,
-    discordId: string,
+    holder: FormerRankHolder,
   ): Promise<boolean> {
     try {
-      const player = await Q.player.find({ discordId });
-      if (!player) {
+      const username = await this.usernameOf(holder);
+      if (!username) {
         logger.warn(
-          `Cannot revoke in-game rank "${rule.label}": no player registered for Discord id ${discordId}`,
+          `Cannot revoke in-game rank "${rule.label}": no Minecraft account known for Discord id ${holder.discordId}`,
         );
         return true;
       }
 
       const revoked = await this.ranks.remove(
         this.serverId,
-        player.minecraftUsername,
+        username,
         rule.gameRankId,
       );
       if (revoked) {
-        logger.info(
-          `Revoked in-game rank "${rule.label}" from ${player.minecraftUsername}`,
-        );
+        logger.info(`Revoked in-game rank "${rule.label}" from ${username}`);
       }
       return true;
     } catch (error) {
       this.logFailure(
-        `revoke in-game rank "${rule.label}" from Discord id ${discordId}`,
+        `revoke in-game rank "${rule.label}" from Discord id ${holder.discordId}`,
         error,
       );
       return isNothingToRevoke(error);
     }
+  }
+
+  private async usernameOf(holder: FormerRankHolder): Promise<string | null> {
+    const player = await Q.player.find(
+      holder.minecraftUuid
+        ? { minecraftUuid: holder.minecraftUuid }
+        : { discordId: holder.discordId },
+    );
+    if (player) return player.minecraftUsername;
+    return holder.minecraftUuid ? resolveUsername(holder.minecraftUuid) : null;
   }
 
   private logFailure(action: string, error: unknown): void {
