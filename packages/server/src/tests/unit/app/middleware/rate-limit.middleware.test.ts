@@ -13,12 +13,14 @@ import {
   globalLimiter,
   launcherPackLimiter,
   messageSendLimiter,
+  skinAvatarLimiter,
   skinPoseLimiter,
 } from "@/app/middleware/rate-limit.middleware";
 
 const uploadStandIn = vi.fn((_req, res) => res.status(201).end());
 const packStandIn = vi.fn((_req, res) => res.status(200).end());
 const poseStandIn = vi.fn((_req, res) => res.status(200).end());
+const avatarStandIn = vi.fn((_req, res) => res.status(200).end());
 const pageStandIn = vi.fn((_req, res) => res.status(200).end());
 
 let server: Server;
@@ -48,6 +50,12 @@ beforeAll(async () => {
     packStandIn,
   );
   app.get("/api/skin/:player/pose/:pose", skinPoseLimiter, poseStandIn);
+  app.get(
+    "/api/skin/:player/avatar",
+    globalLimiter,
+    skinAvatarLimiter,
+    avatarStandIn,
+  );
   app.get("/render/profile", globalLimiter, pageStandIn);
   app.use("/api/auth", authLimiter);
   app.use("/api/auth/refresh", authRefreshLimiter);
@@ -122,6 +130,20 @@ describe("skinPoseLimiter", () => {
       expect((await askPose()).status).toBe(200);
     }
     expect(poseStandIn).toHaveBeenCalledTimes(125);
+  });
+});
+
+describe("skinAvatarLimiter", () => {
+  it("caps proxied visitors at 1200 heads per window, outside the global budget", async () => {
+    const proxied = { "x-forwarded-for": "203.0.113.10" };
+    const askAvatar = () =>
+      fetch(`${baseUrl}/api/skin/Steve/avatar`, { headers: proxied });
+    for (let i = 0; i < 1200; i++) {
+      expect((await askAvatar()).status).toBe(200);
+    }
+
+    expect((await askAvatar()).status).toBe(429);
+    expect(avatarStandIn).toHaveBeenCalledTimes(1200);
   });
 });
 

@@ -40,6 +40,16 @@ export const modpacksLimiter = rateLimit({
   handler: rateLimitHandler,
 });
 
+export const skinAvatarLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 1200,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: rateLimitHandler,
+  skip: isLoopbackRequest,
+  store: createRateLimitStore("skin-avatar"),
+});
+
 export const skinPoseLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 120,

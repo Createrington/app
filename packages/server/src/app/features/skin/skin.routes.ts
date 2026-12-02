@@ -1,7 +1,10 @@
 import { Router } from "express";
 import { route } from "@/app/middleware/compose";
 import { validate } from "@/app/middleware/validation.middleware";
-import { skinPoseLimiter } from "@/app/middleware/rate-limit.middleware";
+import {
+  skinAvatarLimiter,
+  skinPoseLimiter,
+} from "@/app/middleware/rate-limit.middleware";
 import { SkinController } from "./skin.controller";
 import {
   AvatarParamsSchema,
@@ -15,6 +18,7 @@ router.get(
   "/:player/avatar",
   ...route(
     "public",
+    skinAvatarLimiter,
     validate({ params: AvatarParamsSchema, query: AvatarQuerySchema }),
     SkinController.avatar,
   ),
