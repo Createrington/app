@@ -415,6 +415,24 @@ describe("GalleryService.approve", () => {
     );
   });
 
+  it("deletes the full image when the thumbnail upload fails", async () => {
+    const pending = await submit();
+    const store = storage.put.getMockImplementation()!;
+    storage.put
+      .mockImplementationOnce(store)
+      .mockRejectedValueOnce(new Error("storage timeout"));
+
+    await expect(
+      service.approve(pending.id, { discordId: ADMIN_DISCORD_ID }),
+    ).rejects.toThrow("storage timeout");
+
+    expect(
+      [...storage.objects.keys()].filter((key) =>
+        key.startsWith(`gallery/${pending.id}-`),
+      ),
+    ).toEqual([]);
+  });
+
   it("refuses to publish when the stored original is gone", async () => {
     const pending = await submit();
     await fs.rm(service.originalFilePath(pending));
@@ -473,6 +491,31 @@ describe("GalleryService.reject", () => {
     await expect(
       service.reject(pending.id, { discordId: ADMIN_DISCORD_ID }),
     ).rejects.toBeInstanceOf(ConflictError);
+  });
+
+  it("leaves an approval that committed while the rejection was in flight", async () => {
+    const pending = await submit();
+    const target = service as unknown as {
+      requirePending: (id: number) => Promise<unknown>;
+    };
+    const requirePending = target.requirePending.bind(service);
+    const spy = vi
+      .spyOn(target, "requirePending")
+      .mockImplementationOnce(async (id: number) => {
+        const row = await requirePending(id);
+        await service.approve(id, { discordId: ADMIN_DISCORD_ID });
+        return row;
+      });
+
+    await expect(
+      service.reject(pending.id, { discordId: ADMIN_DISCORD_ID }),
+    ).rejects.toBeInstanceOf(ConflictError);
+    spy.mockRestore();
+
+    const row = await Q.gallery.submission.get({ id: pending.id });
+    expect(row.status).toBe("approved");
+    expect(row.rejectNote).toBeNull();
+    expect(await fileExists(service.originalFilePath(pending))).toBe(true);
   });
 });
 

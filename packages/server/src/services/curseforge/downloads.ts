@@ -64,7 +64,9 @@ export async function resolveFileDownloads(
 
 /**
  * Download a mod file from CurseForge into the given directory using a stream
- * pipeline, returning the saved file's absolute path
+ * pipeline, returning the saved file's absolute path. The file only appears
+ * under its name once the whole body arrived, so a failed download leaves
+ * nothing behind.
  */
 export async function downloadModFile(
   modId: number,
@@ -86,11 +88,26 @@ export async function downloadModFile(
     );
   }
 
-  const fileStream = fs.createWriteStream(destPath);
+  const partPath = `${destPath}.part`;
   const readable = Readable.fromWeb(
     res.body as import("node:stream/web").ReadableStream,
   );
-  await pipeline(readable, fileStream);
+  try {
+    await pipeline(readable, fs.createWriteStream(partPath));
+    const expectedBytes = res.headers.has("content-encoding")
+      ? 0
+      : Number(res.headers.get("content-length"));
+    const { size } = await fs.promises.stat(partPath);
+    if (expectedBytes > 0 && size !== expectedBytes) {
+      throw new Error(
+        `CurseForge download of mod ${modId} file ${fileId} ended at ${size} of ${expectedBytes} bytes`,
+      );
+    }
+    await fs.promises.rename(partPath, destPath);
+  } catch (error) {
+    await fs.promises.rm(partPath, { force: true });
+    throw error;
+  }
 
   return destPath;
 }

@@ -224,6 +224,7 @@ async function main(): Promise<void> {
 
   const files = collectModuleFiles(COMMANDS_PATH, ".ts");
   const commands: DiscordCommandDoc[] = [];
+  const failed: string[] = [];
 
   // Intercept process.exit during imports (DB module calls it when offline)
   exitIntercepted = true;
@@ -264,9 +265,17 @@ async function main(): Promise<void> {
       console.log(`  Loaded /${json.name} (${category})`);
     } catch (error) {
       console.error(`  Failed to load ${fileName}:`, error);
+      failed.push(fileName);
     }
   }
   exitIntercepted = false;
+
+  if (failed.length > 0) {
+    throw new Error(`${failed.join(", ")} failed to load`);
+  }
+  if (commands.length === 0) {
+    throw new Error(`No commands found in ${COMMANDS_PATH}`);
+  }
 
   // Sort: by category then by name
   const categoryOrder = ["admin", "user", "public"];

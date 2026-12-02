@@ -185,7 +185,7 @@ describe("ReviewPanel", () => {
       ...DETAIL,
       reward: { ...DETAIL.reward, weeklyUsed: 3, capReached: true },
     };
-    const { user } = renderPanel(capped, {
+    const { user, backend } = renderPanel(capped, {
       "admin.gallery.approve": approved(0, true),
     });
 
@@ -206,6 +206,9 @@ describe("ReviewPanel", () => {
         "Approved. The weekly cap is reached, so no reward was paid",
       ),
     ).toBeTruthy();
+    expect(backend.inputsOf("admin.gallery.approve")).toEqual([
+      expect.objectContaining({ rewardAmount: 0 }),
+    ]);
   });
 
   it("rejects with the trimmed note", async () => {

@@ -266,6 +266,34 @@ describe("GalleryService.withdrawByMessage", () => {
       fs.access(service.originalFilePath(created[0])),
     ).resolves.toBeUndefined();
   });
+
+  it("leaves a submission that was reviewed after the pending rows were read", async () => {
+    const msg = message();
+    const { created } = await service.ingest(msg);
+    const target = service as unknown as {
+      pendingFromMessage: (messageId: string) => Promise<unknown>;
+    };
+    const pendingFromMessage = target.pendingFromMessage.bind(service);
+    const spy = vi
+      .spyOn(target, "pendingFromMessage")
+      .mockImplementationOnce(async (messageId: string) => {
+        const rows = await pendingFromMessage(messageId);
+        await Q.gallery.submission.update(
+          { id: created[0].id },
+          { status: "approved" },
+        );
+        return rows;
+      });
+
+    expect(await service.withdrawByMessage(msg.id)).toBe(0);
+    spy.mockRestore();
+
+    const row = await Q.gallery.submission.find({ id: created[0].id });
+    expect(row?.status).toBe("approved");
+    await expect(
+      fs.access(service.originalFilePath(created[0])),
+    ).resolves.toBeUndefined();
+  });
 });
 
 describe("GalleryService.updateCaption", () => {
