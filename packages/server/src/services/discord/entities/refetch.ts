@@ -1,28 +1,11 @@
 import { type Client, type GuildBasedChannel, ChannelType } from "discord.js";
 import config from "@/config";
 import { getService, Services } from "@/services";
-
-function toCamelCase(str: string): string {
-  return str
-    .toLowerCase()
-    .replace(/[^\w\s-&]/g, "")
-    .replace(/&/g, " and ")
-    .replace(/[-_\s]+/g, " ")
-    .trim()
-    .split(" ")
-    .map((word, index) => {
-      if (index === 0) return word;
-      return word.charAt(0).toUpperCase() + word.slice(1);
-    })
-    .join("");
-}
-
-function cleanChannelName(name: string, categoryKey: string): string {
-  if (categoryKey === "serverStats") {
-    return name.split(":")[0].replace(/\d+/g, "").trim();
-  }
-  return name;
-}
+import {
+  cleanChannelName,
+  keyEntities,
+  toCamelCase,
+} from "@/services/discord/entities/keys";
 
 /**
  * Fetches all Discord roles, channels, and categories from the live guild
@@ -42,24 +25,20 @@ export async function refetchDiscordEntities(): Promise<{
   await guild.channels.fetch();
   await guild.roles.fetch();
 
-  const roles: Record<string, string> = {};
-  const guildRoles = guild.roles.cache
-    .filter((role) => !role.managed && role.name !== "@everyone")
-    .sort((a, b) => b.position - a.position);
-
-  for (const role of guildRoles.values()) {
-    roles[toCamelCase(role.name)] = role.id;
-  }
-
-  const categories: Record<string, string> = {};
-  const guildCategories = guild.channels.cache.filter(
-    (ch): ch is GuildBasedChannel & { type: ChannelType.GuildCategory } =>
-      ch.type === ChannelType.GuildCategory,
+  const roles = keyEntities(
+    "Role",
+    guild.roles.cache
+      .filter((role) => !role.managed && role.name !== "@everyone")
+      .sort((a, b) => b.position - a.position)
+      .values(),
   );
 
-  for (const category of guildCategories.values()) {
-    categories[toCamelCase(category.name)] = category.id;
-  }
+  const categories = keyEntities(
+    "Category",
+    guild.channels.cache
+      .filter((ch) => ch.type === ChannelType.GuildCategory)
+      .values(),
+  );
 
   const channels: Record<string, Record<string, string>> = {};
   const guildChannels = guild.channels.cache.filter(
@@ -87,12 +66,12 @@ export async function refetchDiscordEntities(): Promise<{
           ? toCamelCase(cat.name)
           : "unknown";
 
-    channels[categoryKey] = {};
-    for (const channel of catChannels) {
-      const cleanedName = cleanChannelName(channel.name, categoryKey);
-      channels[categoryKey][toCamelCase(cleanedName)] = channel.id;
-      channelCount++;
-    }
+    channels[categoryKey] = keyEntities(
+      `Channel in ${categoryKey}`,
+      catChannels,
+      (name) => toCamelCase(cleanChannelName(name, categoryKey)),
+    );
+    channelCount += catChannels.length;
   }
 
   Object.assign(config.discord.guild, { roles, channels, categories });
