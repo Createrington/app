@@ -1,7 +1,11 @@
 import { userMention } from "discord.js";
 import { Q } from "@/db";
 import { WaitlistComponentPresets } from "@/discord/components/presets/waitlist";
-import { getGuild, lookupChannel, lookupMember } from "./discord-lookup";
+import {
+  getMainGuild,
+  lookupChannel,
+  lookupMember,
+} from "@/discord/utils/lookup";
 import { expireEntry, PROMOTION_TTL_DAYS, requeueEntry } from "./entries";
 import { waitlistPromotionService } from "./promotion.service";
 import { waitlistService } from "./waitlist.service";
@@ -55,7 +59,7 @@ export class WaitlistCleanupService {
 
   private async runCycle(): Promise<void> {
     if (this.maintenanceRunning) return;
-    if (!getGuild()) {
+    if (!getMainGuild()) {
       logger.warn("Skipping waitlist maintenance: guild is not available");
       return;
     }

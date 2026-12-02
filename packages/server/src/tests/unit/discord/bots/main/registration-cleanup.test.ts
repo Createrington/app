@@ -8,7 +8,7 @@ import {
 
 const { lookupMember } = vi.hoisted(() => ({ lookupMember: vi.fn() }));
 
-vi.mock("@/services/waitlist/discord-lookup", () => ({ lookupMember }));
+vi.mock("@/discord/utils/lookup", () => ({ lookupMember }));
 
 vi.mock("@/config", () => ({
   default: { discord: { guild: { id: "guild" } } },

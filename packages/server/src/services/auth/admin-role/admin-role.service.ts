@@ -1,7 +1,7 @@
 import { Q } from "@/db";
 import { UniqueViolationError } from "@/db/utils";
 import { BadRequestError, ConflictError } from "@/errors";
-import { fetchGuildMember } from "@/discord/utils/fetch-guild-member";
+import { lookupMember } from "@/discord/utils/lookup";
 import { RoleManager } from "@/discord/utils/roles/role-manager";
 import { Discord } from "@/discord/constants";
 import { minecraftRcon } from "@/utils/rcon";
@@ -52,10 +52,14 @@ class AdminRoleService {
 
     let discordRoleAdded = false;
     try {
-      const member = await fetchGuildMember(discordId);
-      if (member) {
+      const lookup = await lookupMember(discordId);
+      if (lookup.state === "unavailable") {
+        logger.error(
+          `[admin-promote] Could not look up ${discordId} in Discord, ADMIN role not added`,
+        );
+      } else if (lookup.state === "found") {
         discordRoleAdded = await RoleManager.assign(
-          member,
+          lookup.member,
           Discord.Roles.ADMIN,
           reason ?? `Promoted by ${actor.minecraftUsername}`,
         );
@@ -106,10 +110,17 @@ class AdminRoleService {
 
     let discordRoleRemoved = false;
     try {
-      const member = await fetchGuildMember(discordId);
-      if (member?.roles.cache.has(Discord.Roles.ADMIN)) {
+      const lookup = await lookupMember(discordId, { force: true });
+      if (lookup.state === "unavailable") {
+        logger.error(
+          `[admin-demote] Could not look up ${discordId} in Discord, ADMIN role not removed`,
+        );
+      } else if (
+        lookup.state === "found" &&
+        lookup.member.roles.cache.has(Discord.Roles.ADMIN)
+      ) {
         discordRoleRemoved = await RoleManager.remove(
-          member,
+          lookup.member,
           Discord.Roles.ADMIN,
           reason ?? `Demoted by ${actor.minecraftUsername}`,
         );

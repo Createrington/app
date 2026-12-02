@@ -6,15 +6,18 @@ const { markJoinedMinecraft } = vi.hoisted(() => ({
 
 vi.mock("@/services/waitlist/progress-embed", () => ({ markJoinedMinecraft }));
 
-const { fetchGuildMember, setNickname } = vi.hoisted(() => {
+const { lookupMember, setNickname } = vi.hoisted(() => {
   const setNickname = vi.fn();
   return {
     setNickname,
-    fetchGuildMember: vi.fn(async () => ({ setNickname })),
+    lookupMember: vi.fn(async () => ({
+      state: "found",
+      member: { setNickname },
+    })),
   };
 });
 
-vi.mock("@/discord/utils/fetch-guild-member", () => ({ fetchGuildMember }));
+vi.mock("@/discord/utils/lookup", () => ({ lookupMember }));
 
 vi.mock("@/services/discord/message/cache", () => ({
   MessageSource: { SYSTEM: "system" },
@@ -106,7 +109,7 @@ describe("PlaytimePersistence", () => {
     });
     await persistence.flush(1000);
 
-    expect(fetchGuildMember).toHaveBeenCalledWith("discord-steve");
+    expect(lookupMember).toHaveBeenCalledWith("discord-steve");
     expect(setNickname).toHaveBeenCalledWith(
       "steve",
       "Minecraft account renamed",
@@ -130,7 +133,7 @@ describe("PlaytimePersistence", () => {
     });
     await persistence.flush(1000);
 
-    expect(fetchGuildMember).not.toHaveBeenCalled();
+    expect(lookupMember).not.toHaveBeenCalled();
     service.shutdown();
   });
 

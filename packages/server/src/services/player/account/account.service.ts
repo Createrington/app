@@ -1,6 +1,6 @@
 import { Q } from "@/db";
 import { NotFoundError } from "@/errors";
-import { fetchGuildMember } from "@/discord/utils/fetch-guild-member";
+import { kickMember } from "@/discord/utils/lookup";
 import { playerDeletionService } from "@/services/player/deletion";
 import type { AuthSession } from "@createrington/shared/db/auth_session.types";
 
@@ -149,18 +149,10 @@ class PlayerAccountService {
       },
     );
 
-    try {
-      const member = await fetchGuildMember(discordId);
-      if (member) {
-        await member.kick("Account deleted by user");
-        logger.info(
-          `Kicked ${player.minecraftUsername} from Discord after account deletion`,
-        );
-      }
-    } catch (error) {
-      logger.warn(
-        `Failed to kick ${player.minecraftUsername} from Discord after account deletion:`,
-        error,
+    const kick = await kickMember(discordId, "Account deleted by user");
+    if (kick === "kicked") {
+      logger.info(
+        `Kicked ${player.minecraftUsername} from Discord after account deletion`,
       );
     }
   }

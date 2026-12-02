@@ -5,8 +5,7 @@ import {
   NotFoundError,
   ServiceUnavailableError,
 } from "@/errors";
-import { getServiceSync, Services } from "@/services";
-import { lookupMember } from "@/services/waitlist/discord-lookup";
+import { getMainGuild, lookupMember } from "@/discord/utils/lookup";
 import {
   playerDeletionService,
   type DeletionActor,
@@ -214,8 +213,7 @@ export class GhostMemberService {
   }
 
   private getGuild() {
-    const mainBot = getServiceSync(Services.DISCORD_MAIN_BOT);
-    const guild = mainBot.guilds.cache.first();
+    const guild = getMainGuild();
     if (!guild) {
       throw new Error("Main bot is not connected to a guild");
     }

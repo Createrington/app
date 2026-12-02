@@ -34,7 +34,7 @@ vi.mock("@/services/player/deletion", () => ({
   },
 }));
 
-vi.mock("@/services/waitlist/discord-lookup", () => ({
+vi.mock("@/discord/utils/lookup", () => ({
   lookupMember: (...args: unknown[]) => lookupMember(...args),
 }));
 

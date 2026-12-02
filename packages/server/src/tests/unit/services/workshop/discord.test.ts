@@ -32,6 +32,9 @@ const FORUM = {
 vi.mock("@/config", () => ({
   default: { discord: { guild: { id: "guild-1" } } },
 }));
+vi.mock("@/discord/bots/main/client", () => ({
+  mainBot: { channels: { fetch: state.channelFetch } },
+}));
 vi.mock("@/services", () => ({
   Services: { DISCORD_MAIN_BOT: "DISCORD_MAIN_BOT" },
   getService: async () => ({ channels: { fetch: state.channelFetch } }),

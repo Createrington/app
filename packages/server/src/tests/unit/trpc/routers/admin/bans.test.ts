@@ -33,6 +33,13 @@ const {
   deletePlayer: vi.fn(),
 }));
 
+const { lookupMember, kickMember } = vi.hoisted(() => ({
+  lookupMember: vi.fn(),
+  kickMember: vi.fn(),
+}));
+
+vi.mock("@/discord/utils/lookup", () => ({ lookupMember, kickMember }));
+
 vi.mock("@/config", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/config")>();
   return {
@@ -114,6 +121,8 @@ beforeEach(() => {
   vi.mocked(getService).mockResolvedValue({
     guilds: { cache: { first: () => undefined } },
   } as never);
+  lookupMember.mockResolvedValue({ state: "gone" });
+  kickMember.mockResolvedValue("gone");
   Q.player.get.mockResolvedValue(PLAYER);
   Q.player.find.mockResolvedValue(PLAYER);
   Q.admin.exists.mockResolvedValue(false);
@@ -228,6 +237,23 @@ describe("admin.players.bans.issuePermanent", () => {
       "remove",
       PLAYER.minecraftUsername,
     );
+    expect(rcon.banAll).toHaveBeenCalled();
+  });
+
+  it("kicks the player from Discord with the ban reason", async () => {
+    await caller.issuePermanent(input);
+
+    expect(kickMember).toHaveBeenCalledWith(
+      PLAYER.discordId,
+      "Permanently banned: griefing",
+    );
+  });
+
+  it("still bans when Discord cannot be reached for the kick", async () => {
+    lookupMember.mockResolvedValue({ state: "unavailable" });
+    kickMember.mockResolvedValue("failed");
+
+    await expect(caller.issuePermanent(input)).resolves.toEqual({ banId: 2 });
     expect(rcon.banAll).toHaveBeenCalled();
   });
 

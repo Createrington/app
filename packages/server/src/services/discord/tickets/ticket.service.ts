@@ -19,6 +19,7 @@ import { Discord } from "@/discord/constants";
 import { CustomIds } from "@/discord/custom-ids";
 import { Q, ticketRepo } from "@/db";
 import config from "@/config";
+import { fetchMember } from "@/discord/utils/lookup";
 import { EmbedPresets } from "@/discord/embeds";
 import path from "node:path";
 import fs from "node:fs/promises";
@@ -403,14 +404,22 @@ export class TicketService {
       if (!isGuildTextChannel(channel)) return;
 
       const guild = await this.bot.guilds.fetch(config.discord.guild.id);
-      const member = await guild.members.fetch(creatorId).catch(() => null);
-
-      if (!member) {
+      const lookup = await fetchMember(guild, creatorId);
+      if (lookup.state === "gone") {
         logger.warn(`Creator ${creatorId} not found in guild, skipping unlock`);
         return;
       }
+      if (lookup.state === "unavailable") {
+        logger.error(
+          `Could not look up creator ${creatorId}, ticket channel ${channelId} stays locked`,
+        );
+        return;
+      }
 
-      await channel.permissionOverwrites.edit(member, PARTICIPANT_OVERWRITE);
+      await channel.permissionOverwrites.edit(
+        lookup.member,
+        PARTICIPANT_OVERWRITE,
+      );
 
       logger.debug(
         `Unlocked ticket channel ${channelId} for creator ${creatorId}`,
@@ -461,14 +470,18 @@ export class TicketService {
 
     for (const discordId of discordIds) {
       try {
-        const member = await guild.members.fetch(discordId).catch(() => null);
-        if (!member) {
+        const lookup = await fetchMember(guild, discordId);
+        if (lookup.state === "gone") {
           results.set(discordId, { added: false, reason: "not-in-guild" });
+          continue;
+        }
+        if (lookup.state === "unavailable") {
+          results.set(discordId, { added: false, reason: "channel-error" });
           continue;
         }
 
         await textChannel.permissionOverwrites.edit(
-          member,
+          lookup.member,
           PARTICIPANT_OVERWRITE,
         );
 
