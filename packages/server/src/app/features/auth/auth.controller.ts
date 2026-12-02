@@ -44,20 +44,15 @@ import { verifyDevLoginToken } from "@/services/auth/dev-login/hmac";
 import config from "@/config";
 import { siteUrl } from "@/config/site-url";
 import { Q } from "@/db";
-import type {
-  AuthSession,
-  DiscordAuthUrl,
-  JWTPayload,
+import {
+  SSO_SCOPES,
+  type AuthSession,
+  type DiscordAuthUrl,
+  type JWTPayload,
 } from "@createrington/shared/auth";
 
 const STATE_COOKIE_NAME = "oauth_state";
 const stateCookieOptions = baseCookieOptions("/api/auth");
-
-const SSO_SHARED_SCOPES = [
-  "minecraftUsername",
-  "playerId",
-  "isMember",
-] as const;
 
 export class AuthController {
   static async getAuthUrl(_req: Request, res: Response): Promise<void> {
@@ -256,7 +251,7 @@ export class AuthController {
       data: {
         appName: resolveConsumerName(entry.returnTo),
         appOrigin: new URL(entry.returnTo).origin,
-        scopes: SSO_SHARED_SCOPES,
+        scopes: SSO_SCOPES,
       },
     });
   }

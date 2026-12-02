@@ -1,11 +1,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import {
-  issueSsoCode,
-  consumeSsoCode,
-  type SsoCodePayload,
-} from "@/services/auth/sso/code-store";
+import type { SsoSharedData } from "@createrington/shared/auth";
+import { issueSsoCode, consumeSsoCode } from "@/services/auth/sso/code-store";
 
-const payload: SsoCodePayload = {
+const payload: SsoSharedData = {
   playerId: "11111111-2222-3333-4444-555555555555",
   minecraftUsername: "Steve",
   isMember: true,

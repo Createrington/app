@@ -20,3 +20,15 @@ export interface DiscordAuthUrl {
   url: string;
   state: string;
 }
+
+export const SSO_SCOPES = [
+  "minecraftUsername",
+  "playerId",
+  "isMember",
+  "isOwner",
+] as const;
+export type SsoScope = (typeof SSO_SCOPES)[number];
+
+export type SsoSharedData = {
+  [K in SsoScope]: K extends "isMember" | "isOwner" ? boolean : string;
+};

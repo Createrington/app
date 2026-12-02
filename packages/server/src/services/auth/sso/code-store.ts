@@ -1,14 +1,8 @@
 import { redisService } from "@/services/redis";
 import { OneTimeStore } from "@/services/auth/one-time-store";
+import type { SsoSharedData } from "@createrington/shared/auth";
 
-export interface SsoCodePayload {
-  playerId: string;
-  minecraftUsername: string;
-  isMember: boolean;
-  isOwner: boolean;
-}
-
-const codes = new OneTimeStore<SsoCodePayload>(redisService, {
+const codes = new OneTimeStore<SsoSharedData>(redisService, {
   keyPrefix: "auth:sso:code",
   ttlMs: 60 * 1000,
   tokenBytes: 32,
@@ -16,11 +10,11 @@ const codes = new OneTimeStore<SsoCodePayload>(redisService, {
 });
 
 /** Mint a single-use code for the payload, valid for 60s. Null when too many are open in memory. */
-export function issueSsoCode(payload: SsoCodePayload): Promise<string | null> {
+export function issueSsoCode(payload: SsoSharedData): Promise<string | null> {
   return codes.issue(payload);
 }
 
 /** Redeem a code: returns the payload once. Null if unknown, expired or already redeemed. */
-export function consumeSsoCode(code: string): Promise<SsoCodePayload | null> {
+export function consumeSsoCode(code: string): Promise<SsoSharedData | null> {
   return codes.consume(code);
 }
