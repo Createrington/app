@@ -6,7 +6,7 @@ const playerNameSchema = z.string().min(1).max(32);
 
 export const TrainCrashBodySchema = z.object({
   trainId: z.string().min(1).max(100),
-  trainName: z.string().min(1).max(100),
+  trainName: z.string().trim().max(100),
   speed: z.number().finite().optional(),
   carriageCount: z.number().int().nonnegative().optional(),
   position: z
