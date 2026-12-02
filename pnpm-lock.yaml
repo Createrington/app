@@ -190,6 +190,8 @@ overrides:
   glob@>=9.0.0 <14.0.6: ^14.0.6
   minimatch@>=9.0.0 <11.0.7: ^11.0.7
 
+packageExtensionsChecksum: sha256-jboeffrrLUHyqVMowDujXxK6awdcWsn6e3sTh8Rss/w=
+
 importers:
 
   .:
@@ -259,7 +261,7 @@ importers:
         version: 3.2.2(react@19.2.7)
       '@formkit/auto-animate':
         specifier: ^0.10.0
-        version: 0.10.0
+        version: 0.10.0(react@19.2.7)
       '@tailwindcss/vite':
         specifier: ^4.1.18
         version: 4.3.3(vite@7.3.7(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.32.0)(sass@1.101.0)(tsx@4.23.1)(yaml@2.9.0))
@@ -1275,6 +1277,11 @@ packages:
 
   '@formkit/auto-animate@0.10.0':
     resolution: {integrity: sha512-KGomRttjUfORuPUaR/ZGQw+6xfMrTM+sxnILv7JAd9AmabU9rg9i6gF/iC0Ih+QpKCubJpCA/1DX9UHKE8cX+A==}
+    peerDependencies:
+      react: '*'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -7050,7 +7057,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@formkit/auto-animate@0.10.0': {}
+  '@formkit/auto-animate@0.10.0(react@19.2.7)':
+    optionalDependencies:
+      react: 19.2.7
 
   '@humanfs/core@0.19.2':
     dependencies:
