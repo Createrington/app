@@ -15,7 +15,10 @@ import { RoleManager } from "@/discord/utils/roles/role-manager";
 import { loadAllGuildMembers } from "@/discord/utils/guild-members";
 import { roleNotificationService } from "./role-notification.service";
 import config from "@/config";
-import { GameRankSyncService } from "./game-rank-sync.service";
+import {
+  GameRankSyncService,
+  type FormerRankHolder,
+} from "./game-rank-sync.service";
 import {
   topRoleHolderService,
   type TopRoleHolderService,
@@ -69,8 +72,12 @@ export function isAutomaticRoleSyncAllowed(): boolean {
  * pass also reconciles competitive top-1 roles (top playtime, top balance,
  * most stat records) by stripping the role from former leaders and granting it
  * to the current #1, mirrored into FTB Ranks on the game server through
- * `GameRankSyncService` (see `reconcileTopRole`). The same reconcile can be
- * forced outside the schedule through `recalculateTopRoles`. Every reconcile
+ * `GameRankSyncService` (see `reconcileTopRole`). Former holders come from
+ * the role cache and from the stored holder row, so a holder who left the
+ * guild or lost the role by hand still loses the in-game rank; while that
+ * revoke has not gone through, the stored row is kept as the retry ledger.
+ * The same reconcile can be forced outside the schedule through
+ * `recalculateTopRoles`. Every reconcile
  * loads the full guild member list first: the gateway does not send it for a
  * guild this size, and both the current-holder check and the former-holder
  * sweep read it. All scheduling stops on `shutdown`. The daily pass and the
@@ -363,6 +370,13 @@ export class RoleManagementService {
   ): Promise<TopRoleResult> {
     const formerHolders = holders.filter((m) => m.id !== top.discordId);
     const topPlayerHasRole = holders.has(top.discordId);
+    const stored = await Q.discord.top.role.find({ roleKey: rule.gameRankId });
+    const departed =
+      stored &&
+      stored.discordId !== top.discordId &&
+      !holders.has(stored.discordId)
+        ? stored
+        : null;
 
     if (topPlayerHasRole && formerHolders.size === 0) {
       logger.debug(
@@ -370,10 +384,16 @@ export class RoleManagementService {
       );
     }
 
-    const stillRankedInGame = await this.gameRankSync.revoke(
-      rule,
-      formerHolders.map((m) => m.id),
-    );
+    const revokeFrom: FormerRankHolder[] = formerHolders.map((m) => ({
+      discordId: m.id,
+    }));
+    if (departed) {
+      revokeFrom.push({
+        discordId: departed.discordId,
+        minecraftUuid: departed.minecraftUuid,
+      });
+    }
+    const stillRankedInGame = await this.gameRankSync.revoke(rule, revokeFrom);
 
     let removed = false;
     for (const [, member] of formerHolders) {
@@ -446,7 +466,13 @@ export class RoleManagementService {
       );
     }
 
-    await this.snapshotHolder(rule, top, holdsRole, removed);
+    if (departed && stillRankedInGame.has(departed.discordId)) {
+      logger.warn(
+        `Keeping the stored holder of top role "${rule.label}" (Discord id ${departed.discordId}) until the in-game rank is revoked`,
+      );
+    } else {
+      await this.snapshotHolder(rule, top, holdsRole, removed || !!departed);
+    }
 
     return {
       rule,
@@ -462,12 +488,12 @@ export class RoleManagementService {
     rule: TopRoleRule,
     top: TopHolder,
     holdsRole: boolean,
-    removed: boolean,
+    formerHolderGone: boolean,
   ): Promise<void> {
     try {
       if (holdsRole) {
         await this.topRoleHolders.record(rule, top);
-      } else if (removed) {
+      } else if (formerHolderGone) {
         await this.topRoleHolders.clear(rule);
       }
     } catch (error) {

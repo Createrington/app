@@ -7,7 +7,12 @@ const env = vi.hoisted(() => ({
     return this.isProd && !this.isDevDeployment;
   },
 }));
-let players: Array<{ discordId: string; minecraftUsername: string }>;
+let players: Array<{
+  discordId: string;
+  minecraftUuid: string;
+  minecraftUsername: string;
+}>;
+const skinApi = vi.hoisted(() => ({ resolveUsername: vi.fn() }));
 
 vi.mock("@/config", () => ({
   default: {
@@ -25,10 +30,18 @@ vi.mock("@/config", () => ({
 vi.mock("@/db", () => ({
   Q: {
     player: {
-      find: async ({ discordId }: { discordId: string }) =>
-        players.find((p) => p.discordId === discordId) ?? null,
+      find: async (filter: { discordId?: string; minecraftUuid?: string }) =>
+        players.find((p) =>
+          filter.minecraftUuid
+            ? p.minecraftUuid === filter.minecraftUuid
+            : p.discordId === filter.discordId,
+        ) ?? null,
     },
   },
+}));
+
+vi.mock("@/services/skin-api/username-resolver", () => ({
+  resolveUsername: skinApi.resolveUsername,
 }));
 
 import {
@@ -75,6 +88,9 @@ const confirm = (command: string) =>
     ? "Player X added to rank 'The Sleepless'!"
     : "Player X removed from rank 'The Sleepless'!";
 
+const holders = (...discordIds: string[]) =>
+  discordIds.map((discordId) => ({ discordId }));
+
 const offline = () => {
   throw new Error("offline");
 };
@@ -82,9 +98,18 @@ const offline = () => {
 describe("GameRankSyncService", () => {
   beforeEach(() => {
     players = [
-      { discordId: "old", minecraftUsername: "OldTop" },
-      { discordId: "older", minecraftUsername: "OlderTop" },
+      {
+        discordId: "old",
+        minecraftUuid: "uuid-old",
+        minecraftUsername: "OldTop",
+      },
+      {
+        discordId: "older",
+        minecraftUuid: "uuid-older",
+        minecraftUsername: "OlderTop",
+      },
     ];
+    skinApi.resolveUsername.mockReset();
     env.isProd = true;
     env.isDevDeployment = false;
   });
@@ -92,7 +117,7 @@ describe("GameRankSyncService", () => {
   describe("revoke", () => {
     it("revokes every former holder on the configured server", async () => {
       const { service, sent } = serviceWith(confirm);
-      const pending = await service.revoke(RULE, ["old", "older"]);
+      const pending = await service.revoke(RULE, holders("old", "older"));
       expect(pending.size).toBe(0);
       expect(sent).toEqual([
         {
@@ -108,7 +133,7 @@ describe("GameRankSyncService", () => {
 
     it("reports holders whose revoke failed as still ranked", async () => {
       const { service } = serviceWith(offline);
-      const pending = await service.revoke(RULE, ["old", "older"]);
+      const pending = await service.revoke(RULE, holders("old", "older"));
       expect([...pending]).toEqual(["old", "older"]);
     });
 
@@ -116,7 +141,7 @@ describe("GameRankSyncService", () => {
       const { service, commands } = serviceWith((command) =>
         command.includes("OldTop") ? offline() : confirm(command),
       );
-      const pending = await service.revoke(RULE, ["old", "older"]);
+      const pending = await service.revoke(RULE, holders("old", "older"));
       expect([...pending]).toEqual(["old"]);
       expect(commands()).toEqual([
         "ftbranks remove OldTop the_sleepless",
@@ -130,20 +155,56 @@ describe("GameRankSyncService", () => {
           ? "Unknown rank: the_sleepless"
           : "That player does not exist",
       );
-      const pending = await service.revoke(RULE, ["old", "older"]);
+      const pending = await service.revoke(RULE, holders("old", "older"));
       expect(pending.size).toBe(0);
     });
 
     it("skips former holders without a registered player", async () => {
       const { service, commands } = serviceWith(confirm);
-      const pending = await service.revoke(RULE, ["ghost"]);
+      const pending = await service.revoke(RULE, holders("ghost"));
       expect(pending.size).toBe(0);
+      expect(commands()).toEqual([]);
+    });
+
+    it("revokes a stored holder by uuid after their player row is gone", async () => {
+      skinApi.resolveUsername.mockResolvedValue("GoneTop");
+      const { service, commands } = serviceWith(confirm);
+
+      const pending = await service.revoke(RULE, [
+        { discordId: "gone", minecraftUuid: "uuid-gone" },
+      ]);
+
+      expect(pending.size).toBe(0);
+      expect(skinApi.resolveUsername).toHaveBeenCalledWith("uuid-gone");
+      expect(commands()).toEqual(["ftbranks remove GoneTop the_sleepless"]);
+    });
+
+    it("prefers the registered username of a stored holder's uuid", async () => {
+      const { service, commands } = serviceWith(confirm);
+
+      await service.revoke(RULE, [
+        { discordId: "old", minecraftUuid: "uuid-old" },
+      ]);
+
+      expect(skinApi.resolveUsername).not.toHaveBeenCalled();
+      expect(commands()).toEqual(["ftbranks remove OldTop the_sleepless"]);
+    });
+
+    it("keeps a stored holder pending while their username cannot be resolved", async () => {
+      skinApi.resolveUsername.mockRejectedValue(new Error("skin api down"));
+      const { service, commands } = serviceWith(confirm);
+
+      const pending = await service.revoke(RULE, [
+        { discordId: "gone", minecraftUuid: "uuid-gone" },
+      ]);
+
+      expect([...pending]).toEqual(["gone"]);
       expect(commands()).toEqual([]);
     });
 
     it("sends nothing outside production", async () => {
       const { service, commands } = serviceWith(confirm, { allowed: false });
-      const pending = await service.revoke(RULE, ["old"]);
+      const pending = await service.revoke(RULE, holders("old"));
       expect(pending.size).toBe(0);
       expect(commands()).toEqual([]);
     });

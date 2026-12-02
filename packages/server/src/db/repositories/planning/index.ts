@@ -68,7 +68,8 @@ function merge(
  * status, categories and subcategories) goes through here so the item, its
  * category rows and its planning_item_revision copy are written in one
  * transaction, under a row lock, and a save based on a stale revision is
- * refused instead of overwriting someone else's edit.
+ * refused instead of overwriting someone else's edit. Deleting an item also
+ * goes through here, so the delete and its admin audit row commit together.
  */
 export class PlanningRepository {
   /**
@@ -168,6 +169,22 @@ export class PlanningRepository {
     await db.inTransaction(async (tx) => {
       await tx.planning.item.getForUpdate(itemId);
       await this.replaceAssignees(tx, itemId, discordIds, actor);
+    });
+  }
+
+  /** Delete an item with its history, comments and filing, and write the admin audit row in the same transaction. Throws NotFoundError when the item is gone. */
+  async deleteItem(
+    id: number,
+    admin: { adminDiscordId: string; adminUsername: string },
+  ): Promise<void> {
+    await db.inTransaction(async (tx) => {
+      const item = await tx.planning.item.getForUpdate(id);
+      await tx.planning.item.delete({ id: item.id });
+      await tx.admin.log.action.logAction({
+        ...admin,
+        actionType: "planning_item_delete",
+        description: `Deleted planning item "${item.title}"`,
+      });
     });
   }
 

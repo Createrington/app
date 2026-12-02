@@ -43,6 +43,7 @@ const state = vi.hoisted(() => ({
   assignees: [] as AssigneeRow[],
   subcategories: new Map<number, { id: number; category: string }>(),
   admins: new Set<string>(),
+  auditLog: [] as Record<string, unknown>[],
   nextId: 1,
 }));
 
@@ -102,6 +103,13 @@ vi.mock("@/db/pool", () => {
         filters.discordId.$in
           .filter((discordId) => state.admins.has(discordId))
           .map((discordId) => ({ discordId })),
+      log: {
+        action: {
+          logAction: async (row: Record<string, unknown>) => {
+            state.auditLog.push(row);
+          },
+        },
+      },
     },
     planning: {
       subcategory: {
@@ -117,6 +125,9 @@ vi.mock("@/db/pool", () => {
           const item = state.items.get(id);
           if (!item) throw new Error(`planning_item ${id} not found`);
           return { ...item };
+        },
+        delete: async ({ id }: { id: number }) => {
+          state.items.delete(id);
         },
         createAndReturn: async (data: Omit<ItemRow, "id">) => {
           const item = { ...data, id: state.nextId++ };
@@ -240,6 +251,7 @@ beforeEach(() => {
     [LAUNCHER, { id: LAUNCHER, category: "website" }],
   ]);
   state.admins = new Set(["admin-a", "admin-b", "admin-c"]);
+  state.auditLog = [];
   state.nextId = 1;
 });
 
@@ -497,6 +509,37 @@ describe("PlanningRepository.setAssignees", () => {
       repo.setAssignees(item.id, ["admin-a", "player-x"], "admin-a"),
     ).rejects.toBeInstanceOf(BadRequestError);
     expect(state.assignees).toHaveLength(1);
+  });
+});
+
+describe("PlanningRepository.deleteItem", () => {
+  it("deletes the item and records who deleted it", async () => {
+    const item = await repo.createItem(draft, "admin-a");
+
+    await repo.deleteItem(item.id, {
+      adminDiscordId: "admin-b",
+      adminUsername: "AdminB",
+    });
+
+    expect(state.items.has(item.id)).toBe(false);
+    expect(state.auditLog).toEqual([
+      {
+        adminDiscordId: "admin-b",
+        adminUsername: "AdminB",
+        actionType: "planning_item_delete",
+        description: 'Deleted planning item "Give money a purpose"',
+      },
+    ]);
+  });
+
+  it("writes no audit row for an item that is already gone", async () => {
+    await expect(
+      repo.deleteItem(404, {
+        adminDiscordId: "admin-b",
+        adminUsername: "AdminB",
+      }),
+    ).rejects.toThrow();
+    expect(state.auditLog).toEqual([]);
   });
 });
 
