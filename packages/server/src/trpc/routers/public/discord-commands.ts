@@ -3,6 +3,7 @@ import type {
   DiscordCommandsDocument,
 } from "@createrington/shared/discord-commands";
 import { router, publicProcedure } from "@/trpc/trpc";
+import { createRateLimit } from "@/trpc/middleware/rate-limit";
 import { COMMAND_GROUPS, GROUP_ORDER } from "@/config/command-groups";
 import fs from "node:fs";
 import path from "node:path";
@@ -18,8 +19,16 @@ const JSON_PATH = path.join(
   "discord-commands.json",
 );
 
+const listLimit = createRateLimit({
+  name: "public.discordCommands.list",
+  limit: 60,
+  windowMs: 60 * 1000,
+  key: (ctx) => ctx.ip || "anon",
+});
+
 export const discordCommandsRouter = router({
   list: publicProcedure
+    .use(listLimit)
     .meta({
       description:
         "Get player-facing Discord slash commands grouped by category.",
