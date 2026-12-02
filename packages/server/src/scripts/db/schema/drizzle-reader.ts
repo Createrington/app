@@ -203,6 +203,11 @@ function mapColumn(
     dataType = "USER-DEFINED";
     udtName = col.enum.enumName;
   } else if (is(col, PgArray)) {
+    if (is(col.baseColumn, PgEnumColumn)) {
+      throw new Error(
+        `Enum array column "${columnName}" is not supported by the generator; store the values in a join table instead`,
+      );
+    }
     const elementUdt = COLUMN_TYPE_TO_UDT[col.baseColumn.columnType];
     if (!elementUdt) {
       throw new Error(

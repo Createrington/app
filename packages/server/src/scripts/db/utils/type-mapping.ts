@@ -69,7 +69,6 @@ function getBaseType(
   if (enumType) {
     return snakeToPascal(enumType.typeName);
   }
-  // Array columns carry their element type's udt name with a leading underscore
   if (udtName.startsWith("_")) {
     return `${getBaseType(udtName.slice(1), numericPrecision, numericScale, enums)}[]`;
   }
