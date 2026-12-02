@@ -136,7 +136,6 @@ jobs:
 
       - name: Sync readonly role grants
         if: steps.scope.outputs.client_only != 'true'
-        continue-on-error: true
         run: |
           command -v psql > /dev/null || { apt-get update > /dev/null && apt-get install -y postgresql-client > /dev/null; }
           pnpm exec infisical run --projectId="$INFISICAL_PROJECT_ID" --env=prod --command '

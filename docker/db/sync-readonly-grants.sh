@@ -5,7 +5,7 @@ set -euo pipefail
 # so a failing statement rolls back everything before it and the grants are
 # left exactly as they were. Run it as the role that owns the tables (the
 # same role that runs migrations): GRANT/REVOKE need ownership, and ALTER
-# DEFAULT PRIVILEGES only covers tables created by the role that executes
+# DEFAULT PRIVILEGES only applies to tables created by the role that executes
 # it. Postgres does not error on a non-owned table during GRANT ... ON ALL
 # TABLES, it skips it with a WARNING, so keep the owner and the migrator the
 # same role. Exits 0 without changes when the claude_readonly role does not
