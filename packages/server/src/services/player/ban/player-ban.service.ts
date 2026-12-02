@@ -1,6 +1,5 @@
 import { db, Q, playerBanRepo } from "@/db";
 import { SYSTEM_AUDIT_ACTOR } from "@/db/queries/admin/log/action";
-import { DatabaseTable } from "@/generated/db";
 import type { PlayerIdObject } from "@/utils/player-identifier";
 import { ServiceUnavailableError } from "@/errors";
 import { minecraftRcon, WhitelistAction } from "@/utils/rcon";
@@ -71,8 +70,9 @@ async function recordWithInGame<T>(
  * inside the DB transaction (a failed RCON step rolls the record back, a
  * failed commit undoes the RCON step), followed by session revocation,
  * Discord kick and an admin notification as needed. Also auto-unbans expired
- * temporary bans on a 5-minute interval driven by `initialize()` / `shutdown()`;
- * the ban methods do not depend on that lifecycle. Singleton, also registered
+ * temporary bans on a 5-minute interval driven by `initialize()` / `shutdown()`,
+ * the same way: a ban whose pardon fails stays active and the next sweep
+ * retries it. The ban methods do not depend on that lifecycle. Singleton, also registered
  * in the container for the interval.
  */
 export class PlayerBanService {
@@ -320,55 +320,39 @@ export class PlayerBanService {
       minecraftUuid: ban.playerMinecraftUuid,
     });
 
-    const updatedBan = await Q.player.ban.updateAndReturn(
-      { id: ban.id },
+    const lifted = await recordWithInGame(
+      "pardon",
       {
-        unbanned: true,
-        unbannedByDiscordId: SYSTEM_AUDIT_ACTOR.discordId,
-        unbannedByUsername: SYSTEM_AUDIT_ACTOR.username,
-        unbannedAt: new Date(),
-        unbanReason: "Temporary ban expired",
+        apply: () => minecraftRcon.pardonAll(minecraftUsername),
+        undo: () =>
+          minecraftRcon.banAll(
+            minecraftUsername,
+            inGameBanReason(ban.reason, ban.expiresAt),
+          ),
       },
+      (applyInGame) =>
+        db.inTransaction(async (tx) => {
+          const unbanned = await playerBanRepo.unban(
+            ban.id,
+            SYSTEM_AUDIT_ACTOR.discordId,
+            SYSTEM_AUDIT_ACTOR.username,
+            "Temporary ban expired",
+            { tx, metadata: { automatic: true } },
+          );
+          await applyInGame();
+          return unbanned;
+        }),
     );
-
-    await Q.admin.log.action.create({
-      adminDiscordId: SYSTEM_AUDIT_ACTOR.discordId,
-      adminUsername: SYSTEM_AUDIT_ACTOR.username,
-      actionType: "unban_player",
-      targetPlayerUuid: ban.playerMinecraftUuid,
-      targetPlayerName: minecraftUsername,
-      tableName: DatabaseTable.PLAYER_BAN.TABLE,
-      fieldName: "unbanned",
-      oldValue: "false",
-      newValue: "true",
-      reason: "Temporary ban expired",
-      serverId: ban.serverId || undefined,
-      metadata: {
-        banId: ban.id,
-        originalBanType: ban.banType,
-        originalReason: ban.reason,
-        automatic: true,
-      },
-    });
-
-    try {
-      await minecraftRcon.pardonAll(minecraftUsername);
-      logger.info(
-        `Auto-pardoned ${minecraftUsername} on all Minecraft servers (ban #${ban.id})`,
-      );
-    } catch (error) {
-      logger.error(
-        `Failed to pardon ${minecraftUsername} on Minecraft servers:`,
-        error,
-      );
-    }
+    logger.info(
+      `Auto-pardoned ${minecraftUsername} on all Minecraft servers (ban #${ban.id})`,
+    );
 
     await this.notify(
       EmbedPresets.bans.autoUnbanned({
         minecraftUsername,
-        originalReason: updatedBan.reason,
-        bannedAt: updatedBan.bannedAt,
-        expiresAt: updatedBan.expiresAt!,
+        originalReason: lifted.reason,
+        bannedAt: lifted.bannedAt,
+        expiresAt: lifted.expiresAt!,
       }),
     );
 
