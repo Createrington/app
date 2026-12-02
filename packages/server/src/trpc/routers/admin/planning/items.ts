@@ -306,16 +306,6 @@ export const planningItemsRouter = router({
     })
     .input(z.object({ id: id() }))
     .mutation(async ({ input, ctx }) => {
-      const item = await findOrThrow(
-        Q.planning.item.find({ id: input.id }),
-        "Planning item not found",
-      );
-      await Q.planning.item.delete({ id: item.id });
-
-      await Q.admin.log.action.logAction({
-        ...auditActor(ctx),
-        actionType: "planning_item_delete",
-        description: `Deleted planning item "${item.title}"`,
-      });
+      await planningRepo.deleteItem(input.id, auditActor(ctx));
     }),
 });
