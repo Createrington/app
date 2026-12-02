@@ -63,14 +63,13 @@ jobs:
             --plain --silent)
           echo "INFISICAL_TOKEN=$TOKEN" >> "$GITHUB_ENV"
 
-      - name: Generate types, command docs, and deploy commands
+      - name: Generate types and command docs
         run: |
           pnpm exec infisical run --projectId="$INFISICAL_PROJECT_ID" --env=staging --command '
             export DB_HOST="$DEPLOY_DB_HOST"
             export DB_PORT="$DEPLOY_DB_PORT"
             pnpm generate:ci
             pnpm generate-command-docs:json
-            pnpm deploy-commands
           '
 
       - name: Check for mod API changes
@@ -145,24 +144,6 @@ jobs:
           VITE_LAUNCHER_ENABLED: "true"
         run: pnpm build
 
-      - name: Deploy frontend
-        run: |
-          rm -rf "${WWW_DIR:?}"/*
-          cp -r dist/public/* "$WWW_DIR/"
-
-      - name: Deploy backend
-        run: |
-          rm -rf "${APP_DIR:?}/dist"
-          cp -r dist "$APP_DIR/dist"
-          cp package.json "$APP_DIR/package.json"
-          rm -rf "${APP_DIR:?}/node_modules"
-          cp -r node_modules "$APP_DIR/node_modules"
-          mkdir -p "$APP_DIR/packages/server"
-          rm -rf "${APP_DIR:?}/packages/server/node_modules"
-          cp -r packages/server/node_modules "$APP_DIR/packages/server/node_modules"
-          mkdir -p "$APP_DIR/docker/db"
-          cp docker/db/claude-readonly-role.sql docker/db/sync-readonly-grants.sh "$APP_DIR/docker/db/"
-
       - name: Migrate database
         if: ${{ github.event.inputs.reset_db != 'true' }}
         run: |
@@ -198,6 +179,27 @@ jobs:
             bash docker/db/sync-readonly-grants.sh
           '
 
+      - name: Register slash commands
+        run: |
+          pnpm exec infisical run --projectId="$INFISICAL_PROJECT_ID" --env=staging --command '
+            export DB_HOST="$DEPLOY_DB_HOST"
+            export DB_PORT="$DEPLOY_DB_PORT"
+            pnpm deploy-commands
+          '
+
+      - name: Deploy backend
+        run: |
+          rm -rf "${APP_DIR:?}/dist"
+          cp -r dist "$APP_DIR/dist"
+          cp package.json "$APP_DIR/package.json"
+          rm -rf "${APP_DIR:?}/node_modules"
+          cp -r node_modules "$APP_DIR/node_modules"
+          mkdir -p "$APP_DIR/packages/server"
+          rm -rf "${APP_DIR:?}/packages/server/node_modules"
+          cp -r packages/server/node_modules "$APP_DIR/packages/server/node_modules"
+          mkdir -p "$APP_DIR/docker/db"
+          cp docker/db/claude-readonly-role.sql docker/db/sync-readonly-grants.sh "$APP_DIR/docker/db/"
+
       - name: Sync runtime .env from Infisical
         run: |
           pnpm exec infisical export --projectId="$INFISICAL_PROJECT_ID" --env=staging --format=dotenv > "$APP_DIR/.env"
@@ -208,8 +210,13 @@ jobs:
         run: |
           rm -f "$APP_DIR/.maintenance"
           chown -R "$DEPLOY_OWNER" "$APP_DIR"
-          chown -R "$DEPLOY_OWNER" "$WWW_DIR"
           touch "$APP_DIR/.restart-trigger"
+
+      - name: Deploy frontend
+        run: |
+          rm -rf "${WWW_DIR:?}"/*
+          cp -r dist/public/* "$WWW_DIR/"
+          chown -R "$DEPLOY_OWNER" "$WWW_DIR"
 
       - name: Check if @createrington/api-types version changed
         id: api-types-check
