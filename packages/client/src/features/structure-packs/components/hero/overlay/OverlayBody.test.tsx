@@ -18,6 +18,7 @@ function entry(id: number, name: string, weight: number): PoolEntry {
       enabled: true,
       isActive: false,
       lastActivatedAt: null,
+      installedFiles: null,
       deletedAt: null,
       createdAt: "2026-11-01T12:00:00.000Z",
       updatedAt: "2026-11-01T12:00:00.000Z",

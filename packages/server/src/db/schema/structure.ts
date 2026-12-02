@@ -23,6 +23,10 @@ export const structurePack = pgTable(
     enabled: boolean("enabled").notNull().default(true),
     isActive: boolean("is_active").notNull().default(false),
     lastActivatedAt: timestamp("last_activated_at", { withTimezone: true }),
+    // Mod file names the rotation copied into the server's mods folder while
+    // this pack is active, so rotating it out deletes only those. Null when
+    // the pack is inactive.
+    installedFiles: text("installed_files").array(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
