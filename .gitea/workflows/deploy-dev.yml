@@ -179,6 +179,14 @@ jobs:
             bash docker/db/sync-readonly-grants.sh
           '
 
+      - name: Register slash commands
+        run: |
+          pnpm exec infisical run --projectId="$INFISICAL_PROJECT_ID" --env=staging --command '
+            export DB_HOST="$DEPLOY_DB_HOST"
+            export DB_PORT="$DEPLOY_DB_PORT"
+            pnpm deploy-commands
+          '
+
       - name: Deploy backend
         run: |
           rm -rf "${APP_DIR:?}/dist"
@@ -197,14 +205,6 @@ jobs:
           pnpm exec infisical export --projectId="$INFISICAL_PROJECT_ID" --env=staging --format=dotenv > "$APP_DIR/.env"
           echo "APP_VERSION=$APP_VERSION" >> "$APP_DIR/.env"
           chmod 600 "$APP_DIR/.env"
-
-      - name: Register slash commands
-        run: |
-          pnpm exec infisical run --projectId="$INFISICAL_PROJECT_ID" --env=staging --command '
-            export DB_HOST="$DEPLOY_DB_HOST"
-            export DB_PORT="$DEPLOY_DB_PORT"
-            pnpm deploy-commands
-          '
 
       - name: Fix permissions and trigger restart
         run: |
