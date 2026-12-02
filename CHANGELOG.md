@@ -1,3 +1,62 @@
+## v1.84.1 (2026-12-02)
+
+### @createrington/server (1.84.0 → 1.84.1)
+- [security] Stop the Discord entity scrape when two roles or channels map to the same key, instead of silently rebinding one. Action needed: rename one of the two prod roles named "new role", or the prod deploy fails
+- [security] Stop one FAQ regex pattern from freezing the app on a Discord message; patterns now run on RE2, which has no lookarounds or backreferences. Action needed: rewrite any FAQ regex entry that uses them, it is skipped until then
+- [security] Remove the unused public `servers.list`, `servers.get` and `players.get` procedures, which exposed the Minecraft host's IP and player locations
+- [security] Rate limit the donation checkout, cancel, reactivate and subscription calls per user, the public command list per IP, and the avatar route on its own
+- [security] Snap requested avatar sizes up to 8, 16, 32, 64, 128, 256 or 512 pixels
+- [security] Require a trusted origin on `POST /api/messages`
+- [security] Stop a burst of socket connections from one IP getting past the per-IP connection cap
+- [security] Escape markdown and masked links in train names and usernames in the train crash notification
+- [security] Stop granting new database tables to the `claude_readonly` role before the deploy's grant sync has run, and fail the deploy when that sync fails
+- [fix] Fix a player ending up with two monthly subscriptions, both billed every month, after paying checkouts opened in two tabs
+- [fix] Fix players shown offline on the website, and skipped by vote rewards, for a whole session after rejoining from a missed leave
+- [fix] Fix a session whose leave was missed being recorded as lasting until the player's next join
+- [fix] Fix a player's playtime totals disappearing after an admin moves them to another Minecraft account (earlier moves are not repaired)
+- [fix] Fix a double-clicked Unban or Remove strike, or one racing the expiry sweep, applying twice with duplicate audit entries and notifications
+- [fix] Fix an expired ban showing as lifted while the player stayed banned in game when the in-game pardon failed; the next sweep now retries it
+- [fix] Fix an older ban expiring under a newer active one pardoning the player in game
+- [fix] Fix structure-pack rotation deleting library jars the main modpack also ships, and leaving jars of mods removed from the live pack installed
+- [fix] Fix an interrupted mod download leaving a truncated jar in the structure-pack cache that the next rotation installed on the server
+- [fix] Fix a gallery rejection or withdrawal overwriting a submission that was approved at the same moment and deleting its image
+- [fix] Fix the public gallery dating and ordering screenshots by approval instead of submission; `public.gallery.list` returns `submittedAt` in place of `publishedAt`
+- [fix] Fix train crash notifications not being sent for a train with many passengers or a blank name
+- [fix] Fix bans, account deletions, inactivity removals, demotes and supporter roles silently skipping the Discord step when Discord was unreachable or another guild was cached
+- [fix] Fix the in-game top-1 rank staying with a former holder who left the Discord server or lost the role
+- [fix] Fix failed object storage deletions of gallery and top-role images being reported as successful
+- [fix] Fix a slash command disappearing from Discord, with the deploy still green, when its module failed to load
+- [fix] Fix a deploy that fails at the build, migration or command registration leaving production half-updated with new commands or a new frontend
+- [fix] Fix the app keeping running half-started when a required service fails to start; it now exits and restarts
+- [fix] Fix the dev deployment importing production's player stats into the dev database
+- [fix] Fix a planning item delete possibly leaving no audit log entry
+- [change] Refuse adding or removing mods on the active structure pack; clear or rotate it first
+- [change] Shorten the labels of Discord buttons (waitlist, tickets, links, command guide); messages already posted keep the old labels until they are re-sent
+- [remove] Remove the unused admin `balance.get`, `balance.bulkAdjust`, `strikes.list`, `bans.list` and `playtime` procedures
+- [chore] Generate `string[]` types for text array columns in the DB codegen, and fail clearly on enum array columns
+- [chore] Clear every `pnpm audit` finding by bumping engine.io, ws, cross-spawn, glob, minimatch and tar, ignoring only the tar advisories that need tar 8
+- [chore] Run the unit tests in CI on the hetzner runner
+
+### @createrington/client (0.2.104 → 0.2.105)
+- [add] Add DaCrazyRaccoon and Voidversa to the team page, with a cookie-hunting raccoon and a fall through void portals on hover
+- [change] Restyle toasts as block panels that match the buttons, with a close button on every toast
+- [change] Shorten button labels and other interface strings across the site, such as a bare "Delete" or "Add" under a heading that already names the item
+- [change] Show the server's verdict on a FAQ regex pattern in the FAQ dialog, naming the syntax it does not support
+- [change] Hide Add and Remove on the mods of the live structure pack
+- [fix] Fix saving a modpack's settings in the workshop admin switching its server-pack guard back off
+- [fix] Fix approving a gallery submission paying a reward after the dialog showed the author's weekly cap as reached
+- [fix] Fix the SSO consent screen not listing that an app receives the player's owner status
+- [fix] Fix admin pages showing a second Add button in their empty state and too much space between button icons and text
+- [chore] Bump react-router to 8.5.3, which clears its audit advisories
+- [chore] Link `@formkit/auto-animate` to the client's React, so a filtered server install no longer breaks the workshop page in tests and builds
+
+### @createrington/shared (1.19.3 → 1.19.4)
+- [add] Add `SSO_SCOPES`, `SsoScope` and `SsoSharedData` to `@createrington/shared/auth`, the scope list the server and the consent screen share
+- [refactor] Turn `AuthRole` from an enum into a string union with an `AUTH_ROLES` list; use `"admin"` where code wrote `AuthRole.ADMIN`
+
+### @createrington/api-types (0.12.2 → 0.13.0)
+- [change] Publish `AuthRole` as a string union instead of an enum; the sandbox and panel do not use it and need no change
+
 ## v1.84.0 (2026-11-28)
 
 ### @createrington/server (1.83.3 → 1.84.0)
