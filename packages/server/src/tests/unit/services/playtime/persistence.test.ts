@@ -75,6 +75,70 @@ describe("PlaytimePersistence", () => {
     return { service, writer, persistence };
   }
 
+  async function joinedAndStored(
+    service: PlaytimeService,
+    writer: ReturnType<typeof makeWriter>,
+    persistence: PlaytimePersistence,
+  ) {
+    writer.startSession.mockResolvedValue({
+      sessionId: 42,
+      discordId: "discord-steve",
+    });
+    service.handlePlayerJoinFromMod({
+      uuid: STEVE,
+      username: "steve",
+      playTimeTicks: ticks(1000),
+    });
+    await persistence.flush(1000);
+  }
+
+  it("stores the end of a missed leave before the start of the rejoin that closed it", async () => {
+    const { service, writer, persistence } = startedService();
+    await joinedAndStored(service, writer, persistence);
+    let finishEnd: () => void = () => {};
+    writer.endSession.mockImplementation(
+      () => new Promise<void>((resolve) => (finishEnd = resolve)),
+    );
+    writer.startSession.mockResolvedValue({
+      sessionId: 43,
+      discordId: "discord-steve",
+    });
+
+    vi.setSystemTime(new Date(T0.getTime() + 60_000));
+    service.handlePlayerJoinFromMod({
+      uuid: STEVE,
+      username: "steve",
+      playTimeTicks: ticks(1060),
+    });
+
+    await vi.waitFor(() => expect(writer.endSession).toHaveBeenCalledOnce());
+    expect(writer.startSession).toHaveBeenCalledOnce();
+
+    finishEnd();
+    await persistence.flush(1000);
+
+    expect(writer.startSession).toHaveBeenCalledTimes(2);
+    expect(sessionOf(service, STEVE)?.sessionId).toBe(43);
+    service.shutdown();
+  });
+
+  it("retries a failed session end once", async () => {
+    const { service, writer, persistence } = startedService();
+    await joinedAndStored(service, writer, persistence);
+    writer.endSession
+      .mockRejectedValueOnce(new Error("connection lost"))
+      .mockResolvedValue(undefined);
+    const aggregated = vi.fn();
+    service.on("sessionAggregated", aggregated);
+
+    service.handlePlayerLeaveFromMod({ uuid: STEVE, username: "steve" });
+    await persistence.flush(1000);
+
+    expect(writer.endSession).toHaveBeenCalledTimes(2);
+    expect(aggregated).toHaveBeenCalledOnce();
+    service.shutdown();
+  });
+
   it("hands the stored session id back and completes the waitlist step", async () => {
     const { service, writer, persistence } = startedService();
     writer.startSession.mockResolvedValue({
