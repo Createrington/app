@@ -1,21 +1,28 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { findWithMods, getFilesDependencies, resolveDependencies } = vi.hoisted(
-  () => ({
-    findWithMods: vi.fn(),
-    getFilesDependencies: vi.fn(),
-    resolveDependencies: vi.fn(),
-  }),
-);
+const {
+  findWithMods,
+  findPack,
+  packMod,
+  getFilesDependencies,
+  resolveDependencies,
+} = vi.hoisted(() => ({
+  findWithMods: vi.fn(),
+  findPack: vi.fn(),
+  packMod: { find: vi.fn(), createAndReturn: vi.fn(), delete: vi.fn() },
+  getFilesDependencies: vi.fn(),
+  resolveDependencies: vi.fn(),
+}));
 
 vi.mock("@/db", () => ({
-  Q: { structure: { pack: { findWithMods } } },
+  Q: { structure: { pack: { findWithMods, find: findPack, mod: packMod } } },
   db: {},
 }));
 vi.mock("@/services/curseforge/files", () => ({ getFilesDependencies }));
 vi.mock("@/services/curseforge/mods", () => ({ resolveDependencies }));
 
 import { structurePackService } from "@/services/structure-pack/structure-pack.service";
+import { BadRequestError } from "@/errors";
 
 const REQUIRED = 3;
 const OPTIONAL = 2;
@@ -121,5 +128,41 @@ describe("structurePackService.checkDeleteDependencies", () => {
       dependents: [{ modName: "Target", relationType: REQUIRED }],
     });
     expect(resolveDependencies).not.toHaveBeenCalled();
+  });
+});
+
+describe("structurePackService mod changes", () => {
+  const MOD_DATA = {
+    curseforgeModId: 500,
+    curseforgeFileId: 5000,
+    fileName: "castle.jar",
+    modName: "Castle",
+  };
+
+  it("refuses to add or remove mods while the pack is live", async () => {
+    findPack.mockResolvedValue({ id: 7, isActive: true, deletedAt: null });
+
+    await expect(
+      structurePackService.addMod(7, MOD_DATA),
+    ).rejects.toBeInstanceOf(BadRequestError);
+    await expect(
+      structurePackService.removeMod(7, TARGET.id),
+    ).rejects.toBeInstanceOf(BadRequestError);
+    expect(packMod.createAndReturn).not.toHaveBeenCalled();
+    expect(packMod.delete).not.toHaveBeenCalled();
+  });
+
+  it("adds and removes mods of an inactive pack", async () => {
+    findPack.mockResolvedValue({ id: 7, isActive: false, deletedAt: null });
+    packMod.find.mockResolvedValue({ id: TARGET.id, packId: 7 });
+
+    await structurePackService.addMod(7, MOD_DATA);
+    await structurePackService.removeMod(7, TARGET.id);
+
+    expect(packMod.createAndReturn).toHaveBeenCalledWith({
+      ...MOD_DATA,
+      packId: 7,
+    });
+    expect(packMod.delete).toHaveBeenCalledWith({ id: TARGET.id });
   });
 });
