@@ -402,6 +402,104 @@ describe("PlaytimeRepository (integration)", () => {
     expect(summary.totalSessions).toBe(1);
   });
 
+  it("closes an orphan at the next join at its last observation and counts it", async () => {
+    const orphanId = (await playtimeRepo.startSession({
+      uuid: STEVE,
+      username: "steve",
+      serverId,
+      sessionStart: T0,
+      playTimeTicks: ticks(1000),
+    }))!.sessionId;
+    await playtimeRepo.progressSession({
+      sessionId: orphanId,
+      uuid: STEVE,
+      username: "steve",
+      serverId,
+      previousPlayTicks: ticks(1000),
+      credit: {
+        periodStart: T0,
+        periodEnd: at(600),
+        seconds: 600,
+        playTimeTicks: ticks(1600),
+      },
+    });
+
+    const threeDaysLater = at(3 * 24 * 60 * 60);
+    await playtimeRepo.startSession({
+      uuid: STEVE,
+      username: "steve",
+      serverId,
+      sessionStart: threeDaysLater,
+      playTimeTicks: ticks(1700),
+    });
+
+    const orphan = await Q.player.session.get({ id: orphanId });
+    expect(orphan.sessionEnd).toEqual(at(600));
+    const summary = await Q.player.playtime.summary.get({
+      playerMinecraftUuid: STEVE,
+      serverId,
+    });
+    expect(summary.totalSeconds).toBe(600n);
+    expect(summary.totalSessions).toBe(1);
+  });
+
+  it("keeps the player online when the end of an older session lands after the next start", async () => {
+    const first = (await playtimeRepo.startSession({
+      uuid: STEVE,
+      username: "steve",
+      serverId,
+      sessionStart: T0,
+      playTimeTicks: ticks(1000),
+    }))!.sessionId;
+    await playtimeRepo.startSession({
+      uuid: STEVE,
+      username: "steve",
+      serverId,
+      sessionStart: at(120),
+      playTimeTicks: ticks(1120),
+    });
+
+    await playtimeRepo.endSession({
+      sessionId: first,
+      uuid: STEVE,
+      username: "steve",
+      serverId,
+      sessionStart: T0,
+      sessionEnd: at(60),
+      secondsPlayed: 60,
+      playTimeTicks: ticks(1060),
+    });
+
+    const player = await Q.player.get({ minecraftUuid: STEVE });
+    expect(player.online).toBe(true);
+    expect(player.currentServerId).toBe(serverId);
+  });
+
+  it("marks the player offline once their last session ends", async () => {
+    const sessionId = (await playtimeRepo.startSession({
+      uuid: STEVE,
+      username: "steve",
+      serverId,
+      sessionStart: T0,
+      playTimeTicks: ticks(1000),
+    }))!.sessionId;
+
+    await playtimeRepo.endSession({
+      sessionId,
+      uuid: STEVE,
+      username: "steve",
+      serverId,
+      sessionStart: T0,
+      sessionEnd: at(60),
+      secondsPlayed: 60,
+      playTimeTicks: ticks(1060),
+    });
+
+    const player = await Q.player.get({ minecraftUuid: STEVE });
+    expect(player.online).toBe(false);
+    expect(player.currentServerId).toBeNull();
+  });
+
   it("closes a legacy row (no ticks, no last_seen_at) with wall-clock credit", async () => {
     const created = await Q.player.session.createAndReturn({
       playerMinecraftUuid: STEVE,
