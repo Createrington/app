@@ -46,7 +46,7 @@ const MATCH_MODE_COPY: Record<
     label: "Pattern (Regex)",
     placeholder: "how.*(register|sign up)",
     description:
-      "A regular expression pattern (case-insensitive). Use this for advanced matching.",
+      "A regular expression pattern (case-insensitive). Lookarounds and backreferences are not supported.",
   },
 };
 
@@ -101,15 +101,6 @@ export function FaqEntryDialog({
       return;
     }
 
-    if (draft.matchMode === "regex") {
-      try {
-        new RegExp(pattern, "i");
-      } catch {
-        toast.error("Invalid regex pattern");
-        return;
-      }
-    }
-
     const input = { ...draft, title, pattern, response };
     if (isEdit) {
       updateEntry.mutate({ id: entry.id, ...input });
@@ -126,7 +117,7 @@ export function FaqEntryDialog({
       onClose={onClose}
       title={isEdit ? "Edit FAQ Entry" : "Create FAQ Entry"}
       onConfirm={handleSubmit}
-      confirmLabel={isEdit ? "Save Changes" : "Create"}
+      confirmLabel={isEdit ? "Save" : "Create"}
       loading={createEntry.isPending || updateEntry.isPending}
       contentClassName="sm:max-w-lg"
       asForm

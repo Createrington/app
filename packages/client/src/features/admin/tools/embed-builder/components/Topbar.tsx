@@ -215,7 +215,7 @@ export function Topbar({ builder, onOpenPresets }: TopbarProps) {
             className="ml-1"
             aria-label={saveLabel}
           >
-            <Save className="size-4 @xl:mr-1.5" />
+            <Save className="size-4" />
             <span className="hidden @xl:inline">{saveLabel}</span>
           </Button>
           <Button
@@ -224,7 +224,7 @@ export function Topbar({ builder, onOpenPresets }: TopbarProps) {
             className="bg-primary text-primary-foreground hover:bg-primary/90"
             aria-label="Send"
           >
-            <Send className="size-4 @xl:mr-1.5" />
+            <Send className="size-4" />
             <span className="hidden @xl:inline">Send</span>
           </Button>
         </div>

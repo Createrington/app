@@ -13,7 +13,7 @@ export function LoginPrompt() {
       icon={LogIn}
       title="Login required"
       badge="401"
-      description="You need to be logged in to access this page."
+      description="Log in to see this page."
       actions={[
         {
           icon: DiscordIcon,
@@ -23,14 +23,14 @@ export function LoginPrompt() {
         },
         {
           icon: ArrowLeft,
-          label: "Go back",
-          description: "Return to the previous page",
+          label: "Back",
+          description: "Previous page",
           onClick: () => void navigate(-1),
         },
         {
           icon: Home,
           label: "Home",
-          description: "Go to the homepage",
+          description: "Homepage",
           onClick: () => void navigate("/"),
         },
       ]}

@@ -55,7 +55,7 @@ describe("AdminTools", () => {
   it("searches tool titles and descriptions", async () => {
     const { user } = renderTools();
 
-    await user.type(screen.getByPlaceholderText("Search tools..."), "discord");
+    await user.type(screen.getByPlaceholderText("Search..."), "discord");
 
     expect(toolTitles()).toEqual([
       "Embed Builder",
@@ -69,7 +69,7 @@ describe("AdminTools", () => {
   it("says when no tool matches the search", async () => {
     const { user } = renderTools();
 
-    await user.type(screen.getByPlaceholderText("Search tools..."), "zzz");
+    await user.type(screen.getByPlaceholderText("Search..."), "zzz");
 
     expect(screen.getByText("No tools match “zzz”.")).toBeTruthy();
   });

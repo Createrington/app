@@ -6,7 +6,7 @@ import { ADMIN, renderWith } from "@/test/render";
 
 function confirmButton() {
   return screen.getByRole<HTMLButtonElement>("button", {
-    name: "Unban Player",
+    name: "Unban",
   });
 }
 
@@ -20,10 +20,7 @@ describe("UnbanModal", () => {
 
     expect(screen.getByText("#4")).toBeTruthy();
     expect(confirmButton().disabled).toBe(true);
-    await user.type(
-      screen.getByLabelText("Reason for Unbanning"),
-      " appeal accepted ",
-    );
+    await user.type(screen.getByLabelText("Reason"), " appeal accepted ");
     await user.click(confirmButton());
 
     expect(await screen.findByText("Ban lifted")).toBeTruthy();
@@ -42,7 +39,7 @@ describe("UnbanModal", () => {
       user: ADMIN,
     });
 
-    await user.type(screen.getByLabelText("Reason for Unbanning"), "appeal");
+    await user.type(screen.getByLabelText("Reason"), "appeal");
     await user.click(confirmButton());
 
     expect(await screen.findByText("Failed to unban player")).toBeTruthy();

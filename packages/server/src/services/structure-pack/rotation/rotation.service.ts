@@ -39,16 +39,20 @@ interface WeighedPool {
   boostIds: number[];
 }
 
+function ownedFileNames(pack: StructurePackWithMods): string[] {
+  return pack.installedFiles ?? pack.mods.map((mod) => mod.fileName);
+}
+
 async function removePackMods(
   pack: StructurePackWithMods,
   keepFileNames: ReadonlySet<string> = new Set(),
 ): Promise<void> {
-  for (const mod of pack.mods) {
-    if (keepFileNames.has(mod.fileName)) continue;
-    const modPath = `${MODS_DIR}/${mod.fileName}`;
+  for (const fileName of ownedFileNames(pack)) {
+    if (keepFileNames.has(fileName)) continue;
+    const modPath = `${MODS_DIR}/${fileName}`;
     if (await fileExists(modPath)) {
       await deleteFile(modPath);
-      logger.info(`Removed mod file: ${mod.fileName}`);
+      logger.info(`Removed mod file: ${fileName}`);
     }
   }
 }
@@ -62,7 +66,7 @@ async function installPackMods(pack: StructurePackWithMods): Promise<string[]> {
         logger.info(`Mod already in mods dir: ${mod.fileName}`);
         continue;
       }
-      copied.push(modPath);
+      copied.push(mod.fileName);
       await copyFileToServer(getCachePath(mod.fileName), modPath);
       logger.info(`Installed mod file: ${mod.fileName}`);
     }
@@ -85,8 +89,9 @@ async function restorePackMods(pack: StructurePackWithMods): Promise<void> {
   }
 }
 
-async function removeCopiedFiles(paths: string[]): Promise<void> {
-  for (const modPath of paths) {
+async function removeCopiedFiles(fileNames: string[]): Promise<void> {
+  for (const fileName of fileNames) {
+    const modPath = `${MODS_DIR}/${fileName}`;
     try {
       if (await fileExists(modPath)) await deleteFile(modPath);
     } catch (error) {
@@ -118,6 +123,10 @@ async function removeCopiedFiles(paths: string[]): Promise<void> {
  *   works); disabling refunds all open boosts
  * - A boost whose buyer has since been deleted is dropped without a refund wherever a
  *   refund would be due
+ *
+ * - Deletes on rotate-out and clear only the mod files the rotation itself copied in
+ *   (`installedFiles` on the active pack), so a jar that was already in the mods folder,
+ *   such as a library the main modpack ships, stays
  *
  * NOTE: File operations (mod installs/removals) are skipped when `isFileOpsAllowed()` returns
  * false; the rotation is still recorded in the database in that case.
@@ -294,28 +303,32 @@ export class StructurePackRotationService {
       `Rotation: ${activePack?.name ?? "(none)"} → ${incomingPack.name} (weights: ${JSON.stringify(weights)})`,
     );
 
-    const fileFailure = await this.swapModFiles(activePack, incomingPack);
-    if (fileFailure !== null) {
+    const swap = await this.swapModFiles(activePack, incomingPack);
+    if (!swap.ok) {
       await this.recordRotation(
         activePack?.id ?? null,
         selectedPackId,
         false,
-        fileFailure,
+        swap.reason,
       );
       this.scheduleNextRotation(rotationConfig);
-      return `Rotation failed: ${fileFailure}`;
+      return `Rotation failed: ${swap.reason}`;
     }
 
     await db.inTransaction(async (tx) => {
       if (activePack) {
         await tx.structure.pack.update(
           { id: activePack.id },
-          { isActive: false },
+          { isActive: false, installedFiles: null },
         );
       }
       await tx.structure.pack.update(
         { id: selectedPackId },
-        { isActive: true, lastActivatedAt: new Date() },
+        {
+          isActive: true,
+          lastActivatedAt: new Date(),
+          installedFiles: swap.installedFiles,
+        },
       );
       await this.settleBoosts(tx, eligible, selectedPackId, boostIds);
     });
@@ -338,33 +351,40 @@ export class StructurePackRotationService {
   private async swapModFiles(
     outgoing: StructurePackWithMods | null,
     incoming: StructurePackWithMods,
-  ): Promise<string | null> {
+  ): Promise<
+    { ok: true; installedFiles: string[] } | { ok: false; reason: string }
+  > {
     if (!isFileOpsAllowed()) {
       logger.info(
         "File ops not available, rotation recorded without file changes",
       );
-      return null;
+      return { ok: true, installedFiles: [] };
     }
     try {
       await ensureModsCached(incoming.mods);
       const installed = await installPackMods(incoming);
+      const incomingFileNames = new Set(
+        incoming.mods.map((mod) => mod.fileName),
+      );
+      const inherited = outgoing
+        ? ownedFileNames(outgoing).filter((fileName) =>
+            incomingFileNames.has(fileName),
+          )
+        : [];
       if (outgoing) {
         try {
-          await removePackMods(
-            outgoing,
-            new Set(incoming.mods.map((mod) => mod.fileName)),
-          );
+          await removePackMods(outgoing, incomingFileNames);
         } catch (error) {
           await removeCopiedFiles(installed);
           await restorePackMods(outgoing);
           throw error;
         }
       }
-      return null;
+      return { ok: true, installedFiles: [...installed, ...inherited] };
     } catch (error) {
       const reason = errorMessage(error);
       logger.error(`Rotation file operations failed: ${reason}`);
-      return reason;
+      return { ok: false, reason };
     }
   }
 
@@ -547,7 +567,8 @@ export class StructurePackRotationService {
 
   /**
    * Clears the current rotation by deactivating the active pack and removing
-   * its mod files from the server. Open boosts are kept for the next draw.
+   * the mod files the rotation installed for it. Open boosts are kept for the
+   * next draw.
    *
    * This is a manual admin action: it does not record a rotation history entry
    * since there is no incoming pack.
@@ -566,7 +587,10 @@ export class StructurePackRotationService {
       );
     }
 
-    await Q.structure.pack.update({ id: activePack.id }, { isActive: false });
+    await Q.structure.pack.update(
+      { id: activePack.id },
+      { isActive: false, installedFiles: null },
+    );
 
     logger.info(`Rotation cleared: deactivated pack "${activePack.name}"`);
   }

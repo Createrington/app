@@ -70,7 +70,7 @@ async function serialize(rows: GallerySubmission[]) {
         width: row.width,
         height: row.height,
         images,
-        publishedAt: row.reviewedAt,
+        submittedAt: row.createdAt,
         author: credit(row.playerMinecraftUuid),
         credits: credits
           .filter((entry) => entry.submissionId === row.id)
@@ -90,7 +90,8 @@ export const publicGalleryRouter = router({
   list: galleryProcedure
     .use(galleryReadLimit)
     .meta({
-      description: "List published gallery screenshots, newest approval first",
+      description:
+        "List published gallery screenshots, newest submission first",
     })
     .input(z.object(paginationInput({ defaultLimit: 24, maxLimit: 48 })))
     .query(async ({ input }) => {
@@ -98,7 +99,7 @@ export const publicGalleryRouter = router({
         Q.gallery.submission,
         publishedFilters,
         input,
-        { orderBy: "reviewedAt", orderDirection: "desc" },
+        { orderBy: "createdAt", orderDirection: "desc" },
       );
 
       return { items: await serialize(rows), pagination };

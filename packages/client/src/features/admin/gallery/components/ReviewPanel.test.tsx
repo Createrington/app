@@ -127,16 +127,12 @@ describe("ReviewPanel", () => {
     const reward = screen.getByLabelText("Reward");
     await user.clear(reward);
     await user.type(reward, "100");
-    await user.click(
-      screen.getByRole("button", { name: "Approve and publish" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Approve" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(
       within(dialog).getByText(/\$100 will be paid to Steve\./),
     ).toBeTruthy();
-    await user.click(
-      within(dialog).getByRole("button", { name: "Approve and publish" }),
-    );
+    await user.click(within(dialog).getByRole("button", { name: "Approve" }));
 
     expect(
       await screen.findByText("Approved. $100 paid to Steve"),
@@ -158,12 +154,10 @@ describe("ReviewPanel", () => {
     });
 
     await user.clear(screen.getByLabelText("Caption"));
-    await user.click(
-      screen.getByRole("button", { name: "Approve and publish" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Approve" }));
     await user.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", {
-        name: "Approve and publish",
+        name: "Approve",
       }),
     );
 
@@ -180,9 +174,10 @@ describe("ReviewPanel", () => {
     await user.clear(reward);
     await user.type(reward, "-5");
 
-    expect(
-      screen.getByRole("button", { name: "Approve and publish" }),
-    ).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Approve" })).toHaveProperty(
+      "disabled",
+      true,
+    );
   });
 
   it("locks the reward at zero once the weekly cap is reached", async () => {
@@ -190,7 +185,7 @@ describe("ReviewPanel", () => {
       ...DETAIL,
       reward: { ...DETAIL.reward, weeklyUsed: 3, capReached: true },
     };
-    const { user } = renderPanel(capped, {
+    const { user, backend } = renderPanel(capped, {
       "admin.gallery.approve": approved(0, true),
     });
 
@@ -199,12 +194,10 @@ describe("ReviewPanel", () => {
     expect(reward).toHaveProperty("disabled", true);
     expect(screen.getByText(/Weekly cap reached: 3 of 3/)).toBeTruthy();
 
-    await user.click(
-      screen.getByRole("button", { name: "Approve and publish" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Approve" }));
     await user.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", {
-        name: "Approve and publish",
+        name: "Approve",
       }),
     );
 
@@ -213,6 +206,9 @@ describe("ReviewPanel", () => {
         "Approved. The weekly cap is reached, so no reward was paid",
       ),
     ).toBeTruthy();
+    expect(backend.inputsOf("admin.gallery.approve")).toEqual([
+      expect.objectContaining({ rewardAmount: 0 }),
+    ]);
   });
 
   it("rejects with the trimmed note", async () => {
@@ -254,13 +250,9 @@ describe("ReviewPanel", () => {
       "admin.gallery.approve": fails("CONFLICT", "Already reviewed"),
     });
 
-    await user.click(
-      screen.getByRole("button", { name: "Approve and publish" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Approve" }));
     const dialog = await screen.findByRole("alertdialog");
-    await user.click(
-      within(dialog).getByRole("button", { name: "Approve and publish" }),
-    );
+    await user.click(within(dialog).getByRole("button", { name: "Approve" }));
 
     expect(await screen.findByText("Already reviewed")).toBeTruthy();
     expect(screen.getByRole("alertdialog")).toBeTruthy();

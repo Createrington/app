@@ -49,7 +49,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       window.location.href = data.url;
     } catch (error) {
-      toast.error("Could not start login. Please try again.");
+      toast.error("Could not start login");
       if (import.meta.env.DEV) console.error("Login error:", error);
     }
   }, []);
@@ -111,7 +111,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       await api.post("api/auth/logout-all");
     } catch (error) {
-      toast.error("Could not log out of all sessions. Please try again.");
+      toast.error("Could not log out everywhere");
       throw error;
     }
     clearSession();

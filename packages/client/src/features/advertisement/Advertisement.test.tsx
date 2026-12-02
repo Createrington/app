@@ -22,9 +22,7 @@ describe("Advertisement", () => {
     });
     const { user } = renderWith(<Advertisement />);
 
-    await user.click(
-      screen.getByRole("button", { name: "Download as PNG (1080x1080)" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Download" }));
 
     await waitFor(() => expect(clicked).toHaveLength(1));
     expect(vi.mocked(toPng).mock.calls[0][1]).toEqual({
@@ -43,9 +41,7 @@ describe("Advertisement", () => {
       .mockImplementation(() => undefined);
     const { user } = renderWith(<Advertisement />);
 
-    await user.click(
-      screen.getByRole("button", { name: "Download as PNG (1080x1080)" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Download" }));
 
     expect(await screen.findByText("Could not render the image")).toBeTruthy();
     expect(click).not.toHaveBeenCalled();

@@ -48,9 +48,8 @@ export function DeletePromptModal({
       description={
         prompt && (
           <>
-            Are you sure you want to delete{" "}
-            <span className="font-semibold">"{prompt.question}"</span>? Its
-            Discord announcement is removed too. This action cannot be undone.
+            Delete <span className="font-semibold">"{prompt.question}"</span>?
+            Its Discord announcement is removed too. This cannot be undone.
           </>
         )
       }

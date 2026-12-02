@@ -166,7 +166,7 @@ describe("EmbedBuilder", () => {
     const dialog = await screen.findByRole("dialog", {
       name: "Save as new preset",
     });
-    const confirm = within(dialog).getByRole("button", { name: "Save preset" });
+    const confirm = within(dialog).getByRole("button", { name: "Save" });
     expect(confirm).toHaveProperty("disabled", true);
     await user.type(
       within(dialog).getByRole("textbox", { name: "Preset name" }),
@@ -224,9 +224,7 @@ describe("EmbedBuilder", () => {
       within(dialog).getByRole("combobox", { name: "Category" }),
     );
     await user.click(await screen.findByRole("option", { name: "Info" }));
-    await user.click(
-      within(dialog).getByRole("button", { name: "Save preset" }),
-    );
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
 
     await screen.findByText('Preset "Welcome" created');
     expect(backend.inputsOf("admin.embeds.presets.categories.create")).toEqual(
@@ -302,7 +300,7 @@ describe("EmbedBuilder", () => {
     await user.click(screen.getByRole("button", { name: "Send" }));
     const dialog = await screen.findByRole("dialog", { name: "Send embed" });
     await user.click(
-      await within(dialog).findByRole("button", { name: "Update All Linked" }),
+      await within(dialog).findByRole("button", { name: "Update linked" }),
     );
 
     expect(await screen.findByText("Updated 1 linked message")).toBeTruthy();
@@ -332,7 +330,7 @@ describe("EmbedBuilder", () => {
     );
     await user.click(
       within(dialog).getByRole("checkbox", {
-        name: "Link message to preset (for future updates)",
+        name: "Link to preset for future updates",
       }),
     );
     await user.click(within(dialog).getByRole("button", { name: "Send" }));
@@ -373,7 +371,7 @@ describe("EmbedBuilder", () => {
       "value",
       "Mine",
     );
-    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+    await user.click(screen.getByRole("button", { name: "Discard" }));
 
     expect(
       await screen.findByText("Embed imported from clipboard"),

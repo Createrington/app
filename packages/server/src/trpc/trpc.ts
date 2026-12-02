@@ -7,7 +7,7 @@ import {
   mapDomainError,
   trpcError,
 } from "@/trpc/utils";
-import { AuthRole } from "@createrington/shared/auth";
+
 import { adminStatusService } from "@/services/auth/admin-status/admin-status.service";
 import { httpLogger, colorDuration } from "@/http-logger";
 import config from "@/config";
@@ -72,7 +72,7 @@ const isAuthenticated = middleware(async ({ ctx, next }) => {
     throw trpcError.unauthorized("Authentication required");
   }
 
-  if (ctx.user.role === AuthRole.UNVERIFIED) {
+  if (ctx.user.role === "unverified") {
     throw trpcError.forbidden("Account verification required");
   }
 

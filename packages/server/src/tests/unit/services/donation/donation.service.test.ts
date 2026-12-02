@@ -338,10 +338,16 @@ describe("DonationService.restoreSupporterRole", () => {
 
 type StripeStub = {
   subscriptions?: { retrieve?: unknown; update?: unknown; cancel?: unknown };
-  checkout?: { sessions: { create: unknown } };
+  checkout?: {
+    sessions: { create: unknown; list?: unknown; expire?: unknown };
+  };
 };
 
-type StubSubscription = { status: string; cancel_at_period_end?: boolean };
+type StubSubscription = {
+  status: string;
+  cancel_at_period_end?: boolean;
+  created?: number;
+};
 
 function withStripe(stripe: StripeStub) {
   const { donations } = service();
@@ -599,10 +605,15 @@ describe("DonationService.createCheckoutSession", () => {
     create = vi.fn().mockResolvedValue(CHECKOUT);
   });
 
-  function withSubscription(sub: StubSubscription) {
+  function withSubscription(
+    sub: StubSubscription,
+    sessions: { list?: unknown; expire?: unknown } = {},
+  ) {
     return withStripe({
       subscriptions: { retrieve: stripeSubscriptions({ sub_1: sub }) },
-      checkout: { sessions: { create } },
+      checkout: {
+        sessions: { create, list: vi.fn(() => []), ...sessions },
+      },
     });
   }
 
@@ -632,5 +643,126 @@ describe("DonationService.createCheckoutSession", () => {
     await donations.createCheckoutSession({ ...OPTS, type: "one_time" });
 
     expect(create).toHaveBeenCalledOnce();
+  });
+
+  const OPEN_SESSIONS = [
+    { id: "cs_mine", mode: "subscription", metadata: { discordId: "user-1" } },
+    {
+      id: "cs_theirs",
+      mode: "subscription",
+      metadata: { discordId: "user-2" },
+    },
+    { id: "cs_one_time", mode: "payment", metadata: { discordId: "user-1" } },
+  ];
+
+  it("expires the player's other open monthly checkouts before opening a new one", async () => {
+    const expire = vi.fn().mockResolvedValue({});
+    const list = vi.fn(() => OPEN_SESSIONS);
+    const donations = withSubscription(
+      { status: "canceled" },
+      { list, expire },
+    );
+
+    await donations.createCheckoutSession({ ...OPTS, type: "monthly" });
+
+    expect(list).toHaveBeenCalledWith({ status: "open", limit: 100 });
+    expect(expire.mock.calls.map(([id]) => id)).toEqual(["cs_mine"]);
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  it("still opens the checkout when an open one cannot be expired", async () => {
+    const expire = vi.fn().mockRejectedValue(new Error("already completed"));
+    const donations = withSubscription(
+      { status: "canceled" },
+      { list: vi.fn(() => OPEN_SESSIONS), expire },
+    );
+
+    await expect(
+      donations.createCheckoutSession({ ...OPTS, type: "monthly" }),
+    ).resolves.toEqual({ sessionId: CHECKOUT.id, url: CHECKOUT.url });
+  });
+
+  it("leaves open checkouts alone for a one-time donation", async () => {
+    const list = vi.fn(() => OPEN_SESSIONS);
+    const donations = withSubscription({ status: "canceled" }, { list });
+
+    await donations.createCheckoutSession({ ...OPTS, type: "one_time" });
+
+    expect(list).not.toHaveBeenCalled();
+  });
+});
+
+describe("DonationService.handleSessionCompleted with a second subscription", () => {
+  const MONTHLY = {
+    ...SESSION,
+    metadata: { discordId: "user-1", type: "monthly", amountCents: "500" },
+    customer: "cus_1",
+  } as unknown as Stripe.Checkout.Session;
+
+  let cancel: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    donation.find.mockReset().mockResolvedValue(null);
+    donation.updateAll.mockReset();
+    donation.getLatestPerSubscription.mockReset();
+    storedSubscriptions("sub_old", "sub_new");
+    cancel = vi.fn().mockResolvedValue({});
+  });
+
+  function completing(
+    subscriptionId: string,
+    oldSubscription: StubSubscription = {
+      status: "active",
+      created: 1_700_000_000,
+    },
+  ) {
+    donation.createAndReturn.mockReset().mockResolvedValue({
+      id: 9,
+      amountCents: 500,
+      stripeSubscriptionId: subscriptionId,
+    });
+    const donations = withStripe({
+      subscriptions: {
+        retrieve: stripeSubscriptions({
+          sub_old: oldSubscription,
+          sub_new: { status: "active", created: 1_700_000_500 },
+        }),
+        cancel,
+      },
+    });
+    return donations.handleSessionCompleted({
+      ...MONTHLY,
+      subscription: subscriptionId,
+    });
+  }
+
+  it("cancels the new subscription when an older one is already live, and keeps its donation", async () => {
+    await completing("sub_new");
+
+    expect(donation.createAndReturn).toHaveBeenCalledOnce();
+    expect(cancel.mock.calls.map(([id]) => id)).toEqual(["sub_new"]);
+  });
+
+  it("cancels the newer subscription when the older one's checkout completes last", async () => {
+    await completing("sub_old");
+
+    expect(cancel.mock.calls.map(([id]) => id)).toEqual(["sub_new"]);
+  });
+
+  it("keeps a new subscription when the older one is already cancelling", async () => {
+    await completing("sub_new", {
+      status: "active",
+      created: 1_700_000_000,
+      cancel_at_period_end: true,
+    });
+
+    expect(cancel).not.toHaveBeenCalled();
+  });
+
+  it("still records the donation when the duplicate check cannot reach Stripe", async () => {
+    cancel.mockRejectedValue(new Error("stripe down"));
+
+    await expect(completing("sub_new")).resolves.toBeUndefined();
+    expect(donation.createAndReturn).toHaveBeenCalledOnce();
   });
 });

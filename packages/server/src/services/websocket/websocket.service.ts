@@ -108,19 +108,28 @@ export class WebSocketService {
 
   private setupHandshakeGate(): void {
     this.io.use((socket, next) => {
-      void this.attachHandshakeUser(socket).then(() => {
-        const ip = getSocketClientIp(socket);
-        const current = this.connectionsByIp.get(ip) ?? 0;
-        if (current >= MAX_CONNECTIONS_PER_IP) {
-          logger.warn(
-            `[ws] rejecting connection from ${ip}: ${current} concurrent sockets already open`,
-          );
-          next(new Error("Too many connections"));
-          return;
-        }
-        next();
-      });
+      const ip = getSocketClientIp(socket);
+      const current = this.connectionsByIp.get(ip) ?? 0;
+      if (current >= MAX_CONNECTIONS_PER_IP) {
+        logger.warn(
+          `[ws] rejecting connection from ${ip}: ${current} concurrent sockets already open`,
+        );
+        next(new Error("Too many connections"));
+        return;
+      }
+      this.connectionsByIp.set(ip, current + 1);
+      socket.conn.once("close", () => this.releaseConnection(ip));
+      void this.attachHandshakeUser(socket).then(() => next());
     });
+  }
+
+  private releaseConnection(ip: string): void {
+    const remaining = (this.connectionsByIp.get(ip) ?? 1) - 1;
+    if (remaining <= 0) {
+      this.connectionsByIp.delete(ip);
+    } else {
+      this.connectionsByIp.set(ip, remaining);
+    }
   }
 
   private async attachHandshakeUser(socket: Socket): Promise<void> {
@@ -163,8 +172,6 @@ export class WebSocketService {
 
   private setupConnectionHandlers(): void {
     this.io.on(SocketEvent.CONNECTION, (socket: Socket) => {
-      const ip = getSocketClientIp(socket);
-      this.connectionsByIp.set(ip, (this.connectionsByIp.get(ip) ?? 0) + 1);
       logger.info(`Client connected: ${socket.id}`);
 
       const { user } = socket.data;
@@ -197,12 +204,6 @@ export class WebSocketService {
       socket.on(SocketEvent.DISCONNECT, () => {
         logger.info(`Client disconnected: ${socket.id}`);
         this.eventBuckets.delete(socket.id);
-        const remaining = (this.connectionsByIp.get(ip) ?? 1) - 1;
-        if (remaining <= 0) {
-          this.connectionsByIp.delete(ip);
-        } else {
-          this.connectionsByIp.set(ip, remaining);
-        }
       });
 
       socket.on(SocketEvent.ERROR, (error: Error) => {

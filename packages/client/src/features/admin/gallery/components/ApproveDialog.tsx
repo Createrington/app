@@ -38,7 +38,7 @@ export function ApproveDialog({
       onOpenChange={onOpenChange}
       title="Approve this screenshot?"
       description={`The screenshot by ${authorName} will be published on the website and announced in the gallery channel. ${rewardSentence(authorName, rewardAmount, capReached)}`}
-      confirmLabel="Approve and publish"
+      confirmLabel="Approve"
       variant="success"
       onConfirm={onConfirm}
     />

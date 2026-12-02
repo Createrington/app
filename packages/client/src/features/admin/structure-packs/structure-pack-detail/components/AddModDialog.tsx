@@ -216,7 +216,7 @@ export function AddModDialog({
           {selectedModId === null ? (
             <div className="space-y-4">
               <SearchInput
-                placeholder="Search CurseForge mods..."
+                placeholder="Search CurseForge..."
                 value={searchQuery}
                 onValueChange={setSearchQuery}
               />
@@ -288,8 +288,8 @@ export function AddModDialog({
                 size="sm"
                 onClick={() => setSelectedModId(null)}
               >
-                <ArrowLeft className="mr-1 size-3" />
-                Back to search
+                <ArrowLeft className="size-3" />
+                Back
               </Button>
 
               <div>

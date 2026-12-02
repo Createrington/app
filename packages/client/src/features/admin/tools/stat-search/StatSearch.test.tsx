@@ -190,7 +190,7 @@ describe("StatSearch", () => {
     );
 
     expect(await screen.findByText("boom")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
   it("opens a player from the results", async () => {

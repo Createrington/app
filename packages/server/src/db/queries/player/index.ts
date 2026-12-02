@@ -199,6 +199,40 @@ export class PlayerQueries extends PlayerBaseQueries {
   }
 
   /**
+   * Updates a player only while they have no open session on any server, in
+   * one statement, so a session that opens concurrently is never overwritten
+   * by a stale "went offline" write.
+   *
+   * @returns false when the player has an open session or does not exist
+   */
+  async updateUnlessInSession(
+    minecraftUuid: string,
+    updates: Partial<Player>,
+  ): Promise<boolean> {
+    const mappings = this.getUpdateMapping(updates);
+    const setClauses = mappings.map(
+      (mapping, index) => `${mapping.column} = $${index + 2}`,
+    );
+    if (this.AUTO_SET_UPDATED_AT && !("updatedAt" in updates)) {
+      setClauses.push("updated_at = NOW()");
+    }
+
+    const result = await this.runQuery(
+      "update player unless in session",
+      `UPDATE ${this.table}
+       SET ${setClauses.join(", ")}
+       WHERE minecraft_uuid = $1
+         AND NOT EXISTS (
+           SELECT 1 FROM ${T.PLAYER_SESSION.TABLE}
+           WHERE ${T.PLAYER_SESSION.FIELDS.PLAYER_MINECRAFT_UUID} = $1
+             AND ${T.PLAYER_SESSION.FIELDS.SESSION_END} IS NULL
+         )`,
+      [minecraftUuid, ...mappings.map((mapping) => mapping.value)],
+    );
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  /**
    * Moves every row that refers to a player by plain-text Discord ID (tickets,
    * donations, waitlist, workshop, boosts, prompt answers) from one ID to
    * another. A row whose unique key already exists under the new ID stays
@@ -212,12 +246,14 @@ export class PlayerQueries extends PlayerBaseQueries {
    * Moves the rows that refer to a player by Minecraft UUID without a foreign
    * key (admin log targets, departure records, top-role holders and reigns,
    * maintenance allow lists) from one UUID to another, with the same
-   * unique-key rule as reassignDiscordId. Tables with a foreign key follow
+   * unique-key rule as reassignDiscordId. Playtime summaries are added to the
+   * ones the new UUID already has. Tables with a foreign key follow
    * player.minecraft_uuid on their own. Run it in the transaction that
    * changes the UUID.
    */
   async reassignMinecraftUuid(from: string, to: string): Promise<void> {
     await this.reassign(MINECRAFT_UUID_REFERENCES, from, to);
+    await this.playtime.summary.mergeInto(from, to);
   }
 
   private async reassign(

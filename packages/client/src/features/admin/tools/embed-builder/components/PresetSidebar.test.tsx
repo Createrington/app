@@ -179,7 +179,7 @@ describe("PresetSidebar", () => {
 
     expect(await screen.findByText("Unsaved changes")).toBeTruthy();
     expect(onLoad).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Discard changes" }));
+    await user.click(screen.getByRole("button", { name: "Discard" }));
 
     expect(onLoad).toHaveBeenCalledWith(
       expect.objectContaining({ id: 4, name: "Rules" }),
@@ -206,7 +206,7 @@ describe("PresetSidebar", () => {
   it("searches the presets by name", async () => {
     const { user, backend } = renderSidebar();
 
-    await user.type(screen.getByPlaceholderText("Search presets…"), "loo");
+    await user.type(screen.getByPlaceholderText("Search…"), "loo");
 
     expect(
       await screen.findByRole("button", { name: "Loose by Alex" }),
@@ -220,7 +220,7 @@ describe("PresetSidebar", () => {
   it("says when no preset matches the search", async () => {
     const { user } = renderSidebar();
 
-    await user.type(screen.getByPlaceholderText("Search presets…"), "zzz");
+    await user.type(screen.getByPlaceholderText("Search…"), "zzz");
 
     expect(await screen.findByText("No presets found")).toBeTruthy();
   });
@@ -233,14 +233,14 @@ describe("PresetSidebar", () => {
       },
     });
 
-    await user.type(screen.getByPlaceholderText("Search presets…"), "rul");
+    await user.type(screen.getByPlaceholderText("Search…"), "rul");
 
     expect(await screen.findByText("Couldn't search the presets")).toBeTruthy();
   });
 
   it("duplicates a preset from the list", async () => {
     const { user, actions } = renderSidebar();
-    await user.type(screen.getByPlaceholderText("Search presets…"), "rul");
+    await user.type(screen.getByPlaceholderText("Search…"), "rul");
     const row = (await screen.findByRole("button", { name: "Rules by Alex" }))
       .parentElement!;
 
@@ -253,7 +253,7 @@ describe("PresetSidebar", () => {
 
   it("deletes a preset after confirming", async () => {
     const { user, actions } = renderSidebar();
-    await user.type(screen.getByPlaceholderText("Search presets…"), "rul");
+    await user.type(screen.getByPlaceholderText("Search…"), "rul");
     const row = (await screen.findByRole("button", { name: "Rules by Alex" }))
       .parentElement!;
 
@@ -261,9 +261,7 @@ describe("PresetSidebar", () => {
       within(row).getByRole("button", { name: "Preset actions" }),
     );
     await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
-    expect(
-      await screen.findByText(/This action cannot be undone/),
-    ).toBeTruthy();
+    expect(await screen.findByText(/This cannot be undone/)).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Delete" }));
 
     expect(actions.handleDeletePreset).toHaveBeenCalledWith(4, "Rules");
@@ -272,7 +270,7 @@ describe("PresetSidebar", () => {
   it("creates a category from the name typed in", async () => {
     const { user, actions } = renderSidebar();
 
-    await user.click(screen.getByRole("button", { name: "New category" }));
+    await user.click(screen.getByRole("button", { name: "Add category" }));
     const add = screen.getByRole("button", { name: "Add" });
     expect(add).toHaveProperty("disabled", true);
     await user.type(screen.getByPlaceholderText("Category name…"), " News ");
@@ -285,7 +283,7 @@ describe("PresetSidebar", () => {
   it("drops the new category form on Escape", async () => {
     const { user, actions } = renderSidebar();
 
-    await user.click(screen.getByRole("button", { name: "New category" }));
+    await user.click(screen.getByRole("button", { name: "Add category" }));
     await user.type(screen.getByPlaceholderText("Category name…"), "News");
     await user.keyboard("{Escape}");
 

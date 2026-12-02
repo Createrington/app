@@ -24,7 +24,7 @@ describe("ServiceContainer", () => {
       db: Named;
       cache: Named;
       api: { db: Named; cache: Named };
-    }>();
+    }>({});
     const order: string[] = [];
     container.register("db", [], () => {
       order.push("db");
@@ -47,7 +47,7 @@ describe("ServiceContainer", () => {
   });
 
   it("runs a shared dependency's factory once when several services wait on it", async () => {
-    const container = new ServiceContainer<Services>();
+    const container = new ServiceContainer<Services>({});
     const gate = deferred<{ ok: true }>();
     const dbFactory = vi.fn(() => gate.promise);
     container.register("db", [], dbFactory);
@@ -62,7 +62,7 @@ describe("ServiceContainer", () => {
   });
 
   it("returns the cached instance on later calls", async () => {
-    const container = new ServiceContainer<Services>();
+    const container = new ServiceContainer<Services>({});
     const factory = vi.fn(() => ({}));
     container.register("svc", [], factory);
 
@@ -74,7 +74,7 @@ describe("ServiceContainer", () => {
   });
 
   it("rejects a dependency cycle and names the path", async () => {
-    const container = new ServiceContainer<Services>();
+    const container = new ServiceContainer<Services>({});
     container.register("a", ["b"], () => ({}));
     container.register("b", ["c"], () => ({}));
     container.register("c", ["a"], () => ({}));
@@ -85,7 +85,7 @@ describe("ServiceContainer", () => {
   });
 
   it("allows two services to share a dependency without calling it a cycle", async () => {
-    const container = new ServiceContainer<Services>();
+    const container = new ServiceContainer<Services>({});
     container.register("db", [], () => ({}));
     container.register("a", ["db"], () => ({}));
     container.register("b", ["db", "a"], () => ({}));
@@ -94,7 +94,7 @@ describe("ServiceContainer", () => {
   });
 
   it("throws from getSync until the service is ready", async () => {
-    const container = new ServiceContainer<Services>();
+    const container = new ServiceContainer<Services>({});
     const gate = deferred<{ ready: true }>();
     container.register("svc", [], () => gate.promise);
 
@@ -111,7 +111,7 @@ describe("ServiceContainer", () => {
   });
 
   it("returns null from getIfReady until the service is ready, without starting it", async () => {
-    const container = new ServiceContainer<Services>();
+    const container = new ServiceContainer<Services>({});
     const factory = vi.fn(() => ({ ready: true }));
     container.register("svc", [], factory);
 
@@ -124,7 +124,7 @@ describe("ServiceContainer", () => {
   });
 
   it("throws for a required service that was never registered", async () => {
-    const container = new ServiceContainer<Services>();
+    const container = new ServiceContainer<Services>({});
 
     await expect(container.get("missing")).rejects.toThrow(
       "Service missing is not registered",
@@ -138,7 +138,7 @@ describe("ServiceContainer", () => {
     const container = new ServiceContainer<
       Services,
       { stripe: Named; ai: Named }
-    >();
+    >({ stripe: true, ai: true });
     container.register("ai", [], () => ({ name: "ai" }));
 
     await expect(container.getOptional("stripe")).resolves.toBeNull();
@@ -146,7 +146,7 @@ describe("ServiceContainer", () => {
   });
 
   it("refuses to register the same name twice", () => {
-    const container = new ServiceContainer<Services>();
+    const container = new ServiceContainer<Services>({});
     container.register("svc", [], () => ({}));
 
     expect(() => container.register("svc", [], () => ({}))).toThrow(
@@ -155,7 +155,7 @@ describe("ServiceContainer", () => {
   });
 
   it("marks a failed service FAILED, rethrows its error and fails its dependents", async () => {
-    const container = new ServiceContainer<Services>();
+    const container = new ServiceContainer<Services>({});
     const boom = new Error("no connection");
     container.register("db", [], () => {
       throw boom;
@@ -169,13 +169,13 @@ describe("ServiceContainer", () => {
   });
 
   it("initializes every service even when one fails", async () => {
-    const container = new ServiceContainer<Services>();
+    const container = new ServiceContainer<Services>({});
     container.register("a", [], () => {
       throw new Error("broken");
     });
     container.register("b", [], () => ({}));
 
-    await container.initializeAll();
+    await expect(container.initializeAll()).rejects.toThrow();
 
     expect(container.getAllStates()).toEqual({
       a: ServiceState.FAILED,
@@ -183,10 +183,41 @@ describe("ServiceContainer", () => {
     });
   });
 
+  it("rejects initializeAll naming every required service that failed", async () => {
+    const container = new ServiceContainer<Services, { ai: Named }>({
+      ai: true,
+    });
+    container.register("db", [], () => Promise.reject(new Error("timeout")));
+    container.register("api", ["db"], () => ({}));
+    container.register("ai", ["db"], () => ({ name: "ai" }));
+    container.register("svc", [], () => ({}));
+
+    await expect(container.initializeAll()).rejects.toThrow(
+      /^Required services failed to initialize: db, api$/,
+    );
+  });
+
+  it("finishes initializeAll when only an optional service failed", async () => {
+    const container = new ServiceContainer<Services, { ai: Named }>({
+      ai: true,
+    });
+    container.register("ai", [], () => {
+      throw new Error("no key");
+    });
+    container.register("svc", [], () => ({}));
+
+    await container.initializeAll();
+
+    expect(container.getAllStates()).toEqual({
+      ai: ServiceState.FAILED,
+      svc: ServiceState.READY,
+    });
+  });
+
   it("shuts services down in reverse registration order and keeps going past a failure", async () => {
     const container = new ServiceContainer<
       Record<"first" | "second" | "plain" | "third", object>
-    >();
+    >({});
     const order: string[] = [];
     container.register("first", [], () => ({
       shutdown: () => {
@@ -217,7 +248,7 @@ describe("ServiceContainer", () => {
   it("runs the teardown passed at registration with the instance", async () => {
     const container = new ServiceContainer<{
       pool: { end: () => void; shutdown?: () => void };
-    }>();
+    }>({});
     const end = vi.fn();
     const ownShutdown = vi.fn();
     container.register("pool", [], () => ({ end, shutdown: ownShutdown }), {
@@ -232,7 +263,7 @@ describe("ServiceContainer", () => {
   });
 
   it("skips a service that never became ready", async () => {
-    const container = new ServiceContainer<Record<"broken", object>>();
+    const container = new ServiceContainer<Record<"broken", object>>({});
     const teardown = vi.fn();
     container.register(
       "broken",
@@ -242,7 +273,7 @@ describe("ServiceContainer", () => {
       },
       { shutdown: teardown },
     );
-    await container.initializeAll();
+    await expect(container.initializeAll()).rejects.toThrow();
 
     await container.shutdown();
 
@@ -252,9 +283,9 @@ describe("ServiceContainer", () => {
   it("moves on from a teardown that never settles after 10 seconds", async () => {
     vi.useFakeTimers();
     try {
-      const container = new ServiceContainer<
-        Record<"first" | "hung", object>
-      >();
+      const container = new ServiceContainer<Record<"first" | "hung", object>>(
+        {},
+      );
       const first = vi.fn();
       container.register("first", [], () => ({ shutdown: first }));
       container.register("hung", [], () => ({

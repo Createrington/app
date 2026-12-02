@@ -100,7 +100,7 @@ describe("IssuesTab", () => {
     const { user, onView } = renderTab([GAP]);
 
     await user.click(
-      within(rowOf("Flywheel")).getByRole("button", { name: "View Mod" }),
+      within(rowOf("Flywheel")).getByRole("button", { name: "View" }),
     );
 
     expect(onView).toHaveBeenCalledWith(5);
@@ -121,7 +121,7 @@ describe("IssuesTab", () => {
     });
 
     await user.click(
-      within(rowOf("Sodium")).getByRole("button", { name: "Remove from Pack" }),
+      within(rowOf("Sodium")).getByRole("button", { name: "Remove" }),
     );
     const confirm = await screen.findByRole("alertdialog", {
       name: "Remove Sodium from the pack?",
@@ -147,7 +147,7 @@ describe("IssuesTab", () => {
     });
 
     await user.click(
-      within(rowOf("Sodium")).getByRole("button", { name: "Remove from Pack" }),
+      within(rowOf("Sodium")).getByRole("button", { name: "Remove" }),
     );
     await user.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", {
@@ -168,7 +168,7 @@ describe("IssuesTab", () => {
   it("offers a retry when the issues could not be loaded", async () => {
     const { user, onRetry } = renderTab([], {}, "Attention check failed");
 
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(onRetry).toHaveBeenCalled();
   });

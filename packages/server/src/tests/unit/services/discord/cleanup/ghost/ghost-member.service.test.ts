@@ -6,7 +6,10 @@ const { lookupMember, deletePlayer, players } = vi.hoisted(() => ({
   players: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("@/services/waitlist/discord-lookup", () => ({ lookupMember }));
+vi.mock("@/discord/utils/lookup", () => ({
+  lookupMember,
+  getMainGuild: () => ({ members: { cache: new Map() } }),
+}));
 
 vi.mock("@/db", () => ({
   Q: {
@@ -17,15 +20,6 @@ vi.mock("@/db", () => ({
 
 vi.mock("@/discord/utils/guild-members", () => ({
   loadAllGuildMembers: async () => {},
-}));
-
-vi.mock("@/services", () => ({
-  Services: { DISCORD_MAIN_BOT: "DISCORD_MAIN_BOT" },
-  getServiceSync: () => ({
-    guilds: {
-      cache: { first: () => ({ members: { cache: new Map() } }) },
-    },
-  }),
 }));
 
 vi.mock("@/services/player/deletion", () => ({

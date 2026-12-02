@@ -216,7 +216,7 @@ export function MaintenanceToggle({
             size="sm"
             onClick={() => setCancelDialogOpen(true)}
           >
-            <X className="mr-1 size-3.5" />
+            <X className="size-3.5" />
             Cancel
           </Button>
         </div>
@@ -331,19 +331,18 @@ export function MaintenanceToggle({
             <DialogHeader>
               <DialogTitle>Enable maintenance mode</DialogTitle>
               <DialogDescription>
-                Choose to start maintenance immediately or schedule it for
-                later.
+                Start now or schedule it for later.
               </DialogDescription>
             </DialogHeader>
 
             <Tabs defaultValue="schedule" className="mt-2">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="schedule" className="cursor-pointer">
-                  <CalendarClock className="mr-1.5 size-3.5" />
+                  <CalendarClock className="size-3.5" />
                   Schedule
                 </TabsTrigger>
                 <TabsTrigger value="instant" className="cursor-pointer">
-                  <Clock className="mr-1.5 size-3.5" />
+                  <Clock className="size-3.5" />
                   Instant
                 </TabsTrigger>
               </TabsList>
@@ -415,7 +414,7 @@ export function MaintenanceToggle({
                     disabled={!scheduledAt}
                     loading={scheduleMutation.isPending}
                   >
-                    Schedule Maintenance
+                    Schedule
                   </Button>
                 </DialogFooter>
               </TabsContent>
@@ -447,7 +446,7 @@ export function MaintenanceToggle({
                     onClick={handleInstantEnable}
                     loading={toggleMutation.isPending}
                   >
-                    Enable Maintenance Now
+                    Enable
                   </Button>
                 </DialogFooter>
               </TabsContent>

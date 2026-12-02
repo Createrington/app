@@ -74,7 +74,7 @@ describe("Workshop", () => {
     expect(screen.getByText("+4")).toBeTruthy();
     expect(
       screen
-        .getByRole("link", { name: "Suggest & upvote mods" })
+        .getByRole("link", { name: "Suggest & upvote" })
         .getAttribute("href"),
     ).toBe("/workshop/workshop-1");
     expect(
@@ -148,7 +148,7 @@ describe("Workshop", () => {
     expect(await screen.findByText("Database down")).toBeTruthy();
 
     backend.answer("user.workshops.list", [workshop(1)]);
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(
       await screen.findByRole("heading", { name: "Workshop 1" }),

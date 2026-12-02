@@ -13,15 +13,13 @@ import {
   id,
 } from "@/trpc/utils";
 import { getServiceSync, Services } from "@/services";
-import { FaqService } from "@/services/discord/faq";
+import { compileFaqPattern } from "@/services/discord/faq/pattern";
 import type { FaqEntryFilters } from "@createrington/shared/db";
 import { FAQ_MATCH_MODES, type FaqMatchMode } from "@createrington/shared/faq";
 
 const matchModeSchema = z.enum(FAQ_MATCH_MODES).default("keywords");
 
 const MAX_PATTERN_LENGTH = 200;
-const NESTED_QUANTIFIER = /\([^()]*[+*][^()]*\)[+*?{]/;
-const QUANTIFIED_ALTERNATION = /\([^()]*\|[^()]*\)[+*]/;
 
 function validatePattern(matchMode: FaqMatchMode, pattern: string): void {
   if (pattern.length > MAX_PATTERN_LENGTH) {
@@ -29,29 +27,7 @@ function validatePattern(matchMode: FaqMatchMode, pattern: string): void {
       `Pattern must be at most ${MAX_PATTERN_LENGTH} characters`,
     );
   }
-  if (matchMode === "regex") {
-    if (
-      NESTED_QUANTIFIER.test(pattern) ||
-      QUANTIFIED_ALTERNATION.test(pattern)
-    ) {
-      throw trpcError.badRequest(
-        "Pattern contains nested quantifiers that risk catastrophic backtracking",
-      );
-    }
-    try {
-      new RegExp(pattern, "i");
-    } catch {
-      throw trpcError.badRequest("Invalid regex pattern");
-    }
-  } else {
-    try {
-      FaqService.keywordsToRegex(pattern);
-    } catch {
-      throw trpcError.badRequest(
-        "Keywords must contain at least one keyword (comma-separated)",
-      );
-    }
-  }
+  compileFaqPattern(matchMode, pattern);
 }
 
 export const faqRouter = router({

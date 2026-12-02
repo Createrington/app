@@ -82,7 +82,7 @@ export function SessionsTab({ serverId }: SessionsTabProps) {
   return (
     <PagedTable
       paged={sessions}
-      empty={{ icon: Clock, message: "No sessions found for this server" }}
+      empty={{ icon: Clock, message: "No sessions found" }}
       itemLabel="session"
       columns={COLUMNS}
       rowKey={(session) => session.id}

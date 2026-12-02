@@ -98,7 +98,7 @@ export function CategorySection({
             <DropdownMenuContent align="end">
               {onRenameCategory && (
                 <DropdownMenuItem onClick={onRenameCategory}>
-                  <Pencil className="mr-2 size-3.5" />
+                  <Pencil className="size-3.5" />
                   Rename
                 </DropdownMenuItem>
               )}
@@ -107,7 +107,7 @@ export function CategorySection({
                   onClick={onDeleteCategory}
                   className="text-destructive focus:text-destructive"
                 >
-                  <Trash2 className="mr-2 size-3.5" />
+                  <Trash2 className="size-3.5" />
                   Delete
                 </DropdownMenuItem>
               )}

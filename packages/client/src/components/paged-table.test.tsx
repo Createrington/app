@@ -84,7 +84,7 @@ describe("PagedTable", () => {
     const { user } = renderTable(paged);
 
     expect(screen.getByText("Could not load tickets")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(paged.retry).toHaveBeenCalledOnce();
   });

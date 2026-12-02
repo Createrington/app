@@ -48,7 +48,7 @@ function field(label: string) {
 }
 
 function review() {
-  return screen.getByRole("button", { name: "Review Changes" });
+  return screen.getByRole("button", { name: "Review" });
 }
 
 describe("EditPlayerModal", () => {
@@ -68,7 +68,7 @@ describe("EditPlayerModal", () => {
     await user.type(field("Minecraft Username"), "bad name!");
     await user.clear(field("Discord ID"));
     await user.type(field("Discord ID"), "123");
-    await user.type(field("Reason for Update"), "abc");
+    await user.type(field("Reason"), "abc");
     await user.click(review());
 
     expect(
@@ -88,7 +88,7 @@ describe("EditPlayerModal", () => {
 
     await user.clear(field("Minecraft Username"));
     await user.type(field("Minecraft Username"), "a".repeat(17));
-    await user.type(field("Reason for Update"), "rename request");
+    await user.type(field("Reason"), "rename request");
     await user.click(review());
 
     expect(
@@ -106,7 +106,7 @@ describe("EditPlayerModal", () => {
 
     await user.clear(field("Minecraft Username"));
     await user.type(field("Minecraft Username"), "Steve2");
-    await user.type(field("Reason for Update"), "  account change  ");
+    await user.type(field("Reason"), "  account change  ");
     expect(screen.getByText("• Username: Steve → Steve2")).toBeTruthy();
     await user.click(review());
 
@@ -114,7 +114,7 @@ describe("EditPlayerModal", () => {
       name: "Confirm Player Update",
     });
     expect(confirm.textContent).toContain("Username: Steve → Steve2");
-    await user.click(screen.getByRole("button", { name: "Confirm & Update" }));
+    await user.click(screen.getByRole("button", { name: "Update" }));
 
     expect(await screen.findByText("Player updated")).toBeTruthy();
     expect(backend.inputsOf("admin.players.players.update")).toEqual([
@@ -138,9 +138,9 @@ describe("EditPlayerModal", () => {
 
     await user.clear(field("Discord ID"));
     await user.type(field("Discord ID"), "100000000000000009");
-    await user.type(field("Reason for Update"), "relinked account");
+    await user.type(field("Reason"), "relinked account");
     await user.click(review());
-    await user.click(screen.getByRole("button", { name: "Confirm & Update" }));
+    await user.click(screen.getByRole("button", { name: "Update" }));
 
     expect(await screen.findByText("Discord ID already linked")).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();

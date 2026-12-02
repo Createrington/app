@@ -87,7 +87,7 @@ describe("OwnerAdmins", () => {
       await screen.findByText("Failed to load admins: Owner only"),
     ).toBeTruthy();
     backend.answer("owner.admins.list", { admins: [ALEX] });
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText(ALEX.discordId)).toBeTruthy();
   });

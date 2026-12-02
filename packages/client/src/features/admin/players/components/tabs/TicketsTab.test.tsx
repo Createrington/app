@@ -95,7 +95,7 @@ describe("TicketsTab", () => {
 
     expect(await screen.findByText("Oops")).toBeTruthy();
     backend.answer("admin.players.tickets.list", page([OPEN]));
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Ticket #105")).toBeTruthy();
   });

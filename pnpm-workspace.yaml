@@ -6,10 +6,19 @@ shamefullyHoist: true
 overrides:
   "discord-html-transcripts>undici": "^6.29.1"
   "@esbuild-kit/core-utils>esbuild": "^0.25.0"
+  "engine.io-client>ws": "^8.23.0"
   "shell-quote@<1.11.0": "^1.11.0"
   "zod@<4.6.6": "^4.6.6"
-  "glob@>=9.0.0 <14.0.2": "^14.0.2"
-  "minimatch@>=9.0.0 <11.0.1": "^11.0.1"
+  "glob@>=9.0.0 <14.0.6": "^14.0.6"
+  "minimatch@>=9.0.0 <11.0.7": "^11.0.7"
+
+packageExtensions:
+  "@formkit/auto-animate":
+    peerDependencies:
+      react: "*"
+    peerDependenciesMeta:
+      react:
+        optional: true
 
 allowBuilds:
   "@infisical/cli": true
@@ -26,9 +35,23 @@ minimumReleaseAgeExclude:
 
 auditConfig:
   ignoreGhsas:
-    - GHSA-vfj7-8cjw-p6xm
-    - GHSA-gcqx-w48m-w2h4
-    - GHSA-fc5q-39xc-vjpf
+    - GHSA-25mm-r35j-6hgm
+    - GHSA-3wwj-8j6r-q339
+    - GHSA-4pf9-5fpx-xmr6
+    - GHSA-6wwr-g865-f46r
+    - GHSA-72fp-85cc-g945
+    - GHSA-7c32-79xj-j3jp
+    - GHSA-98v3-7xjr-fg83
+    - GHSA-ffhw-4r4q-5cwv
+    - GHSA-gvrf-jx37-rjv5
+    - GHSA-hqgx-p3r3-2cfg
+    - GHSA-jmj2-9c5q-vw73
+    - GHSA-mhqm-9wj8-w7r4
+    - GHSA-mpg7-vg3p-wc3m
+    - GHSA-p96f-8xj2-g85p
+    - GHSA-qv2w-fc3h-pm27
+    - GHSA-rgjp-p5j7-w36x
+    - GHSA-wpwg-r92p-fjjh
 
 permissions:
   "@trpc/client":

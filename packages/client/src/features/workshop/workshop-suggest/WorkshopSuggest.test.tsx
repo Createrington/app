@@ -169,7 +169,7 @@ describe("WorkshopSuggest", () => {
       await screen.findByPlaceholderText("Search CurseForge..."),
     ).toBeTruthy();
     expect(screen.getByText("0 / 3")).toBeTruthy();
-    expect(screen.getByText("Back to Autumn Workshop")).toBeTruthy();
+    expect(screen.getByText("Back")).toBeTruthy();
   });
 
   it("hides the search once the workshop is closed", async () => {

@@ -130,11 +130,9 @@ export function GalleryLightbox({
                     ))}
                   </span>
                 ) : null}
-                {item.publishedAt ? (
-                  <span className="ml-auto shrink-0">
-                    {formatRelativeDate(item.publishedAt)}
-                  </span>
-                ) : null}
+                <span className="ml-auto shrink-0">
+                  {formatRelativeDate(item.submittedAt)}
+                </span>
               </div>
 
               <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">

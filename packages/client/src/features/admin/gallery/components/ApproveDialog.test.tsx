@@ -49,9 +49,7 @@ describe("ApproveDialog", () => {
   it("approves and closes once the confirm succeeds", async () => {
     const { user, onConfirm, onOpenChange } = renderDialog();
 
-    await user.click(
-      screen.getByRole("button", { name: "Approve and publish" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Approve" }));
 
     expect(onConfirm).toHaveBeenCalledOnce();
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));

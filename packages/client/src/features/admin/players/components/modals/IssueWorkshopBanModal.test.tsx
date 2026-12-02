@@ -47,7 +47,7 @@ function renderModal(answers: Record<string, unknown>) {
 
 function blockButton() {
   return screen.getByRole<HTMLButtonElement>("button", {
-    name: "Block Suggestions",
+    name: "Block",
   });
 }
 

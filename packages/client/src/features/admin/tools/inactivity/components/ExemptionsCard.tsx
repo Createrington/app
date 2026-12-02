@@ -161,14 +161,14 @@ export function ExemptionsCard() {
                 className="min-w-[85px]"
                 loading={addExemption.isPending}
               >
-                <Plus className="mr-2 size-4" />
+                <Plus className="size-4" />
                 Add
               </Button>
             </form>
 
             <SearchInput
               className="mt-3"
-              placeholder="Search by Minecraft username..."
+              placeholder="Search username..."
               value={searchQuery}
               onValueChange={setSearchQuery}
             />
@@ -186,7 +186,7 @@ export function ExemptionsCard() {
         rowKey={(exemption) => exemption.playerMinecraftUuid}
         actions={(exemption) => [
           {
-            label: "Remove exemption",
+            label: "Remove",
             icon: ShieldOff,
             variant: "destructive",
             onClick: () => setRemoveTarget(exemption),

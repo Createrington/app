@@ -19,10 +19,10 @@ export function DonationCancel() {
 
       <div className="flex gap-3">
         <Button variant="outline" asChild>
-          <Link to="/">Back to home</Link>
+          <Link to="/">Home</Link>
         </Button>
         <Button asChild>
-          <Link to="/donate">Try again</Link>
+          <Link to="/donate">Retry</Link>
         </Button>
       </div>
     </div>

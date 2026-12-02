@@ -8,7 +8,11 @@ import { createVerificationChannel } from "@/discord/bots/main/registration/veri
 import { BadRequestError } from "@/errors";
 import type { WaitlistEntry } from "@createrington/shared/db";
 import type { GuildMember } from "discord.js";
-import { getGuild, lookupChannel, lookupMember } from "./discord-lookup";
+import {
+  getMainGuild,
+  lookupChannel,
+  lookupMember,
+} from "@/discord/utils/lookup";
 import { expireEntry, PROMOTION_TTL_DAYS } from "./entries";
 import { formatCount } from "@/utils/format";
 import { withSlotLock } from "./slot-lock";
@@ -252,7 +256,7 @@ export class WaitlistPromotionService {
   }
 
   private async runPromotionPass(): Promise<number> {
-    if (!getGuild()) {
+    if (!getMainGuild()) {
       logger.warn("Skipping waitlist promotion pass: guild is not available");
       return 0;
     }

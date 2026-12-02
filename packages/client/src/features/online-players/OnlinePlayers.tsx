@@ -292,7 +292,7 @@ export function OnlinePlayers() {
             <PlayersEmpty
               icon={WifiOff}
               title="Server Offline"
-              description="The server is currently offline. Players will appear here when it's back up."
+              description="Players appear here when it's back up."
             />
           ) : (
             <PlayersEmpty

@@ -223,7 +223,7 @@ export function StatsTab({ playerId, getServerName }: StatsTabProps) {
           <div className="flex flex-wrap items-center gap-2">
             <SearchInput
               className="min-w-48 flex-1"
-              placeholder="Search stats..."
+              placeholder="Search..."
               value={search}
               onValueChange={setSearch}
             >

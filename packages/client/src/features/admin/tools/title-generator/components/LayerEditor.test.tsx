@@ -96,7 +96,7 @@ describe("LayerEditor", () => {
     const layer = createLayer({ text: "Minecraft", hue: 30 });
     const { user } = setup(layer);
 
-    await choose(user, "Copy preset");
+    await choose(user, "Copy");
 
     expect(await screen.findByText("Preset copied to clipboard")).toBeTruthy();
     expect(JSON.parse(await navigator.clipboard.readText())).toEqual(
@@ -109,7 +109,7 @@ describe("LayerEditor", () => {
       createLayer({ text: "Minecraft", textureSource: "file" }),
     );
 
-    await choose(user, "Download preset");
+    await choose(user, "Download");
 
     expect(
       await screen.findByText("Custom textures are not supported for presets"),
@@ -120,7 +120,7 @@ describe("LayerEditor", () => {
   it("downloads the preset named after the text", async () => {
     const { user } = setup(createLayer({ text: "Rails 'n Sails" }));
 
-    await choose(user, "Download preset");
+    await choose(user, "Download");
 
     expect(downloads).toEqual(["rails_n_sails_preset.json"]);
   });
@@ -132,7 +132,7 @@ describe("LayerEditor", () => {
     );
     const { user, applied } = setup(layer);
 
-    await choose(user, /Import preset/);
+    await choose(user, /Import/);
     const dialog = await screen.findByRole("dialog", { name: "Import Preset" });
     await user.click(within(dialog).getByRole("textbox"));
     await user.paste(JSON.stringify(preset));

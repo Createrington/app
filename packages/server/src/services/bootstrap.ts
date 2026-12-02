@@ -31,6 +31,7 @@ import { playerBanService } from "./player/ban";
 import { playerDeletionService } from "./player/deletion";
 import { isPartyPurgeAllowed, partyPurgeService } from "./party";
 import { StatsImportService } from "./stats-import";
+import { isSftpAllowed } from "./mc-server/file-ops";
 import { SERVERS, SERVER_IDS } from "./mc-server/servers";
 import { FaqService } from "./discord/faq";
 import { DiscordStickyMessageService } from "./discord/sticky-message";
@@ -143,7 +144,7 @@ export function registerServices(): void {
 
   container.register(
     Services.DISCORD_MAIN_BOT,
-    [],
+    [Services.DATABASE],
     async () => {
       logger.info("Logging in main Discord bot...");
 
@@ -417,7 +418,7 @@ export function registerServices(): void {
     },
   );
 
-  if (!config.envMode.isDev) {
+  if (isSftpAllowed()) {
     container.register(
       Services.STATS_IMPORT_SERVICE,
       [Services.PLAYTIME_MANAGER_SERVICE],
@@ -428,7 +429,9 @@ export function registerServices(): void {
       },
     );
   } else {
-    logger.info("Skipping StatsImportService in development mode");
+    logger.info(
+      "Skipping StatsImportService outside the production deployment",
+    );
   }
 
   if (config.stripe.enabled) {
@@ -533,7 +536,8 @@ export function registerServices(): void {
  *
  * Calls `registerServices()` to populate the container, then triggers
  * parallel initialisation of all services. Logs a summary of
- * ready vs total services on completion.
+ * ready vs total services on completion. Rejects when a required service
+ * failed, so startup exits and systemd restarts the process.
  */
 export async function initializeServices(): Promise<void> {
   logger.info("Starting service initialization...");

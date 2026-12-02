@@ -4,7 +4,7 @@ import { waitlistCapacityService } from "./capacity.service";
 import { BadRequestError } from "@/errors";
 import { UniqueViolationError } from "@/db/utils/errors";
 import type { WaitlistEntry } from "@createrington/shared/db";
-import { lookupChannel } from "./discord-lookup";
+import { lookupChannel } from "@/discord/utils/lookup";
 import { expireEntry, notifyAdmins, requeueEntry } from "./entries";
 import { withSlotLock } from "./slot-lock";
 import { waitlistPromotionService } from "./promotion.service";
@@ -118,7 +118,7 @@ export class WaitlistService {
     return { position: before + tied + 1, total };
   }
 
-  /** Remove a member from the queue (Leave Waitlist button). */
+  /** Remove a member from the queue (Leave button). */
   async leaveQueue(discordId: string): Promise<WaitlistEntry | null> {
     const entry = await Q.waitlist.entry.find({ discordId });
     if (!entry || (entry.status !== "queued" && entry.status !== "promoted")) {

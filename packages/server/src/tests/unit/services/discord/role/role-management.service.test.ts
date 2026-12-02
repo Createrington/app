@@ -18,6 +18,7 @@ const db = vi.hoisted(() => ({
   records: vi.fn<() => Promise<RecordRow[]>>(),
   playtime: vi.fn(),
   playerFind: vi.fn(),
+  storedHolder: vi.fn(),
 }));
 const netWorth = vi.hoisted(() => ({ rank: vi.fn() }));
 const notifications = vi.hoisted(() => ({ send: vi.fn() }));
@@ -31,6 +32,7 @@ vi.mock("@/db", () => ({
       playtime: { summary: { getGlobalLeaderboard: db.playtime } },
       minecraft: { stat: { total: { getRecordLeaders: db.records } } },
     },
+    discord: { top: { role: { find: db.storedHolder } } },
   },
 }));
 
@@ -83,7 +85,9 @@ const guildMembers = new Collection<string, FakeMember>();
 const cache = new Collection<string, FakeMember>();
 const memberList = { fails: false };
 const gameRankSync = {
-  revoke: vi.fn(async () => new Set<string>()),
+  revoke: vi.fn(
+    async (_rule: unknown, _holders: unknown[]) => new Set<string>(),
+  ),
   grant: vi.fn(async () => undefined),
 };
 
@@ -134,6 +138,7 @@ beforeEach(() => {
   notifications.send.mockResolvedValue(undefined);
   db.playtime.mockResolvedValue([]);
   db.playerFind.mockResolvedValue(null);
+  db.storedHolder.mockResolvedValue(null);
   netWorth.rank.mockReturnValue([]);
   db.records.mockResolvedValue([]);
 });
@@ -247,6 +252,79 @@ describe("RoleManagementService.recalculateTopRoles", () => {
       failureReason: "not in the Discord server",
     });
     expect(gameRankSync.grant).not.toHaveBeenCalled();
+  });
+
+  it("revokes the in-game rank from a stored holder who left the guild", async () => {
+    const alice = member(ALICE);
+    db.storedHolder.mockResolvedValue({
+      discordId: BOB,
+      minecraftUuid: "uuid-bob",
+    });
+    db.records.mockResolvedValue([row(ALICE, "alice", 41)]);
+
+    const [result] = await createService().recalculateTopRoles([
+      Discord.Roles.THE_UNRIVALED,
+    ]);
+
+    expect(result).toMatchObject({ holder: "alice", assigned: true });
+    expect(alice.roleIds.has(Discord.Roles.THE_UNRIVALED)).toBe(true);
+    expect(gameRankSync.revoke).toHaveBeenCalledWith(
+      expect.objectContaining({ gameRankId: "the_unrivaled" }),
+      [{ discordId: BOB, minecraftUuid: "uuid-bob" }],
+    );
+    expect(holders.record).toHaveBeenCalledWith(
+      expect.objectContaining({ gameRankId: "the_unrivaled" }),
+      expect.objectContaining({ discordId: ALICE }),
+    );
+  });
+
+  it("keeps the stored holder while their in-game rank could not be revoked", async () => {
+    member(ALICE);
+    db.storedHolder.mockResolvedValue({
+      discordId: BOB,
+      minecraftUuid: "uuid-bob",
+    });
+    db.records.mockResolvedValue([row(ALICE, "alice", 41)]);
+    gameRankSync.revoke.mockResolvedValueOnce(new Set([BOB]));
+
+    const [result] = await createService().recalculateTopRoles([
+      Discord.Roles.THE_UNRIVALED,
+    ]);
+
+    expect(result).toMatchObject({ holder: "alice", assigned: true });
+    expect(holders.record).not.toHaveBeenCalled();
+    expect(holders.clear).not.toHaveBeenCalled();
+  });
+
+  it("clears the stored holder who left when nobody could take the title", async () => {
+    db.storedHolder.mockResolvedValue({
+      discordId: BOB,
+      minecraftUuid: "uuid-bob",
+    });
+    db.records.mockResolvedValue([row(ALICE, "alice", 41)]);
+
+    const [result] = await createService().recalculateTopRoles([
+      Discord.Roles.THE_UNRIVALED,
+    ]);
+
+    expect(result).toMatchObject({ holder: "alice", failed: true });
+    expect(holders.clear).toHaveBeenCalledWith(
+      expect.objectContaining({ gameRankId: "the_unrivaled" }),
+    );
+  });
+
+  it("does not revoke the stored holder while they still lead", async () => {
+    member(ALICE, [Discord.Roles.THE_UNRIVALED]);
+    db.storedHolder.mockResolvedValue({
+      discordId: ALICE,
+      minecraftUuid: "uuid-alice",
+    });
+    db.records.mockResolvedValue([row(ALICE, "alice", 41)]);
+
+    await createService().recalculateTopRoles([Discord.Roles.THE_UNRIVALED]);
+
+    expect(gameRankSync.revoke).toHaveBeenCalledWith(expect.anything(), []);
+    expect(holders.clear).not.toHaveBeenCalled();
   });
 
   it("fails every role when the member list cannot be loaded", async () => {

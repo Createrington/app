@@ -35,7 +35,7 @@ const PAGE_COPY = {
   title: "Launcher packs",
   description:
     "The modpacks every launcher may install, in the order its list shows them. The slug is what an installed pack is stored under, so it never changes; hide a pack instead of removing it when launchers may still hold it.",
-  empty: "No pack is offered yet. Offer a modpack to list it in the launcher.",
+  empty: "No pack is offered yet. Offer one to list it in the launcher.",
 } as const;
 
 const REMOVE_COPY = {
@@ -220,8 +220,8 @@ export function OwnerLauncherPacks() {
         description={PAGE_COPY.description}
         actions={
           <Button onClick={() => setAdding(true)}>
-            <Package className="mr-2 size-4" />
-            Offer a modpack
+            <Package className="size-4" />
+            Offer
           </Button>
         }
       />

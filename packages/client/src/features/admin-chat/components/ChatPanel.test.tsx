@@ -139,7 +139,7 @@ describe("ChatPanel", () => {
     expect(screen.getByText("Steve and Alex.")).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
     const [headerButton, footerButton] = screen.getAllByRole("button", {
-      name: "Start new chat",
+      name: "New chat",
     });
     await user.click(headerButton);
     await user.click(footerButton);

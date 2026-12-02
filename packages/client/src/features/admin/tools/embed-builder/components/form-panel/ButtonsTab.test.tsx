@@ -52,7 +52,7 @@ describe("ButtonsTab", () => {
     const { user, embed } = renderButtons();
     expect(screen.getByText("No buttons yet")).toBeTruthy();
 
-    await user.click(screen.getByRole("button", { name: "Add link button" }));
+    await user.click(screen.getByRole("button", { name: "Link" }));
 
     expect(embed.current.buttons).toEqual([{ label: "", url: "" }]);
     expect(document.activeElement).toBe(screen.getByPlaceholderText("Label"));
@@ -62,7 +62,7 @@ describe("ButtonsTab", () => {
   it("adds an action button with a ready thread name and message", async () => {
     const { user, embed } = renderButtons();
 
-    await user.click(screen.getByRole("button", { name: "Add action button" }));
+    await user.click(screen.getByRole("button", { name: "Action" }));
 
     expect(embed.current.actionButtons).toEqual([
       {

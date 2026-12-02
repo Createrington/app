@@ -116,7 +116,7 @@ export function PlanHistory({
                     }
                   >
                     <RotateCcw className="size-4" />
-                    Restore this version
+                    Restore
                   </Button>
                 )}
               </div>

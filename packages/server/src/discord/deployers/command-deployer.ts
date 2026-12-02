@@ -35,10 +35,7 @@ async function loadCommandData(): Promise<
 
   const commandFiles = collectModuleFiles(commandsPath, ".ts");
   const commands: RESTPostAPIApplicationCommandsJSONBody[] = [];
-
-  if (commandFiles.length === 0) {
-    logger.warn(`No command modules found in ${commandsPath}`);
-  }
+  const failed: string[] = [];
 
   for (const filePath of commandFiles) {
     const file = path.basename(filePath);
@@ -56,7 +53,19 @@ async function loadCommandData(): Promise<
       logger.debug(`Loaded command data from ${file}`);
     } catch (error) {
       logger.error(`Failed to load command data from ${file}:`, error);
+      failed.push(file);
     }
+  }
+
+  if (failed.length > 0) {
+    throw new Error(
+      `Refusing to register commands: ${failed.join(", ")} failed to load, and the full overwrite would delete them from the guild`,
+    );
+  }
+  if (commands.length === 0) {
+    throw new Error(
+      `Refusing to register commands: none found in ${commandsPath}, and the full overwrite would delete every command`,
+    );
   }
 
   return commands;

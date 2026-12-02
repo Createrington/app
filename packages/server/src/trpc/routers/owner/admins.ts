@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fetchGuildMember } from "@/discord/utils/fetch-guild-member";
+import { lookupMember } from "@/discord/utils/lookup";
 import { router, ownerProcedure } from "@/trpc/trpc";
 import { Q } from "@/db";
 import { ilikeContains } from "@/db/utils";
@@ -86,11 +86,10 @@ export const ownerAdminsRouter = router({
       const player = await Q.player.find({ discordId: input.discordId });
       const inDb = !!(await Q.admin.find({ discordId: input.discordId }));
 
-      let hasDiscordRole = false;
-      try {
-        const member = await fetchGuildMember(input.discordId);
-        hasDiscordRole = !!member?.roles.cache.has(Discord.Roles.ADMIN);
-      } catch {}
+      const lookup = await lookupMember(input.discordId);
+      const hasDiscordRole =
+        lookup.state === "found" &&
+        lookup.member.roles.cache.has(Discord.Roles.ADMIN);
 
       const activeSessions = await Q.auth.session.getActiveSessions(
         input.discordId,

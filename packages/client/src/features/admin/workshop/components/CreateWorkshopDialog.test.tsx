@@ -94,7 +94,7 @@ describe("CreateWorkshopDialog", () => {
     await user.type(screen.getByLabelText("Name"), "Create Season");
     await user.type(screen.getByLabelText("Modpack Name"), "Season 4");
     await pickVersion(user, "1.21.1");
-    await user.click(screen.getByRole("button", { name: "Create Draft" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
 
     expect(await screen.findByText("Workshop page")).toBeTruthy();
     expect(
@@ -125,7 +125,7 @@ describe("CreateWorkshopDialog", () => {
       screen.getByLabelText("Discord Forum Channel ID (Optional)"),
       "123456789012345678",
     );
-    await user.click(screen.getByRole("button", { name: "Create Draft" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
 
     await screen.findByText("Workshop page");
     expect(backend.inputsOf("admin.workshops.create")).toEqual([
@@ -154,7 +154,7 @@ describe("CreateWorkshopDialog", () => {
   it("waits for a name, a version and a modpack name", async () => {
     const { user } = renderDialog();
 
-    const create = screen.getByRole("button", { name: "Create Draft" });
+    const create = screen.getByRole("button", { name: "Create" });
     await user.type(screen.getByLabelText("Name"), "Create Season");
     await pickVersion(user, "1.21.1");
     expect(create).toHaveProperty("disabled", true);
@@ -172,7 +172,7 @@ describe("CreateWorkshopDialog", () => {
     const max = screen.getByLabelText("Suggestions per Player");
     await user.clear(max);
     await user.type(max, "30");
-    await user.click(screen.getByRole("button", { name: "Create Draft" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
 
     expect(
       await screen.findByText(

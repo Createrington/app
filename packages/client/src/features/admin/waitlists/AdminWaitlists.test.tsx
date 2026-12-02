@@ -123,9 +123,7 @@ describe("AdminWaitlists", () => {
       user: ADMIN,
     });
     await screen.findByText("newbie");
-    const search = screen.getByPlaceholderText(
-      "Search by Discord username or ID...",
-    );
+    const search = screen.getByPlaceholderText("Discord username or ID...");
 
     await user.type(search, "vet");
     await waitFor(() =>

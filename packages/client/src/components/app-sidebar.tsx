@@ -174,7 +174,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 {isOwner && (
                   <NavSection
                     label="Owner"
-                    tooltip="Owner Panel"
+                    tooltip="Owner"
                     icon={StarIcon}
                     tone="amber"
                     items={OWNER_NAV}

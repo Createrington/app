@@ -37,6 +37,7 @@ const MEDIEVAL: Pack = {
   enabled: true,
   isActive: false,
   lastActivatedAt: null,
+  installedFiles: null,
   deletedAt: null,
   createdAt: "2026-10-01T10:00:00.000Z",
   updatedAt: "2026-10-01T10:00:00.000Z",
@@ -71,6 +72,7 @@ const OCEAN: Pack = {
   description: "Shipwrecks",
   isActive: true,
   lastActivatedAt: "2026-11-20T10:00:00.000Z",
+  installedFiles: null,
   mods: [],
 };
 
@@ -180,9 +182,8 @@ describe("AdminStructurePacks", () => {
   it("invites the first pack when there are none", async () => {
     const { user } = renderPage({ "admin.structurePacks.list": [] });
 
-    await user.click(
-      await screen.findByRole("button", { name: "Create First Pack" }),
-    );
+    expect(await screen.findByText("No structure packs yet")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Add" }));
 
     expect(
       await screen.findByRole("dialog", { name: "Create Structure Pack" }),

@@ -128,7 +128,7 @@ export function CreatePromptModal({ open, onClose }: Props) {
       onClose={handleClose}
       title="New Player Prompt"
       onConfirm={handleSubmit}
-      confirmLabel="Post to Discord"
+      confirmLabel="Post"
       loading={createMutation.isPending}
       contentClassName="sm:max-w-lg"
       asForm

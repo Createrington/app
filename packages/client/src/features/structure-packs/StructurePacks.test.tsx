@@ -21,6 +21,7 @@ const CURRENT: Current = {
   enabled: true,
   isActive: true,
   lastActivatedAt: null,
+  installedFiles: null,
   deletedAt: null,
   createdAt: "2026-11-01T12:00:00.000Z",
   updatedAt: "2026-11-01T12:00:00.000Z",
@@ -66,9 +67,7 @@ describe("StructurePacks", () => {
   it("opens the voting portal from the hero", async () => {
     const { user } = renderWith(<StructurePacks />, { answers: answers() });
 
-    await user.click(
-      screen.getByRole("button", { name: "Vote & boost a pack" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Vote & boost" }));
 
     expect(
       await screen.findByRole("button", { name: "Exit portal" }),

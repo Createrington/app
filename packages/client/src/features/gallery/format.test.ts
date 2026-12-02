@@ -15,7 +15,7 @@ const SHOT: GalleryItem = {
     full: "https://cdn.example/full.webp",
     thumb: "https://cdn.example/thumb.webp",
   },
-  publishedAt: "2026-11-01T12:00:00.000Z",
+  submittedAt: "2026-11-01T12:00:00.000Z",
   author: { minecraftUuid: "uuid-steve", minecraftUsername: "Steve" },
   credits: [],
 };

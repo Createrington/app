@@ -190,19 +190,22 @@ export class GalleryService {
     const pending = await this.pendingFromMessage(messageId);
     if (pending.length === 0) return 0;
 
-    await Q.gallery.submission.updateAll(
+    const withdrawn = await Q.gallery.submission.updateAllAndReturn(
       { status: "withdrawn" },
-      { id: { $in: pending.map((submission) => submission.id) } },
+      {
+        id: { $in: pending.map((submission) => submission.id) },
+        status: "pending",
+      },
     );
-    for (const submission of pending) {
+    for (const submission of withdrawn) {
       await this.removeOriginal(submission.originalPath);
     }
 
     logger.info(
-      `Gallery: withdrew ${pending.length} pending submission(s) after message ${messageId} was deleted`,
+      `Gallery: withdrew ${withdrawn.length} pending submission(s) after message ${messageId} was deleted`,
     );
 
-    return pending.length;
+    return withdrawn.length;
   }
 
   /** Copies an edited message text onto every pending submission harvested from that message. */
@@ -355,15 +358,20 @@ export class GalleryService {
   ): Promise<GallerySubmission> {
     const submission = await this.requirePending(id);
 
-    const rejected = await Q.gallery.submission.updateAndReturn(
-      { id },
+    const [rejected] = await Q.gallery.submission.updateAllAndReturn(
       {
         status: "rejected",
         reviewedBy: reviewer.discordId,
         reviewedAt: new Date(),
         rejectNote: note?.trim() || null,
       },
+      { id, status: "pending" },
     );
+    if (!rejected) {
+      throw new ConflictError(
+        "Gallery submission was reviewed while this rejection was in progress",
+      );
+    }
 
     await this.removeOriginal(submission.originalPath);
     await markSourceMessage(
@@ -552,11 +560,13 @@ export class GalleryService {
       body: variants.full.body,
       contentType: variants.full.contentType,
     });
-    await objectStorage.put({
-      key: thumbKey,
-      body: variants.thumb.body,
-      contentType: variants.thumb.contentType,
-    });
+    await this.withUploadCleanup([fullKey], () =>
+      objectStorage.put({
+        key: thumbKey,
+        body: variants.thumb.body,
+        contentType: variants.thumb.contentType,
+      }),
+    );
     return {
       fullKey,
       thumbKey,

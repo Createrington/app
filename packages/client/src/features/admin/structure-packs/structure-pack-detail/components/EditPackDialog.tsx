@@ -49,7 +49,7 @@ export function EditPackDialog({
       title="Edit Pack"
       confirmLabel={
         <>
-          <Save className="mr-1 size-3" />
+          <Save className="size-3" />
           Save
         </>
       }

@@ -108,7 +108,7 @@ export function PlanDetail() {
     return (
       <EmptyState icon={FileQuestion} message="Plan not found.">
         <NavLink to={PLANNING_PATH} className="text-primary underline">
-          Back to planning
+          Back
         </NavLink>
       </EmptyState>
     );
@@ -182,7 +182,7 @@ export function PlanDetail() {
               </SelectContent>
             </Select>
             <Button variant="outline" onClick={() => setEditing(true)}>
-              <Pencil className="mr-2 size-4" />
+              <Pencil className="size-4" />
               Edit
             </Button>
             <Button

@@ -1,19 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { balanceRepo, bulkAdjust } = vi.hoisted(() => ({
+const { balanceRepo } = vi.hoisted(() => ({
   balanceRepo: {
     adminGrant: vi.fn(),
     adminDeduct: vi.fn(),
     adminSet: vi.fn(),
   },
-  bulkAdjust: vi.fn(),
 }));
 
-vi.mock("@/db", () => ({
-  balanceRepo,
-  playerBalanceRepo: { bulkAdjust },
-  playerRepo: {},
-}));
+vi.mock("@/db", () => ({ balanceRepo }));
 vi.mock("@/services/auth/admin-status/admin-status.service", () => ({
   adminStatusService: { isAdmin: vi.fn().mockResolvedValue(true) },
 }));
@@ -192,83 +187,5 @@ describe("admin.players.balance.adjust", () => {
       code: "NOT_FOUND",
       message: "Player not found",
     });
-  });
-});
-
-describe("admin.players.balance.bulkAdjust", () => {
-  const input = {
-    playerUuids: [PLAYER_UUID, "cccccccc-cccc-4ccc-8ccc-cccccccccccc"],
-    amount: -25,
-    reason: "duplication exploit",
-  };
-
-  it("passes the signed amount and the admin to the bulk adjustment and summarizes the outcome", async () => {
-    bulkAdjust.mockResolvedValue([
-      {
-        playerUuid: PLAYER_UUID,
-        playerUsername: "Steve",
-        success: true,
-        newBalance: 75,
-      },
-      {
-        playerUuid: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
-        playerUsername: "Alex",
-        success: false,
-        error: "Insufficient balance: has 10.000, needs 25.000",
-      },
-    ]);
-
-    const result = await caller.bulkAdjust(input);
-
-    expect(bulkAdjust).toHaveBeenCalledWith(
-      input.playerUuids,
-      -25,
-      TEST_ADMIN.discordId,
-      TEST_ADMIN.minecraftUsername,
-      "duplication exploit",
-    );
-    expect(result.summary).toEqual({ total: 2, successful: 1, failed: 1 });
-  });
-
-  it("trims the reason before it is recorded", async () => {
-    bulkAdjust.mockResolvedValue([]);
-
-    await caller.bulkAdjust({ ...input, reason: "  duplication exploit  " });
-
-    expect(bulkAdjust).toHaveBeenCalledWith(
-      input.playerUuids,
-      -25,
-      TEST_ADMIN.discordId,
-      TEST_ADMIN.minecraftUsername,
-      "duplication exploit",
-    );
-  });
-
-  it("refuses a zero adjustment", async () => {
-    const error = await rejection(caller.bulkAdjust({ ...input, amount: 0 }));
-
-    expect(error).toMatchObject({
-      code: "BAD_REQUEST",
-      message: "Amount cannot be zero",
-    });
-    expect(bulkAdjust).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ["a fractional amount", { amount: 2.5 }],
-    ["an empty player list", { playerUuids: [] }],
-    [
-      "more than 100 players",
-      { playerUuids: Array.from({ length: 101 }, () => PLAYER_UUID) },
-    ],
-    ["an empty reason", { reason: "" }],
-    ["a whitespace-only reason", { reason: "   " }],
-  ])("rejects %s", async (_label, overrides) => {
-    const error = await rejection(
-      caller.bulkAdjust({ ...input, ...overrides }),
-    );
-
-    expect(error.code).toBe("BAD_REQUEST");
-    expect(bulkAdjust).not.toHaveBeenCalled();
   });
 });

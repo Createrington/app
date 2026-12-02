@@ -80,7 +80,7 @@ describe("modReviewActions", () => {
 
     start.onClick();
 
-    expect(start.label).toBe("Start Testing");
+    expect(start.label).toBe("Test");
     expect(start.disabled).toBe(false);
     expect(review.onReview).toHaveBeenCalledWith(1, "start_testing");
   });
@@ -123,18 +123,18 @@ describe("modReviewActions", () => {
 
     expect(blocked.label).toBe("Environment not specified");
     expect(blocked.disabled).toBe(true);
-    expect(ready.label).toBe("Approve for Next Update");
+    expect(ready.label).toBe("Approve");
     expect(ready.disabled).toBe(false);
   });
 
   it("can send testing and staged mods back a stage", () => {
     expect(labels(mod({ status: "testing" }))).toEqual([
-      "Approve for Next Update",
-      "Send Back a Stage",
+      "Approve",
+      "Send back",
       "Reject",
     ]);
     expect(labels(mod({ status: "next_update" }))).toEqual([
-      "Send Back a Stage",
+      "Send back",
       "Reject",
     ]);
   });
@@ -154,7 +154,7 @@ describe("modReviewActions", () => {
 
     expect(actions.map((action) => action.label)).toEqual([
       "Approve",
-      "Edit Reason",
+      "Edit reason",
     ]);
     expect(review.onReject).toHaveBeenCalledWith({
       workshopModId: 1,

@@ -198,7 +198,7 @@ describe("SubmissionGrid", () => {
 
     expect(await screen.findByText("Gallery is down")).toBeTruthy();
     backend.answer("admin.gallery.list", page([APPROVED]));
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(
       await screen.findByRole("img", { name: "Sky island at dusk" }),

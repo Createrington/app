@@ -121,7 +121,7 @@ describe("ActivityTab", () => {
 
     expect(onView.mock.calls).toEqual([[1]]);
     expect(
-      within(rowOf("Old Mod")).queryAllByRole("button", { name: "View mod" }),
+      within(rowOf("Old Mod")).queryAllByRole("button", { name: "View" }),
     ).toHaveLength(0);
   });
 

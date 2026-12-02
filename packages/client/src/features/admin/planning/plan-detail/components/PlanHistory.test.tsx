@@ -78,9 +78,7 @@ describe("PlanHistory", () => {
 
     expect(screen.getByText("Shops")).toBeTruthy();
     expect(screen.getByText("No description.")).toBeTruthy();
-    await user.click(
-      screen.getByRole("button", { name: "Restore this version" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Restore" }));
 
     expect(await screen.findByText("Version restored")).toBeTruthy();
     expect(backend.inputsOf("admin.planning.items.restore")).toEqual([
@@ -105,8 +103,6 @@ describe("PlanHistory", () => {
     expect(
       screen.getByRole("button", { name: "Hide this version" }),
     ).toHaveProperty("ariaExpanded", "true");
-    expect(
-      screen.queryByRole("button", { name: "Restore this version" }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Restore" })).toBeNull();
   });
 });

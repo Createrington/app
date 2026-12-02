@@ -1,12 +1,14 @@
 import type { PlaytimeRepository } from "@/db/repositories/playtime";
-import { fetchGuildMember } from "@/discord/utils/fetch-guild-member";
+import { lookupMember } from "@/discord/utils/lookup";
 import { markJoinedMinecraft } from "@/services/waitlist/progress-embed";
 import type { PlaytimeService } from "./playtime.service";
 
 async function syncNickname(discordId: string, username: string) {
   try {
-    const member = await fetchGuildMember(discordId);
-    await member?.setNickname(username, "Minecraft account renamed");
+    const lookup = await lookupMember(discordId);
+    if (lookup.state === "found") {
+      await lookup.member.setNickname(username, "Minecraft account renamed");
+    }
   } catch (error) {
     logger.warn(`Could not set the nickname of ${username}:`, error);
   }
@@ -25,23 +27,26 @@ type SessionWriter = Pick<
  * credits it again, and `sessionAggregated` is emitted once a session end is
  * stored. A player's first session also completes the waitlist "joined
  * Minecraft" step, and a session that adopted a new Minecraft name renames
- * the player's Discord nickname to it. Every write is tracked so shutdown
- * can wait for them.
+ * the player's Discord nickname to it. Writes for one player on one server
+ * run one after another in event order, so a late session end can never land
+ * after the next session's start, and a failed session end is retried once.
+ * Every write is tracked so shutdown can wait for them.
  */
 export class PlaytimePersistence {
   private pending = new Set<Promise<unknown>>();
+  private queues = new Map<string, Promise<unknown>>();
 
   constructor(private readonly writer: SessionWriter) {}
 
   /** Subscribes to one PlaytimeService; call once per server. */
   connect(service: PlaytimeService, serverId: number): void {
     service.on("sessionStart", (event) => {
-      this.track(
+      this.enqueue(serverId, event.uuid, () =>
         this.writer
           .startSession(event)
           .then(async (started) => {
             if (!started) return;
-            service.setSessionId(event.uuid, started.sessionId);
+            service.setSessionId(event, started.sessionId);
             if (started.renamedFrom) {
               await syncNickname(started.discordId, event.username);
             }
@@ -63,7 +68,7 @@ export class PlaytimePersistence {
     });
 
     service.on("sessionProgress", (event) => {
-      this.track(
+      this.enqueue(serverId, event.uuid, () =>
         this.writer.progressSession(event).catch((error) => {
           logger.error(
             `Failed to handle sessionProgress event for server ${serverId}:`,
@@ -79,9 +84,16 @@ export class PlaytimePersistence {
     });
 
     service.on("sessionEnd", (event) => {
-      this.track(
+      this.enqueue(serverId, event.uuid, () =>
         this.writer
           .endSession(event)
+          .catch((error) => {
+            logger.warn(
+              `Retrying the sessionEnd write of ${event.username} (${event.uuid}) on server ${serverId}:`,
+              error,
+            );
+            return this.writer.endSession(event);
+          })
           .then(() => {
             service.emit("sessionAggregated", event);
           })
@@ -122,6 +134,21 @@ export class PlaytimePersistence {
         `${this.pending.size} playtime write(s) still in flight after ${timeoutMs}ms`,
       );
     }
+  }
+
+  private enqueue(
+    serverId: number,
+    uuid: string,
+    write: () => Promise<unknown>,
+  ): void {
+    const key = `${serverId}:${uuid}`;
+    const previous = this.queues.get(key) ?? Promise.resolve();
+    const next = previous.then(write, write);
+    this.queues.set(key, next);
+    void next.finally(() => {
+      if (this.queues.get(key) === next) this.queues.delete(key);
+    });
+    this.track(next);
   }
 
   private track(promise: Promise<unknown>): void {

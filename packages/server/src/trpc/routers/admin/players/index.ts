@@ -4,7 +4,6 @@ import { balanceRouter } from "./balance";
 import { strikesRouter } from "./strikes";
 import { bansRouter } from "./bans";
 import { sessionsRouter } from "./sessions";
-import { playtimeRouter } from "./playtime";
 import { ticketsRouter } from "./tickets";
 import { auditRouter } from "./audit";
 import { transactionsRouter } from "./transactions";
@@ -16,7 +15,6 @@ export const adminPlayersRouter = router({
   strikes: strikesRouter,
   bans: bansRouter,
   sessions: sessionsRouter,
-  playtime: playtimeRouter,
   tickets: ticketsRouter,
   audit: auditRouter,
   transactions: transactionsRouter,

@@ -63,7 +63,7 @@ export function PlayerStatsCards({
             className="w-full"
             onClick={onAdjustBalance}
           >
-            Adjust Balance
+            Adjust
           </Button>
         }
       />

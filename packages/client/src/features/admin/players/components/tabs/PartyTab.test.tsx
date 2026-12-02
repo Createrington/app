@@ -83,9 +83,7 @@ describe("PartyTab", () => {
     expect(screen.getByText("We build trains")).toBeTruthy();
     expect(screen.getByText("Free to join")).toBeTruthy();
     expect(
-      screen
-        .getByRole("link", { name: "Open in Parties" })
-        .getAttribute("href"),
+      screen.getByRole("link", { name: "Open" }).getAttribute("href"),
     ).toBe("/admin/tools/parties?party=7");
     expect(backend.inputsOf("admin.parties.playerStatus")).toEqual([
       { serverId: 1, playerUuid: UUID },

@@ -82,7 +82,7 @@ describe("AdminChatHistory", () => {
     renderPage(fails("SERVICE_UNAVAILABLE", "The assistant is offline"));
 
     expect(await screen.findByText("The assistant is offline")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
   it("loads the next page from the cursor", async () => {

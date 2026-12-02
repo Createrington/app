@@ -15,6 +15,7 @@ const PACK: Pack = {
   enabled: true,
   isActive: false,
   lastActivatedAt: null,
+  installedFiles: null,
   deletedAt: null,
   createdAt: "2026-10-01T10:00:00.000Z",
   updatedAt: "2026-10-01T10:00:00.000Z",
@@ -84,7 +85,7 @@ describe("StructurePackDetail", () => {
     });
 
     expect(await screen.findByText("Pack is unavailable")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
   it("disables the pack from the enabled box", async () => {
@@ -112,6 +113,20 @@ describe("StructurePackDetail", () => {
     ).toHaveProperty("disabled", true);
     expect(screen.getByText("Active")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+  });
+
+  it("locks the mods of the active pack", async () => {
+    renderDetail({
+      "admin.structurePacks.get": { ...PACK, isActive: true },
+    });
+
+    expect(
+      await screen.findByText(
+        "This pack is live on the server. Clear or rotate it to change its mods.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
   });
 
   it("deletes the pack after confirming and returns to the list", async () => {
@@ -167,10 +182,10 @@ describe("StructurePackDetail", () => {
   it("opens the curseforge search to add a mod", async () => {
     const { user } = renderDetail({ "admin.structurePacks.get": PACK });
 
-    await user.click(await screen.findByRole("button", { name: "Add Mod" }));
+    await user.click(await screen.findByRole("button", { name: "Add" }));
 
     expect(
-      await screen.findByPlaceholderText("Search CurseForge mods..."),
+      await screen.findByPlaceholderText("Search CurseForge..."),
     ).toBeTruthy();
   });
 });

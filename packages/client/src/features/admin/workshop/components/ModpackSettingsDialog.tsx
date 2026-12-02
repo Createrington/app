@@ -10,6 +10,15 @@ import { useDialogDraft } from "@/hooks/use-dialog-draft";
 import { Field, FieldLabel } from "@/components/ui/field";
 
 type ModpackSettings = RouterOutput["admin"]["modpacks"]["list"][number];
+type ModpackPatch = Pick<
+  ModpackSettings,
+  | "name"
+  | "description"
+  | "curseforgeProjectId"
+  | "shipsServerPack"
+  | "titleImageUrl"
+  | "iconUrl"
+>;
 
 export function ModpackSettingsDialog({
   modpack,
@@ -84,19 +93,26 @@ export function ModpackSettingsDialog({
       toast.error(validationError);
       return;
     }
-    updateMutation.mutate({
-      modpackId: modpack.id,
-      patch: {
-        name: name.trim(),
-        description: description.trim() || null,
-        curseforgeProjectId: publishedPackId.trim()
-          ? Number(publishedPackId)
-          : null,
-        shipsServerPack,
-        titleImageUrl: titleImageUrl.trim() || null,
-        iconUrl: iconUrl.trim() || null,
-      },
-    });
+    const next: ModpackPatch = {
+      name: name.trim(),
+      description: description.trim() || null,
+      curseforgeProjectId: publishedPackId.trim()
+        ? Number(publishedPackId)
+        : null,
+      shipsServerPack,
+      titleImageUrl: titleImageUrl.trim() || null,
+      iconUrl: iconUrl.trim() || null,
+    };
+    const patch = Object.fromEntries(
+      Object.entries(next).filter(
+        ([key, value]) => value !== modpack[key as keyof ModpackPatch],
+      ),
+    ) as Partial<ModpackPatch>;
+    if (Object.keys(patch).length === 0) {
+      onOpenChange(false);
+      return;
+    }
+    updateMutation.mutate({ modpackId: modpack.id, patch });
   };
 
   return (
@@ -192,7 +208,7 @@ export function ModpackSettingsDialog({
           </div>
           <div className="text-xs text-muted-foreground">
             Turns on by itself once a release is read together with its server
-            pack. While on, "Check Published Pack" refuses a read that finds no
+            pack. While on, checking the published pack fails when it finds no
             server pack instead of marking every server-side mod as dropped.
             Turn it off only if the pack stopped shipping one for good.
           </div>

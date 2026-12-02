@@ -277,7 +277,7 @@ export function AdminTools() {
         <FilterBar
           search={query}
           onSearchChange={setQuery}
-          placeholder="Search tools..."
+          placeholder="Search..."
           activeCount={query.trim() ? 1 : 0}
         />
 

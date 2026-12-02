@@ -140,7 +140,7 @@ describe("OwnerLauncherPacks", () => {
 
     expect(
       await screen.findByText(
-        "No pack is offered yet. Offer a modpack to list it in the launcher.",
+        "No pack is offered yet. Offer one to list it in the launcher.",
       ),
     ).toBeTruthy();
   });
@@ -166,10 +166,8 @@ describe("OwnerLauncherPacks", () => {
     });
 
     await screen.findByText("createrington-test");
-    await user.click(screen.getByRole("button", { name: "Offer a modpack" }));
+    await user.click(screen.getByRole("button", { name: "Offer" }));
 
-    expect(
-      screen.getByRole("dialog", { name: "Offer a modpack to the launcher" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Offer modpack" })).toBeTruthy();
   });
 });

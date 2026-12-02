@@ -81,7 +81,7 @@ export function OwnerAdmins() {
         description="Everyone with an entry in the DB admin table."
         actions={
           <Button onClick={() => setPromoteOpen(true)}>
-            <UserPlus className="mr-2 size-4" />
+            <UserPlus className="size-4" />
             Promote
           </Button>
         }

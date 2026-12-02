@@ -17,10 +17,12 @@ interface Mod {
 
 export function ModsList({
   mods,
+  locked,
   onAdd,
   onRemove,
 }: {
   mods: Mod[];
+  locked: boolean;
   onAdd: () => void;
   onRemove: (target: RemoveTarget) => void;
 }) {
@@ -70,15 +72,19 @@ export function ModsList({
         <div>
           <h2 className="font-semibold">Mods</h2>
           <p className="text-sm text-muted-foreground">
-            CurseForge mods included in this pack
+            {locked
+              ? "This pack is live on the server. Clear or rotate it to change its mods."
+              : "CurseForge mods included in this pack"}
           </p>
         </div>
-        <HeaderActions>
-          <Button size="sm" onClick={onAdd}>
-            <Plus className="size-4" />
-            Add Mod
-          </Button>
-        </HeaderActions>
+        {!locked && (
+          <HeaderActions>
+            <Button size="sm" onClick={onAdd}>
+              <Plus className="size-4" />
+              Add
+            </Button>
+          </HeaderActions>
+        )}
       </div>
       {mods.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
@@ -90,19 +96,23 @@ export function ModsList({
           columns={columns}
           rows={mods}
           rowKey={(mod) => mod.id}
-          actions={(mod) => [
-            {
-              label: "Remove",
-              icon: Trash2,
-              variant: "destructive",
-              onClick: () =>
-                onRemove({
-                  modId: mod.id,
-                  modName: mod.modName,
-                  fileName: mod.fileName,
-                }),
-            },
-          ]}
+          actions={
+            locked
+              ? undefined
+              : (mod) => [
+                  {
+                    label: "Remove",
+                    icon: Trash2,
+                    variant: "destructive",
+                    onClick: () =>
+                      onRemove({
+                        modId: mod.id,
+                        modName: mod.modName,
+                        fileName: mod.fileName,
+                      }),
+                  },
+                ]
+          }
           actionSlots={1}
         />
       )}

@@ -40,7 +40,7 @@ vi.mock("@/config", async (importOriginal) => {
 });
 
 import { TRPCError } from "@trpc/server";
-import { AuthRole, type JWTPayload } from "@createrington/shared/auth";
+import type { JWTPayload } from "@createrington/shared/auth";
 import { ownerRouter } from "@/trpc/routers/owner";
 import { testContext } from "@/tests/helpers/trpc";
 
@@ -52,7 +52,7 @@ function user(overrides: Partial<JWTPayload>): JWTPayload {
   return {
     discordId: "100000000000000001",
     username: "steve",
-    role: AuthRole.USER,
+    role: "user",
     isAdmin: false,
     minecraftUuid: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     minecraftUsername: "Steve",
@@ -69,7 +69,7 @@ const CALLERS = [
   },
   {
     who: "an unverified account using the owner's Discord ID",
-    user: user({ discordId: OWNER_ID, role: AuthRole.UNVERIFIED }),
+    user: user({ discordId: OWNER_ID, role: "unverified" }),
     code: "FORBIDDEN",
     message: "Account verification required",
   },
@@ -81,7 +81,7 @@ const CALLERS = [
   },
   {
     who: "an admin who is not the owner",
-    user: user({ role: AuthRole.ADMIN, isAdmin: true }),
+    user: user({ role: "admin", isAdmin: true }),
     code: "FORBIDDEN",
     message: "Owner access required",
   },

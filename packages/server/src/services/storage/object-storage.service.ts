@@ -49,16 +49,25 @@ export class ObjectStorageService {
     );
   }
 
-  /** Deletes the given keys; keys that do not exist are not an error. */
+  /** Deletes the given keys; keys that do not exist are not an error. Throws when the bucket refused to delete any of them, listing each refused key with its error code. */
   async delete(keys: string[]): Promise<void> {
     if (keys.length === 0) return;
 
-    await this.getClient().send(
+    const { Errors: failures = [] } = await this.getClient().send(
       new DeleteObjectsCommand({
         Bucket: config.r2.bucket,
         Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true },
       }),
     );
+
+    if (failures.length > 0) {
+      const listed = failures
+        .map((failure) => `${failure.Key}: ${failure.Code ?? "unknown"}`)
+        .join(", ");
+      throw new Error(
+        `Object storage refused to delete ${failures.length} of ${keys.length} key(s): ${listed}`,
+      );
+    }
   }
 
   private getClient(): S3Client {

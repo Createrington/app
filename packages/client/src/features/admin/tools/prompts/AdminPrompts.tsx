@@ -192,7 +192,7 @@ export function AdminPrompts() {
               />
             </Button>
             <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="size-4" /> New Prompt
+              <Plus className="size-4" /> Add
             </Button>
           </>
         }

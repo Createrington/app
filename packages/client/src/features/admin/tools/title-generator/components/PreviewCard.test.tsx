@@ -75,7 +75,7 @@ describe("PreviewCard", () => {
     expect(
       screen.getByText("Nothing to render yet. Add some text."),
     ).toBeTruthy();
-    expect(button("Download PNG")).toHaveProperty("disabled", true);
+    expect(button("Download")).toHaveProperty("disabled", true);
   });
 
   it("shows why the render failed", () => {
@@ -93,10 +93,10 @@ describe("PreviewCard", () => {
   it("downloads the png under the title's name", async () => {
     const { user } = setup();
     await waitFor(() =>
-      expect(button("Download PNG")).toHaveProperty("disabled", false),
+      expect(button("Download")).toHaveProperty("disabled", false),
     );
 
-    await user.click(button("Download PNG"));
+    await user.click(button("Download"));
 
     expect(downloads).toEqual(["minecraft_createrington.png"]);
   });
@@ -117,7 +117,7 @@ describe("PreviewCard", () => {
 
     await screen.findByText("400 x 100 · 2.0 KB");
     expect(button("Copy")).toHaveProperty("disabled", true);
-    expect(button("Download PNG")).toHaveProperty("disabled", true);
+    expect(button("Download")).toHaveProperty("disabled", true);
   });
 
   it("keeps the buttons off when the png cannot be made", async () => {
@@ -125,6 +125,6 @@ describe("PreviewCard", () => {
     setup();
 
     expect(await screen.findByText("400 x 100")).toBeTruthy();
-    expect(button("Download PNG")).toHaveProperty("disabled", true);
+    expect(button("Download")).toHaveProperty("disabled", true);
   });
 });

@@ -82,7 +82,7 @@ jobs:
             --plain --silent)
           echo "INFISICAL_TOKEN=$TOKEN" >> "$GITHUB_ENV"
 
-      - name: Scrape Discord entities, generate types, command docs, and deploy commands
+      - name: Scrape Discord entities, generate types and command docs
         run: |
           pnpm exec infisical run --projectId="$INFISICAL_PROJECT_ID" --env=prod --command '
             export DB_HOST="$DEPLOY_DB_HOST"
@@ -90,7 +90,6 @@ jobs:
             pnpm scrape-discord
             pnpm generate:ci
             pnpm generate-command-docs:json
-            pnpm deploy-commands
           '
 
       - name: Resolve app version
@@ -106,10 +105,35 @@ jobs:
           VITE_COMMIT_SHA: ${{ env.COMMIT_SHA }}
         run: pnpm build
 
-      - name: Deploy frontend
+      - name: Migrate database
+        if: steps.scope.outputs.client_only != 'true'
         run: |
-          rm -rf "${WWW_DIR:?}"/*
-          cp -r dist/public/* "$WWW_DIR/"
+          pnpm exec infisical run --projectId="$INFISICAL_PROJECT_ID" --env=prod --command '
+            export DB_HOST="$DEPLOY_DB_HOST"
+            export DB_PORT="$DEPLOY_DB_PORT"
+            export PGPASSWORD="$DB_PASSWORD"
+            pnpm db:migrate
+          '
+
+      - name: Sync readonly role grants
+        if: steps.scope.outputs.client_only != 'true'
+        run: |
+          command -v psql > /dev/null || { apt-get update > /dev/null && apt-get install -y postgresql-client > /dev/null; }
+          pnpm exec infisical run --projectId="$INFISICAL_PROJECT_ID" --env=prod --command '
+            export DB_HOST="$DEPLOY_DB_HOST"
+            export DB_PORT="$DEPLOY_DB_PORT"
+            export PGPASSWORD="$DB_PASSWORD"
+            bash docker/db/sync-readonly-grants.sh
+          '
+
+      - name: Register slash commands
+        if: steps.scope.outputs.client_only != 'true'
+        run: |
+          pnpm exec infisical run --projectId="$INFISICAL_PROJECT_ID" --env=prod --command '
+            export DB_HOST="$DEPLOY_DB_HOST"
+            export DB_PORT="$DEPLOY_DB_PORT"
+            pnpm deploy-commands
+          '
 
       - name: Deploy backend
         run: |
@@ -124,28 +148,6 @@ jobs:
           mkdir -p "$APP_DIR/docker/db"
           cp docker/db/claude-readonly-role.sql docker/db/sync-readonly-grants.sh "$APP_DIR/docker/db/"
 
-      - name: Migrate database
-        if: steps.scope.outputs.client_only != 'true'
-        run: |
-          pnpm exec infisical run --projectId="$INFISICAL_PROJECT_ID" --env=prod --command '
-            export DB_HOST="$DEPLOY_DB_HOST"
-            export DB_PORT="$DEPLOY_DB_PORT"
-            export PGPASSWORD="$DB_PASSWORD"
-            pnpm db:migrate
-          '
-
-      - name: Sync readonly role grants
-        if: steps.scope.outputs.client_only != 'true'
-        continue-on-error: true
-        run: |
-          command -v psql > /dev/null || { apt-get update > /dev/null && apt-get install -y postgresql-client > /dev/null; }
-          pnpm exec infisical run --projectId="$INFISICAL_PROJECT_ID" --env=prod --command '
-            export DB_HOST="$DEPLOY_DB_HOST"
-            export DB_PORT="$DEPLOY_DB_PORT"
-            export PGPASSWORD="$DB_PASSWORD"
-            bash docker/db/sync-readonly-grants.sh
-          '
-
       - name: Sync runtime .env from Infisical
         run: |
           pnpm exec infisical export --projectId="$INFISICAL_PROJECT_ID" --env=prod --format=dotenv > "$APP_DIR/.env"
@@ -156,9 +158,14 @@ jobs:
         run: |
           rm -f "$APP_DIR/.maintenance"
           chown -R "$DEPLOY_OWNER" "$APP_DIR"
-          chown -R "$DEPLOY_OWNER" "$WWW_DIR"
           if [ '${{ steps.scope.outputs.client_only }}' = 'true' ]; then
             echo "Client-only deploy - skipping restart trigger."
           else
             touch "$APP_DIR/.restart-trigger"
           fi
+
+      - name: Deploy frontend
+        run: |
+          rm -rf "${WWW_DIR:?}"/*
+          cp -r dist/public/* "$WWW_DIR/"
+          chown -R "$DEPLOY_OWNER" "$WWW_DIR"

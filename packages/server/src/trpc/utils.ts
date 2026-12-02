@@ -88,12 +88,6 @@ export function inputValidationMessage(error: TRPCError): string | null {
 const INVALID_PLAYER_ID =
   "Invalid player ID. Must be a Discord ID, Minecraft UUID, or Minecraft Username.";
 
-export function parsePlayerId(id: string) {
-  const identifier = idToObject(id);
-  if (!identifier) throw trpcError.badRequest(INVALID_PLAYER_ID);
-  return identifier;
-}
-
 export const playerId = () =>
   z
     .string()

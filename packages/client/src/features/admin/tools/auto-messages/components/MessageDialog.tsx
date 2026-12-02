@@ -191,7 +191,7 @@ export function MessageDialog({
             onClick={addFollowup}
             disabled={followups.length >= MAX_FOLLOWUPS || isPending}
           >
-            <Plus className="mr-1 size-3" />
+            <Plus className="size-4" />
             Add follow-up
           </Button>
         </div>
@@ -276,7 +276,7 @@ function FollowupRow({
             onClick={onRemove}
             className="text-destructive hover:text-destructive ml-auto h-8"
           >
-            <Trash2 className="mr-1 size-3" />
+            <Trash2 className="size-4" />
             Remove
           </Button>
         </div>

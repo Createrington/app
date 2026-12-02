@@ -208,7 +208,7 @@ export function InactivityManagement() {
                     disabled={!canMutate}
                     loading={triggerResolveRemove.isPending}
                   >
-                    <UserX className="mr-2 size-4" />
+                    <UserX className="size-4" />
                     Process Overdue
                   </Button>
                 </span>
@@ -230,11 +230,11 @@ export function InactivityManagement() {
                   >
                     <RefreshCw
                       className={cn(
-                        "mr-2 size-4",
+                        "size-4",
                         triggerCleanup.isPending && "animate-spin",
                       )}
                     />
-                    Run Cleanup Now
+                    Run cleanup
                   </Button>
                 </span>
               </TooltipTrigger>
@@ -284,7 +284,7 @@ export function InactivityManagement() {
       <FilterBar
         search={searchQuery}
         onSearchChange={setSearchQuery}
-        placeholder="Search by username..."
+        placeholder="Search username..."
         activeCount={(searchQuery ? 1 : 0) + (statusFilter !== "all" ? 1 : 0)}
       >
         <Select
@@ -322,7 +322,7 @@ export function InactivityManagement() {
             },
             {
               label: canMutate
-                ? "Remove now"
+                ? "Remove"
                 : "Only available on the production deployment",
               icon: Trash2,
               variant: "destructive",

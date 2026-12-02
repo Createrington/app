@@ -8,6 +8,11 @@ const MAX_CACHED_AVATARS = 1024;
 export const AVATAR_DEFAULT_SIZE = 64;
 export const AVATAR_MIN_SIZE = 8;
 export const AVATAR_MAX_SIZE = 512;
+export const AVATAR_SIZES = [8, 16, 32, 64, 128, 256, 512] as const;
+
+export function snapAvatarSize(size: number): number {
+  return AVATAR_SIZES.find((step) => step >= size) ?? AVATAR_MAX_SIZE;
+}
 
 export interface PlayerAvatar {
   png: Buffer;

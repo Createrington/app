@@ -95,7 +95,7 @@ function renderDialog(
 
 async function pickCastlesFile(user: ReturnType<typeof renderDialog>["user"]) {
   await user.type(
-    screen.getByPlaceholderText("Search CurseForge mods..."),
+    screen.getByPlaceholderText("Search CurseForge..."),
     "castle",
   );
   await user.click(await screen.findByText("Castles"));
@@ -108,7 +108,7 @@ describe("AddModDialog", () => {
     const { user, backend } = renderDialog({});
 
     await user.type(
-      screen.getByPlaceholderText("Search CurseForge mods..."),
+      screen.getByPlaceholderText("Search CurseForge..."),
       "castle",
     );
 
@@ -122,25 +122,17 @@ describe("AddModDialog", () => {
   it("does not open a mod that is already in the pack", async () => {
     const { user, backend } = renderDialog({});
 
-    await user.type(
-      screen.getByPlaceholderText("Search CurseForge mods..."),
-      "tow",
-    );
+    await user.type(screen.getByPlaceholderText("Search CurseForge..."), "tow");
     await user.click(await screen.findByText("Towers"));
 
-    expect(
-      screen.getByPlaceholderText("Search CurseForge mods..."),
-    ).toBeTruthy();
+    expect(screen.getByPlaceholderText("Search CurseForge...")).toBeTruthy();
     expect(backend.routes()).not.toContain("admin.structurePacks.mods.files");
   });
 
   it("says when the search finds nothing", async () => {
     const { user } = renderDialog({ "admin.structurePacks.mods.search": [] });
 
-    await user.type(
-      screen.getByPlaceholderText("Search CurseForge mods..."),
-      "zzz",
-    );
+    await user.type(screen.getByPlaceholderText("Search CurseForge..."), "zzz");
 
     expect(await screen.findByText("No mods found")).toBeTruthy();
   });
@@ -151,7 +143,7 @@ describe("AddModDialog", () => {
     });
 
     await user.type(
-      screen.getByPlaceholderText("Search CurseForge mods..."),
+      screen.getByPlaceholderText("Search CurseForge..."),
       "castle",
     );
     await user.click(await screen.findByText("Castles"));
@@ -162,10 +154,8 @@ describe("AddModDialog", () => {
       { modId: 100 },
     ]);
 
-    await user.click(screen.getByRole("button", { name: "Back to search" }));
-    expect(
-      screen.getByPlaceholderText("Search CurseForge mods..."),
-    ).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByPlaceholderText("Search CurseForge...")).toBeTruthy();
   });
 
   it("adds a mod that has no dependencies", async () => {

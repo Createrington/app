@@ -42,7 +42,7 @@ export function WhitelistResync({ serverId }: WhitelistResyncProps) {
       </div>
 
       <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)}>
-        <RefreshCw className="mr-1.5 size-3.5" />
+        <RefreshCw className="size-3.5" />
         Resync
       </Button>
 

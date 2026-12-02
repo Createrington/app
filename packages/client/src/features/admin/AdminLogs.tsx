@@ -154,7 +154,7 @@ export function AdminLogs() {
       <FilterBar
         search={searchQuery}
         onSearchChange={setSearchQuery}
-        placeholder="Search logs..."
+        placeholder="Search..."
         activeCount={
           (searchQuery ? 1 : 0) + (adminFilter !== undefined ? 1 : 0)
         }
@@ -188,7 +188,7 @@ export function AdminLogs() {
           action.metadata != null
             ? [
                 {
-                  label: "View metadata",
+                  label: "Metadata",
                   icon: Info,
                   onClick: () => setMetadataAction(action),
                 },

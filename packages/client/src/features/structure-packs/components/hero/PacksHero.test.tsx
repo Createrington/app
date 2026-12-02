@@ -23,6 +23,7 @@ function entry(
       enabled: true,
       isActive: false,
       lastActivatedAt: null,
+      installedFiles: null,
       deletedAt: null,
       createdAt: "2026-11-01T12:00:00.000Z",
       updatedAt: "2026-11-01T12:00:00.000Z",
@@ -130,9 +131,7 @@ describe("PacksHero", () => {
       "public.structurePacks.rotationInfo": ROTATION,
     });
 
-    await user.click(
-      screen.getByRole("button", { name: "Vote & boost a pack" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Vote & boost" }));
 
     expect(onEnterPortal).toHaveBeenCalledOnce();
     const getRect = onEnterPortal.mock.calls[0][0] as () => DOMRect;
@@ -159,7 +158,7 @@ describe("PacksHero", () => {
       "public.structurePacks.rotationInfo": ROTATION,
     });
 
-    await user.click(screen.getByRole("button", { name: "View active pack" }));
+    await user.click(screen.getByRole("button", { name: "Active pack" }));
 
     expect(scrollIntoView).toHaveBeenCalledOnce();
   });

@@ -113,9 +113,7 @@ export function LinkedMessages({
                       <RefreshCw className="size-3" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent side="top">
-                    Update this message
-                  </TooltipContent>
+                  <TooltipContent side="top">Update</TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -135,9 +133,7 @@ export function LinkedMessages({
                       <Unlink className="size-3" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent side="top">
-                    Unlink this message
-                  </TooltipContent>
+                  <TooltipContent side="top">Unlink</TooltipContent>
                 </Tooltip>
               </div>
             </div>

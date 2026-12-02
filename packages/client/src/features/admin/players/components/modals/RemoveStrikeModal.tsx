@@ -49,7 +49,7 @@ export function RemoveStrikeModal({
       onClose={onClose}
       title="Remove Strike"
       onConfirm={handleSubmit}
-      confirmLabel="Remove Strike"
+      confirmLabel="Remove"
       loading={removeStrike.isPending}
       disabled={!reason.trim()}
     >
@@ -57,7 +57,6 @@ export function RemoveStrikeModal({
         <FieldLabel htmlFor="remove-strike-reason">Reason</FieldLabel>
         <Textarea
           id="remove-strike-reason"
-          placeholder="Explain why this strike is being removed..."
           value={reason}
           onChange={(e) => update({ reason: e.target.value })}
           maxLength={ADMIN_REASON_MAX_LENGTH}

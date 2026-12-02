@@ -3,7 +3,7 @@ import { ForbiddenError, UnauthorizedError } from "@/errors";
 import { jwtService } from "@/services/auth/jwt";
 import { accessCookieService } from "@/services/auth/token/access-cookie.service";
 import { adminStatusService } from "@/services/auth/admin-status/admin-status.service";
-import { AuthRole, type JWTPayload } from "@createrington/shared/auth";
+import type { JWTPayload } from "@createrington/shared/auth";
 import { extractBearerToken } from "@/app/utils/bearer-token";
 import { allowedOrigins } from "@/app/utils/allowed-origins";
 
@@ -113,7 +113,7 @@ export const requireUser = (
     throw new UnauthorizedError("Authentication required");
   }
 
-  if (req.user.role === AuthRole.UNVERIFIED) {
+  if (req.user.role === "unverified") {
     logger.warn(
       `Unverified user ${req.user.minecraftUsername} (${req.user.discordId}) attempted to access user endpoint`,
     );

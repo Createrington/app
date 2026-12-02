@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useRef } from "react";
 import { useElementSize } from "@/hooks/use-element-size";
 import type { PlateDesign } from "@createrington/shared/team-tag";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PODIUM } from "@/features/team/data";
+import { PODIUM, type TeamTier } from "@/features/team/data";
 import { cn } from "@/lib/utils";
 import {
   BACKDROPS,
@@ -22,8 +22,12 @@ import { useHeadBitmaps } from "@/features/team-tag/hooks/use-head-bitmaps";
 type BoardParty = { tag: string; preset: number };
 
 const RAIL: BoardParty = { tag: "RAIL", preset: 1 };
-const BOSS_COLOR = 0xff0000;
-const ADMIN_COLOR = 0xe36009;
+const TIER_COLORS: Record<TeamTier, number> = {
+  owner: 0xff0000,
+  "dev-admin": 0xe36009,
+  admin: 0xe36009,
+  designer: 0xff00ff,
+};
 const TEAM = [...PODIUM.left, ...PODIUM.center, ...PODIUM.right];
 
 const TEAM_PARTIES: Record<string, BoardParty> = {
@@ -32,9 +36,10 @@ const TEAM_PARTIES: Record<string, BoardParty> = {
   Tetsuoken: { tag: "ZINC", preset: 3 },
   diablothe2nd: { tag: "BOOM", preset: 5 },
   Cailin05: { tag: "FARM", preset: 6 },
+  Voidversa: { tag: "VOID", preset: 7 },
 };
 
-const TEAM_PINGS = [30, 54, 112, 78, 41, 96, 64];
+const TEAM_PINGS = [88, 30, 54, 112, 78, 41, 96, 64, 47];
 
 const BOARD_PLAYERS: {
   name: string;
@@ -42,22 +47,13 @@ const BOARD_PLAYERS: {
   nameColor: number;
   pingMs: number;
   party: BoardParty | null;
-}[] = [
-  ...TEAM.map((member, i) => ({
-    name: member.username,
-    skinUrl: member.skin,
-    nameColor: member.tier === "owner" ? BOSS_COLOR : ADMIN_COLOR,
-    pingMs: TEAM_PINGS[i % TEAM_PINGS.length],
-    party: TEAM_PARTIES[member.username] ?? null,
-  })),
-  {
-    name: "VoidVersa",
-    skinUrl: null,
-    nameColor: RANKS[RANKS.length - 1].color,
-    pingMs: 88,
-    party: { tag: "VOID", preset: 7 },
-  },
-];
+}[] = TEAM.map((member, i) => ({
+  name: member.username,
+  skinUrl: member.skin,
+  nameColor: TIER_COLORS[member.tier],
+  pingMs: TEAM_PINGS[i % TEAM_PINGS.length],
+  party: TEAM_PARTIES[member.username] ?? null,
+}));
 
 const BOARD_SKIN_URLS = BOARD_PLAYERS.flatMap((player) =>
   player.skinUrl ? [player.skinUrl] : [],

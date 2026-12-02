@@ -86,14 +86,14 @@ export function RotationConfig() {
             onClick={() => setClearOpen(true)}
           >
             <Trash2 className="size-4" />
-            Clear Rotation
+            Clear
           </Button>
           <ConfirmDialog
             open={clearOpen}
             onOpenChange={setClearOpen}
             title="Clear current rotation?"
-            description="This will deactivate the current structure pack and remove its mods from the server. All current boosts will be cleared."
-            confirmLabel="Clear Rotation"
+            description="Deactivates the current structure pack and removes its mods from the server. All boosts will be cleared."
+            confirmLabel="Clear"
             variant="destructive"
             onConfirm={() => clearRotationMutation.mutateAsync()}
           />
@@ -103,14 +103,14 @@ export function RotationConfig() {
             onClick={() => setForceOpen(true)}
           >
             <Zap className="size-4" />
-            Force Rotation
+            Rotate
           </Button>
           <ConfirmDialog
             open={forceOpen}
             onOpenChange={setForceOpen}
-            title="Force rotation now?"
-            description="This will immediately select and activate a new structure pack. All current boosts will be consumed."
-            confirmLabel="Rotate Now"
+            title="Rotate now?"
+            description="Selects and activates a new structure pack. All boosts will be consumed."
+            confirmLabel="Rotate"
             onConfirm={() => forceRotationMutation.mutateAsync()}
           />
         </HeaderActions>
@@ -250,7 +250,7 @@ function RotationForm({ config }: { config: RotationFields }) {
           <div className="text-xs text-muted-foreground">
             While off, no rotations are scheduled or executed and players cannot
             purchase boosts. Turning rotations off refunds all open boosts.
-            Force Rotation still works.
+            Rotating manually still works.
           </div>
         </div>
       </label>
@@ -426,8 +426,8 @@ function RotationForm({ config }: { config: RotationFields }) {
         disabled={!hasChanges || hasErrors}
         loading={updateMutation.isPending}
       >
-        <Save className="mr-1 size-4" />
-        Save Config
+        <Save className="size-4" />
+        Save
       </Button>
     </div>
   );

@@ -101,7 +101,7 @@ describe("AdminServerDetail", () => {
 
     expect(await screen.findByText("Playtime manager offline")).toBeTruthy();
     backend.answer("admin.servers.get", DETAIL);
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(
       await screen.findByRole("heading", { name: "Survival" }),

@@ -31,14 +31,14 @@ type Action = {
 const ACTIONS: Action[] = [
   {
     icon: ArrowLeft,
-    label: "Go back",
-    description: "Return to the previous page",
+    label: "Back",
+    description: "Previous page",
     go: (navigate) => void navigate(-1),
   },
   {
     icon: Home,
     label: "Home",
-    description: "Go to the homepage",
+    description: "Homepage",
     go: (navigate) => void navigate("/"),
   },
 ];

@@ -21,14 +21,14 @@ import {
   JWT_AUDIENCE_WEB,
   TokenExpiredError,
 } from "@/services/auth/jwt/jwt.service";
-import { AuthRole } from "@createrington/shared/auth";
+
 import type { AuthenticatedUser } from "@/services/discord/oauth/oauth.service";
 import type { JWTPayload } from "@createrington/shared/auth";
 
 const baseUser: AuthenticatedUser = {
   discordId: "123",
   username: "alice",
-  role: AuthRole.USER,
+  role: "user",
   isAdmin: false,
   minecraftUuid: "069a79f4-44e9-4726-a5be-fca90e38aaf5",
   minecraftUsername: "Alice_MC",
@@ -80,7 +80,7 @@ describe("JWTService", () => {
       const payload: JWTPayload = {
         discordId: "999",
         username: "bob",
-        role: AuthRole.ADMIN,
+        role: "admin",
         isAdmin: true,
         minecraftUuid: "069a79f4-44e9-4726-a5be-fca90e38aaf5",
         minecraftUsername: "Bob_MC",
@@ -88,7 +88,7 @@ describe("JWTService", () => {
       const token = await service.generateFromPayload(payload);
       const decoded = await service.verify(token);
       expect(decoded.discordId).toBe(payload.discordId);
-      expect(decoded.role).toBe(AuthRole.ADMIN);
+      expect(decoded.role).toBe("admin");
       expect(decoded.isAdmin).toBe(true);
     });
 
@@ -96,7 +96,7 @@ describe("JWTService", () => {
       const decoded = await service.verify(
         await service.generateFromPayload({
           ...baseUser,
-          role: AuthRole.USER,
+          role: "user",
           avatar: "x.png",
         }),
       );

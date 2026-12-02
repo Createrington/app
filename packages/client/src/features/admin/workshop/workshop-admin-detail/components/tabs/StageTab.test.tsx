@@ -192,7 +192,7 @@ describe("StageTab", () => {
     });
 
     expect(screen.getByText("Workshop unavailable")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(onRetry).toHaveBeenCalled();
   });

@@ -1,5 +1,5 @@
 import appConfig from "@/config";
-import { AuthRole } from "@createrington/shared/auth";
+import type { AuthRole } from "@createrington/shared/auth";
 import { Q } from "@/db";
 import { describeHttpError, fetchJson } from "@/utils/http";
 
@@ -145,12 +145,12 @@ export class DiscordOAuthService {
     const playerExists = await Q.player.exists({ discordId });
 
     if (!playerExists) {
-      return AuthRole.UNVERIFIED;
+      return "unverified";
     }
 
     const isAdmin = await Q.admin.exists({ discordId });
 
-    return isAdmin ? AuthRole.ADMIN : AuthRole.USER;
+    return isAdmin ? "admin" : "user";
   }
 
   /**
@@ -168,7 +168,7 @@ export class DiscordOAuthService {
     const discordUser = await this.getUser(tokenData.access_token);
     const role = await this.getAuthRole(discordUser.id);
 
-    if (role === AuthRole.UNVERIFIED) {
+    if (role === "unverified") {
       throw new UnverifiedUserError();
     }
 
@@ -179,7 +179,7 @@ export class DiscordOAuthService {
       username: discordUser.username,
       avatar: discordUser.avatar || undefined,
       role,
-      isAdmin: role === AuthRole.ADMIN,
+      isAdmin: role === "admin",
       minecraftUuid: player.minecraftUuid,
       minecraftUsername: player.minecraftUsername,
     };

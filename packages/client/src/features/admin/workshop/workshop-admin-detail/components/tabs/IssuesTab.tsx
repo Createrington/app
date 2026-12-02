@@ -172,14 +172,14 @@ export function IssuesTab({
     const workshopModId = "workshopModId" in item ? item.workshopModId : null;
     if (workshopModId !== null) {
       actions.push({
-        label: "View Mod",
+        label: "View",
         icon: Eye,
         onClick: () => onView(workshopModId),
       });
     }
     if (item.type === "dropped_from_pack") {
       actions.push({
-        label: "Remove from Pack",
+        label: "Remove",
         icon: PackageMinus,
         variant: "destructive",
         onClick: () => setRemoveTarget(item),

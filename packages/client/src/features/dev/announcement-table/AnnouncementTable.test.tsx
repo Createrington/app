@@ -77,7 +77,7 @@ describe("AnnouncementTable", () => {
       .spyOn(navigator.clipboard, "write")
       .mockResolvedValue(undefined);
 
-    await user.click(screen.getByRole("button", { name: "Copy image" }));
+    await user.click(screen.getByRole("button", { name: "Copy" }));
 
     expect(
       await screen.findByText("Image copied, paste it into Discord"),
@@ -96,7 +96,7 @@ describe("AnnouncementTable", () => {
       new Error("denied"),
     );
 
-    await user.click(screen.getByRole("button", { name: "Copy image" }));
+    await user.click(screen.getByRole("button", { name: "Copy" }));
 
     expect(await screen.findByText("Could not copy the image")).toBeTruthy();
   });
@@ -109,7 +109,7 @@ describe("AnnouncementTable", () => {
       .mockImplementation(() => undefined);
     const { user } = renderWith(<AnnouncementTable />);
 
-    await user.click(screen.getByRole("button", { name: "Download PNG" }));
+    await user.click(screen.getByRole("button", { name: "Download" }));
 
     await waitFor(() => expect(click).toHaveBeenCalledOnce());
     expect(blobs).toEqual([PNG]);
@@ -130,7 +130,7 @@ describe("AnnouncementTable", () => {
     const source = screen.getByRole("textbox");
     await user.clear(source);
     await user.type(source, "| A | B |");
-    await user.click(screen.getByRole("button", { name: "Download PNG" }));
+    await user.click(screen.getByRole("button", { name: "Download" }));
 
     await waitFor(() => expect(click).toHaveBeenCalledOnce());
     expect(click.mock.contexts[0]).toHaveProperty("download", "table.png");
@@ -140,7 +140,7 @@ describe("AnnouncementTable", () => {
     vi.mocked(toBlob).mockResolvedValue(null);
     const { user } = renderWith(<AnnouncementTable />);
 
-    await user.click(screen.getByRole("button", { name: "Download PNG" }));
+    await user.click(screen.getByRole("button", { name: "Download" }));
 
     expect(await screen.findByText("Could not render the image")).toBeTruthy();
   });

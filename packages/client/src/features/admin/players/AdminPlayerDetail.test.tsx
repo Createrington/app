@@ -354,7 +354,7 @@ describe("AdminPlayerDetail", () => {
     const { user } = renderDetail(DETAIL);
 
     await screen.findByRole("heading", { name: "Steve" });
-    await user.click(screen.getByRole("button", { name: "Adjust Balance" }));
+    await user.click(screen.getByRole("button", { name: "Adjust" }));
 
     const dialog = screen.getByRole("dialog", { name: "Adjust Balance" });
     expect(within(dialog).getByText("$1,234.50")).toBeTruthy();
@@ -364,13 +364,11 @@ describe("AdminPlayerDetail", () => {
     const { user } = renderDetail(fails("NOT_FOUND", "Player not found"));
 
     expect(await screen.findByText("Player not found")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Try Again" })).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Back to Players" }));
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Back" }));
 
     await waitFor(() =>
-      expect(
-        screen.queryByRole("button", { name: "Back to Players" }),
-      ).toBeNull(),
+      expect(screen.queryByRole("button", { name: "Back" })).toBeNull(),
     );
   });
 
@@ -381,7 +379,7 @@ describe("AdminPlayerDetail", () => {
 
     expect(await screen.findByText("Database is down")).toBeTruthy();
     backend.answer("admin.players.players.get", DETAIL);
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByRole("heading", { name: "Steve" })).toBeTruthy();
   });

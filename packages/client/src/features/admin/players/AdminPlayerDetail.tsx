@@ -92,7 +92,7 @@ function PlayerDetail({ id }: { id: string }) {
         )}
         <Button onClick={() => navigate("/admin/players")} variant="outline">
           <ArrowLeft className="size-4" />
-          Back to Players
+          Back
         </Button>
       </div>
     );

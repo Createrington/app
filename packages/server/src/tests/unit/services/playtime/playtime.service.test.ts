@@ -24,6 +24,19 @@ function sessionOf(service: PlaytimeService, uuid: string) {
   return service.getActiveSessions().find((session) => session.uuid === uuid);
 }
 
+function stored(service: PlaytimeService, uuid: string, sessionId: number) {
+  const session = sessionOf(service, uuid)!;
+  service.setSessionId(
+    {
+      uuid,
+      username: session.username,
+      serverId: SERVER_ID,
+      sessionStart: session.sessionStart,
+    },
+    sessionId,
+  );
+}
+
 function makeService(overrides: { staleAfterMs?: number } = {}) {
   const service = new PlaytimeService({
     serverId: SERVER_ID,
@@ -64,7 +77,7 @@ describe("PlaytimeService join / heartbeat / leave", () => {
       uuid: STEVE,
       playTimeTicks: ticks(1000),
     });
-    service.setSessionId(STEVE, 42);
+    stored(service, STEVE, 42);
 
     vi.setSystemTime(new Date(T0.getTime() + seconds(60)));
     service.reconcileWithHeartbeat([
@@ -111,7 +124,7 @@ describe("PlaytimeService join / heartbeat / leave", () => {
     service.initialize();
 
     service.handlePlayerJoinFromMod({ uuid: STEVE, username: "steve" });
-    service.setSessionId(STEVE, 1);
+    stored(service, STEVE, 1);
 
     vi.setSystemTime(new Date(T0.getTime() + seconds(90)));
     service.reconcileWithHeartbeat([{ uuid: STEVE, username: "steve" }]);
@@ -141,7 +154,7 @@ describe("PlaytimeService join / heartbeat / leave", () => {
     expect(sessionOf(service, STEVE)?.lastSeenAt).toEqual(firstHeartbeat);
     expect(sessionOf(service, STEVE)?.lastPlayTicks).toBe(0);
 
-    service.setSessionId(STEVE, 7);
+    stored(service, STEVE, 7);
     vi.setSystemTime(new Date(T0.getTime() + seconds(120)));
     service.reconcileWithHeartbeat([
       { uuid: STEVE, username: "steve", playTimeTicks: ticks(120) },
@@ -176,7 +189,7 @@ describe("PlaytimeService join / heartbeat / leave", () => {
       playTimeTicks: ticks(1000),
     });
 
-    service.setSessionId(STEVE, 9);
+    stored(service, STEVE, 9);
     vi.setSystemTime(new Date(T0.getTime() + seconds(120)));
     service.reconcileWithHeartbeat([
       { uuid: STEVE, username: "steve", playTimeTicks: ticks(1120) },
@@ -186,6 +199,29 @@ describe("PlaytimeService join / heartbeat / leave", () => {
       sessionId: 9,
       credit: { periodStart: T0, seconds: 120 },
     });
+  });
+
+  it("ignores a stored session id that belongs to a session it no longer tracks", () => {
+    const { service, starts } = makeService();
+    service.initialize();
+
+    service.handlePlayerJoinFromMod({
+      uuid: STEVE,
+      username: "steve",
+      playTimeTicks: ticks(1000),
+    });
+    vi.setSystemTime(new Date(T0.getTime() + seconds(60)));
+    service.handlePlayerJoinFromMod({
+      uuid: STEVE,
+      username: "steve",
+      playTimeTicks: ticks(1060),
+    });
+
+    service.setSessionId(starts[0], 7);
+
+    expect(sessionOf(service, STEVE)?.sessionId).toBeUndefined();
+    service.setSessionId(starts[1], 8);
+    expect(sessionOf(service, STEVE)?.sessionId).toBe(8);
   });
 
   it("does not start a session again while its start is still being persisted", () => {
@@ -214,7 +250,7 @@ describe("PlaytimeService join / heartbeat / leave", () => {
       username: "steve",
       playTimeTicks: ticks(1000),
     });
-    service.setSessionId(STEVE, 42);
+    stored(service, STEVE, 42);
 
     vi.setSystemTime(new Date(T0.getTime() + seconds(60)));
     service.reconcileWithHeartbeat([
@@ -253,7 +289,7 @@ describe("PlaytimeService join / heartbeat / leave", () => {
       timestamp: T0,
       playTimeTicks: 0,
     });
-    service.setSessionId(STEVE, 1);
+    stored(service, STEVE, 1);
 
     service.handlePlayerLeaveFromMod({
       uuid: STEVE,
@@ -279,7 +315,7 @@ describe("PlaytimeService join / heartbeat / leave", () => {
       username: "steve",
       playTimeTicks: 0,
     });
-    service.setSessionId(STEVE, 1);
+    stored(service, STEVE, 1);
 
     const lastSeen = new Date(T0.getTime() + seconds(60));
     vi.setSystemTime(lastSeen);
@@ -342,7 +378,7 @@ describe("PlaytimeService join / heartbeat / leave", () => {
       username: "steve",
       playTimeTicks: 0,
     });
-    service.setSessionId(STEVE, 1);
+    stored(service, STEVE, 1);
 
     vi.setSystemTime(new Date(T0.getTime() + seconds(300)));
     service.handlePlayerJoinFromMod({
@@ -488,8 +524,8 @@ describe("PlaytimeService relay shutdown", () => {
       playTimeTicks: 0,
     });
     service.handlePlayerJoinFromMod({ uuid: ALEX, username: "alex" });
-    service.setSessionId(STEVE, 1);
-    service.setSessionId(ALEX, 2);
+    stored(service, STEVE, 1);
+    stored(service, ALEX, 2);
 
     const now = new Date(T0.getTime() + seconds(30));
     vi.setSystemTime(now);

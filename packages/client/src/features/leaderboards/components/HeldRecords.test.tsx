@@ -99,7 +99,7 @@ describe("HeldRecords", () => {
     });
 
     expect(await screen.findByText("Couldn't load the records.")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Diamond Ore")).toBeTruthy();
   });

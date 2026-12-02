@@ -99,10 +99,7 @@ export function WorkshopPack() {
   const remaining = visible.length - shownCount;
 
   return (
-    <WorkshopPageShell
-      backTo={`/workshop/${slug}`}
-      backLabel="Back to the workshop"
-    >
+    <WorkshopPageShell backTo={`/workshop/${slug}`} backLabel="Back">
       <WorkshopPageHeader
         title="The full pack"
         description={modpack?.description ?? FALLBACK_DESCRIPTION}
@@ -117,7 +114,7 @@ export function WorkshopPack() {
                 rel="noopener noreferrer"
               >
                 <CurseForgeIcon className="size-4" />
-                Get the pack on CurseForge
+                Get the pack
               </a>
             </Button>
           )
@@ -144,7 +141,7 @@ export function WorkshopPack() {
             <FilterToolbar
               search={searchInput}
               onSearchChange={setSearchInput}
-              placeholder="Search the pack..."
+              placeholder="Search..."
               view={view}
               onViewChange={changeView}
             >

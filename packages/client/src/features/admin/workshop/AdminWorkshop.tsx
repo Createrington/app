@@ -182,8 +182,8 @@ export function AdminWorkshop() {
               />
             ))}
             <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="mr-2 size-4" />
-              New Workshop
+              <Plus className="size-4" />
+              Add
             </Button>
           </>
         }
@@ -200,12 +200,7 @@ export function AdminWorkshop() {
             onRetry={() => workshopsQuery.refetch()}
           />
         ) : !workshopsQuery.isLoading && workshops.length === 0 ? (
-          <EmptyState icon={Hammer} message="No workshops yet">
-            <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="mr-2 size-4" />
-              Create First Workshop
-            </Button>
-          </EmptyState>
+          <EmptyState icon={Hammer} message="No workshops yet" />
         ) : (
           <CardContent className="px-0">
             <DataTable

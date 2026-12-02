@@ -132,14 +132,14 @@ describe("PromptDetail", () => {
     renderDetail(fails("NOT_FOUND", "Prompt not found"));
 
     expect(await screen.findByText("Prompt not found.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Back to list" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Back" })).toBeTruthy();
   });
 
   it("offers a retry on any other failure", async () => {
     renderDetail(fails("INTERNAL_SERVER_ERROR", "boom"));
 
     expect(await screen.findByText("boom")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Try Again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy();
   });
 
   it("says the id is invalid without asking the server", async () => {
@@ -154,7 +154,7 @@ describe("PromptDetail", () => {
       "admin.prompts.close": undefined,
     });
 
-    await user.click(await screen.findByRole("button", { name: "Close now" }));
+    await user.click(await screen.findByRole("button", { name: "Close" }));
 
     expect(await screen.findByText("Prompt closed")).toBeTruthy();
     expect(backend.inputsOf("admin.prompts.close")).toEqual([
@@ -169,7 +169,7 @@ describe("PromptDetail", () => {
     });
 
     expect(await screen.findByText("Closed")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Close now" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
     expect(screen.getByText(/3 responses/)).toBeTruthy();
   });
 

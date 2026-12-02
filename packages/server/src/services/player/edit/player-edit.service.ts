@@ -6,7 +6,7 @@ import {
   ConflictError,
   ServiceUnavailableError,
 } from "@/errors";
-import { fetchGuildMember } from "@/discord/utils/fetch-guild-member";
+import { lookupMember } from "@/discord/utils/lookup";
 import { inGameBanReason } from "@/services/player/ban";
 import { getSkinApiClient } from "@/services/skin-api/client";
 import { minecraftRcon, WhitelistAction } from "@/utils/rcon";
@@ -208,8 +208,13 @@ export class PlayerEditService {
     }
 
     try {
-      const member = await fetchGuildMember(updated.discordId);
-      await member?.setNickname(to, "Minecraft account changed by an admin");
+      const lookup = await lookupMember(updated.discordId);
+      if (lookup.state === "found") {
+        await lookup.member.setNickname(
+          to,
+          "Minecraft account changed by an admin",
+        );
+      }
     } catch (error) {
       logger.warn(`Could not set the nickname of ${to}:`, error);
     }

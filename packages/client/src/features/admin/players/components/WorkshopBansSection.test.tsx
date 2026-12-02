@@ -112,7 +112,7 @@ describe("WorkshopBansSection", () => {
     const { user } = renderSection([]);
 
     await screen.findByText("Not blocked from suggesting.");
-    await user.click(screen.getByRole("button", { name: "Block Suggestions" }));
+    await user.click(screen.getByRole("button", { name: "Block" }));
 
     expect(
       await screen.findByRole("dialog", { name: "Block workshop suggestions" }),

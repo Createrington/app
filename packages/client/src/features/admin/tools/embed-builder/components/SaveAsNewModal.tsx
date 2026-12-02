@@ -84,8 +84,8 @@ export function SaveAsNewModal({
       description="Give your preset a name and choose where to file it."
       confirmLabel={
         <>
-          <Save className="mr-1.5 size-4" />
-          Save preset
+          <Save className="size-4" />
+          Save
         </>
       }
       asForm

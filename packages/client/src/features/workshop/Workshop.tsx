@@ -156,9 +156,7 @@ function ActiveWorkshopCard({ workshop }: { workshop: WorkshopListItem }) {
 
         <div className="mt-1 flex flex-wrap items-center gap-4">
           <Button size="lg" asChild>
-            <Link to={`/workshop/${workshop.slug}`}>
-              Suggest &amp; upvote mods
-            </Link>
+            <Link to={`/workshop/${workshop.slug}`}>Suggest &amp; upvote</Link>
           </Button>
         </div>
 

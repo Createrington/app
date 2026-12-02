@@ -127,7 +127,7 @@ export function PlanFormDialog({
           : "An idea, a problem or an open question. It starts as a draft."
       }
       onConfirm={submit}
-      confirmLabel={item ? "Save Changes" : "Create Draft"}
+      confirmLabel={item ? "Save" : "Create"}
       loading={create.isPending || updateItem.isPending}
       disabled={!title.trim()}
       contentClassName="sm:max-w-2xl"

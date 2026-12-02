@@ -57,8 +57,6 @@ describe("SessionsTab", () => {
       user: ADMIN,
     });
 
-    expect(
-      await screen.findByText("No sessions found for this server"),
-    ).toBeTruthy();
+    expect(await screen.findByText("No sessions found")).toBeTruthy();
   });
 });

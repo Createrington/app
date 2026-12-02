@@ -88,7 +88,7 @@ describe("BoostDialog", () => {
   it("keeps the boost off when the player cannot afford it", async () => {
     renderDialog({ "user.account.balance": balance(120) });
     const units = screen.getByRole("spinbutton");
-    const confirm = screen.getByRole("button", { name: "Confirm Boost" });
+    const confirm = screen.getByRole("button", { name: "Boost" });
 
     await waitFor(() => expect(confirm).toHaveProperty("disabled", false));
     fireEvent.change(units, { target: { value: "3" } });
@@ -115,7 +115,7 @@ describe("BoostDialog", () => {
     fireEvent.change(screen.getByRole("spinbutton"), {
       target: { value: "3" },
     });
-    const confirm = screen.getByRole("button", { name: "Confirm Boost" });
+    const confirm = screen.getByRole("button", { name: "Boost" });
     await waitFor(() => expect(confirm).toHaveProperty("disabled", false));
 
     await user.click(confirm);
@@ -134,7 +134,7 @@ describe("BoostDialog", () => {
       "user.account.balance": balance(1_000),
       "user.structurePacks.boost": fails("CONFLICT", "Rotation in progress"),
     });
-    const confirm = screen.getByRole("button", { name: "Confirm Boost" });
+    const confirm = screen.getByRole("button", { name: "Boost" });
     await waitFor(() => expect(confirm).toHaveProperty("disabled", false));
 
     await user.click(confirm);
@@ -166,9 +166,10 @@ describe("BoostDialog", () => {
     );
 
     expect(costOf("Your balance")).toBe("$0");
-    expect(
-      screen.getByRole("button", { name: "Confirm Boost" }),
-    ).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Boost" })).toHaveProperty(
+      "disabled",
+      true,
+    );
     expect(backend.routes()).toEqual([]);
   });
 });

@@ -184,15 +184,15 @@ export function AdminFaq() {
             >
               <RefreshCw
                 className={cn(
-                  "mr-2 size-4",
+                  "size-4",
                   repostWelcome.isPending && "animate-spin",
                 )}
               />
               Repost Welcome
             </Button>
             <Button onClick={openCreate}>
-              <Plus className="mr-2 size-4" />
-              New Entry
+              <Plus className="size-4" />
+              Add
             </Button>
           </>
         }
@@ -201,7 +201,7 @@ export function AdminFaq() {
       <FilterBar
         search={searchQuery}
         onSearchChange={setSearchQuery}
-        placeholder="Search by title..."
+        placeholder="Search..."
         activeCount={(searchQuery ? 1 : 0) + (enabledFilter !== "all" ? 1 : 0)}
       >
         <Select
@@ -227,12 +227,6 @@ export function AdminFaq() {
         empty={{
           icon: MessageCircleQuestion,
           message: "No FAQ entries found",
-          children: (
-            <Button onClick={openCreate}>
-              <Plus className="mr-2 size-4" />
-              Create First Entry
-            </Button>
-          ),
         }}
         itemLabel="entry"
         columns={columns}

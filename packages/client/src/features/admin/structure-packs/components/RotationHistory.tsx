@@ -68,12 +68,12 @@ export function RotationHistory() {
       render: (rotation) =>
         rotation.success ? (
           <Badge tone="success">
-            <CheckCircle2 className="mr-1 size-3" />
+            <CheckCircle2 className="size-3" />
             OK
           </Badge>
         ) : (
           <Badge variant="destructive">
-            <XCircle className="mr-1 size-3" />
+            <XCircle className="size-3" />
             Failed
           </Badge>
         ),

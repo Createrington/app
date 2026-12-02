@@ -10,14 +10,14 @@ export const ButtonPresets = {
   links: {
     adminPanel(): ButtonBuilder {
       return new ButtonBuilder()
-        .setLabel("Open Admin Panel")
+        .setLabel("Admin Panel")
         .setStyle(ButtonStyle.Link)
         .setURL(cfg.adminPanel);
     },
 
     map(): ButtonBuilder {
       return new ButtonBuilder()
-        .setLabel("Open the Map")
+        .setLabel("Open map")
         .setStyle(ButtonStyle.Link)
         .setURL(cfg.map);
     },
@@ -27,7 +27,7 @@ export const ButtonPresets = {
       if (stat) url.searchParams.set("stat", encodeStatParam(stat));
       url.hash = "boards";
       return new ButtonBuilder()
-        .setLabel("View full leaderboard")
+        .setLabel("Full leaderboard")
         .setStyle(ButtonStyle.Link)
         .setURL(url.toString());
     },
@@ -37,7 +37,7 @@ export const ButtonPresets = {
       url.searchParams.set("a", firstUsername);
       url.searchParams.set("b", secondUsername);
       return new ButtonBuilder()
-        .setLabel("View full comparison")
+        .setLabel("Full comparison")
         .setStyle(ButtonStyle.Link)
         .setURL(url.toString());
     },
@@ -46,7 +46,7 @@ export const ButtonPresets = {
       const url = new URL(siteUrl("/team-tag"));
       url.searchParams.set("design", code);
       return new ButtonBuilder()
-        .setLabel("Open in the editor")
+        .setLabel("Open in editor")
         .setStyle(ButtonStyle.Link)
         .setURL(url.toString());
     },
@@ -55,7 +55,7 @@ export const ButtonPresets = {
       const url = new URL(cfg.vote);
       url.searchParams.set("username", minecraftUsername);
       return new ButtonBuilder()
-        .setLabel("Vote for Createrington")
+        .setLabel("Vote")
         .setStyle(ButtonStyle.Link)
         .setURL(url.toString());
     },

@@ -44,7 +44,7 @@ function joinButton(): ButtonBuilder {
 
 function websiteButton(): ButtonBuilder {
   return new ButtonBuilder()
-    .setLabel("Visit Website")
+    .setLabel("Website")
     .setStyle(ButtonStyle.Link)
     .setURL(config.meta.links.website);
 }
@@ -91,12 +91,12 @@ export const WaitlistComponentPresets = {
         new ActionRowBuilder<ButtonBuilder>().addComponents(
           new ButtonBuilder()
             .setCustomId(CustomIds.waitlist.build({ action: "refresh" }))
-            .setLabel("Refresh Position")
+            .setLabel("Refresh")
             .setStyle(ButtonStyle.Secondary)
             .setEmoji("🔄"),
           new ButtonBuilder()
             .setCustomId(CustomIds.waitlist.build({ action: "leave" }))
-            .setLabel("Leave Waitlist")
+            .setLabel("Leave")
             .setStyle(ButtonStyle.Danger),
         ),
       );

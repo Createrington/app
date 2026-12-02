@@ -90,7 +90,7 @@ export function SkinApiPromo() {
               rel="noopener noreferrer"
             >
               <BookOpen />
-              Read the docs
+              Docs
             </a>
           </Button>
         </div>

@@ -155,7 +155,7 @@ export function DependenciesTab({
     row.coverage === "missing"
       ? [
           {
-            label: "Add to Workshop",
+            label: "Add",
             icon: PackagePlus,
             onClick: () =>
               onAddProject(row.curseforgeProjectId, dependencyName(row)),
@@ -168,7 +168,7 @@ export function DependenciesTab({
       <FilterBar
         search={search}
         onSearchChange={onSearchChange}
-        placeholder="Search dependencies..."
+        placeholder="Search..."
         activeCount={query ? 1 : 0}
       />
 

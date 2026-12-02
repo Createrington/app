@@ -1,0 +1,1 @@
+ALTER TABLE "structure_pack" ADD COLUMN "installed_files" text[];

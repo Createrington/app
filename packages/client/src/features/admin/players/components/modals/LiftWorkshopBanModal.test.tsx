@@ -5,7 +5,7 @@ import { fails } from "@/test/backend";
 import { ADMIN, renderWith } from "@/test/render";
 
 function confirmButton() {
-  return screen.getByRole<HTMLButtonElement>("button", { name: "Lift Block" });
+  return screen.getByRole<HTMLButtonElement>("button", { name: "Lift" });
 }
 
 describe("LiftWorkshopBanModal", () => {
@@ -17,7 +17,7 @@ describe("LiftWorkshopBanModal", () => {
     );
 
     expect(confirmButton().disabled).toBe(true);
-    await user.type(screen.getByLabelText("Reason for Lifting"), " served ");
+    await user.type(screen.getByLabelText("Reason"), " served ");
     await user.click(confirmButton());
 
     expect(await screen.findByText("Suggestion block lifted")).toBeTruthy();
@@ -37,7 +37,7 @@ describe("LiftWorkshopBanModal", () => {
       },
     );
 
-    await user.type(screen.getByLabelText("Reason for Lifting"), "served");
+    await user.type(screen.getByLabelText("Reason"), "served");
     await user.click(confirmButton());
 
     expect(await screen.findByText("No ban")).toBeTruthy();

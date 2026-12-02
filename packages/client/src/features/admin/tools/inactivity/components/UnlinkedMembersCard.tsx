@@ -113,7 +113,7 @@ export function UnlinkedMembersCard() {
               >
                 <RefreshCw
                   className={cn(
-                    "mr-2 size-4",
+                    "size-4",
                     refreshMembers.isPending && "animate-spin",
                   )}
                 />
@@ -124,7 +124,7 @@ export function UnlinkedMembersCard() {
 
           <SearchInput
             className="mt-3"
-            placeholder="Search by name or username..."
+            placeholder="Name or username..."
             value={searchQuery}
             onValueChange={setSearchQuery}
           />

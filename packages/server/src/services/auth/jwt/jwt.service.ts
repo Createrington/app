@@ -1,7 +1,7 @@
 import config from "@/config";
 import type { AuthenticatedUser } from "@/services/discord/oauth/oauth.service";
 import { errors, jwtVerify, SignJWT } from "jose";
-import { AuthRole, type JWTPayload } from "@createrington/shared/auth";
+import { AUTH_ROLES, type JWTPayload } from "@createrington/shared/auth";
 
 export const JWT_AUDIENCE_WEB = "createrington.web";
 
@@ -112,8 +112,6 @@ export async function verifyHs256(
   }
 }
 
-const AUTH_ROLES = Object.values(AuthRole) as string[];
-
 function assertWebJwtPayload(value: unknown): JWTPayload {
   if (!value || typeof value !== "object") {
     throw new InvalidJwtPayloadError();
@@ -126,7 +124,7 @@ function assertWebJwtPayload(value: unknown): JWTPayload {
     typeof p.minecraftUsername !== "string" ||
     typeof p.isAdmin !== "boolean" ||
     typeof p.role !== "string" ||
-    !AUTH_ROLES.includes(p.role) ||
+    !(AUTH_ROLES as readonly string[]).includes(p.role) ||
     (p.avatar !== undefined && typeof p.avatar !== "string")
   ) {
     throw new InvalidJwtPayloadError();

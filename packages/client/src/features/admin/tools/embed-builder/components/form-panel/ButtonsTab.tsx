@@ -147,7 +147,7 @@ export function ButtonsTab({ data, set, focused, setFocused }: TabProps) {
               disabled={full}
               onClick={addLink}
             >
-              <Plus className="mr-1 size-3" />
+              <Plus className="size-3" />
               Link
             </Button>
             <Button
@@ -157,7 +157,7 @@ export function ButtonsTab({ data, set, focused, setFocused }: TabProps) {
               disabled={full}
               onClick={addAction}
             >
-              <Plus className="mr-1 size-3" />
+              <Plus className="size-3" />
               Action
             </Button>
           </div>
@@ -175,16 +175,7 @@ export function ButtonsTab({ data, set, focused, setFocused }: TabProps) {
               run server logic, like opening a support thread.
             </>
           }
-        >
-          <div className="flex flex-wrap justify-center gap-2">
-            <Button variant="outline" size="sm" onClick={addLink}>
-              Add link button
-            </Button>
-            <Button variant="outline" size="sm" onClick={addAction}>
-              Add action button
-            </Button>
-          </div>
-        </EmptyState>
+        />
       )}
 
       <DndContext

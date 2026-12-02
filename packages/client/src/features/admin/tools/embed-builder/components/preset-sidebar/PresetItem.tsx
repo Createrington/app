@@ -91,7 +91,7 @@ export function PresetItem({
           <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <FolderInput className="mr-2 size-3.5" />
+                <FolderInput className="size-3.5" />
                 Move to
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
@@ -123,7 +123,7 @@ export function PresetItem({
               onClick={onDelete}
               className="text-destructive focus:text-destructive"
             >
-              <Trash2 className="mr-2 size-3.5" />
+              <Trash2 className="size-3.5" />
               Delete
             </DropdownMenuItem>
           </DropdownMenuContent>

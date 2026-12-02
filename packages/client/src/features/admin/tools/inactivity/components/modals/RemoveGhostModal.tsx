@@ -64,11 +64,11 @@ export function RemoveGhostModal({
               &quot;{ghost.minecraftUsername}&quot;
             </span>{" "}
             from all Minecraft server whitelists and delete their player record.
-            This action cannot be undone.
+            This cannot be undone.
           </>
         )
       }
-      confirmLabel="Remove Ghost"
+      confirmLabel="Remove"
       variant="destructive"
       confirmDisabled={!canConfirm}
       confirmToken="REMOVE"
