@@ -1,5 +1,5 @@
 import { Q } from "@/db";
-import { getServiceSync, Services } from "@/services";
+import { kickMember } from "@/discord/utils/lookup";
 import { playerDeletionService } from "@/services/player/deletion";
 
 export interface WarningToRemove {
@@ -44,25 +44,9 @@ export async function removeInactiveWarning(
     },
   );
 
-  try {
-    const mainBot = getServiceSync(Services.DISCORD_MAIN_BOT);
-    const guild = mainBot.guilds.cache.first();
-    if (guild) {
-      const member = await guild.members
-        .fetch(warning.discordId)
-        .catch(() => null);
-      if (member) {
-        await member.kick(reason);
-        logger.info(
-          `Kicked ${warning.minecraftUsername} from Discord (${reason})`,
-        );
-      }
-    }
-  } catch (error) {
-    logger.warn(
-      `Failed to kick ${warning.minecraftUsername} from Discord:`,
-      error,
-    );
+  const kick = await kickMember(warning.discordId, reason);
+  if (kick === "kicked") {
+    logger.info(`Kicked ${warning.minecraftUsername} from Discord (${reason})`);
   }
 
   try {

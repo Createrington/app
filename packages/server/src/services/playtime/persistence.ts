@@ -1,12 +1,14 @@
 import type { PlaytimeRepository } from "@/db/repositories/playtime";
-import { fetchGuildMember } from "@/discord/utils/fetch-guild-member";
+import { lookupMember } from "@/discord/utils/lookup";
 import { markJoinedMinecraft } from "@/services/waitlist/progress-embed";
 import type { PlaytimeService } from "./playtime.service";
 
 async function syncNickname(discordId: string, username: string) {
   try {
-    const member = await fetchGuildMember(discordId);
-    await member?.setNickname(username, "Minecraft account renamed");
+    const lookup = await lookupMember(discordId);
+    if (lookup.state === "found") {
+      await lookup.member.setNickname(username, "Minecraft account renamed");
+    }
   } catch (error) {
     logger.warn(`Could not set the nickname of ${username}:`, error);
   }

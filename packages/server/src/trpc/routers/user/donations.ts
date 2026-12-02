@@ -5,9 +5,24 @@ import { Q } from "@/db";
 import { getOptionalService, Services } from "@/services";
 import type { DonationService } from "@/services/donation/donation.service";
 import { siteUrl } from "@/config/site-url";
+import { createRateLimit } from "@/trpc/middleware/rate-limit";
 
 const MIN_AMOUNT_CENTS = 100;
 const MAX_AMOUNT_CENTS = 100_000;
+
+const stripeWriteLimit = createRateLimit({
+  name: "user.donations.stripeWrite",
+  limit: 10,
+  windowMs: 60 * 1000,
+  key: (ctx) => ctx.user?.discordId ?? "anonymous",
+});
+
+const stripeReadLimit = createRateLimit({
+  name: "user.donations.stripeRead",
+  limit: 30,
+  windowMs: 60 * 1000,
+  key: (ctx) => ctx.user?.discordId ?? "anonymous",
+});
 
 async function requireDonationService(): Promise<DonationService> {
   const service = await getOptionalService(Services.DONATION_SERVICE);
@@ -21,6 +36,7 @@ async function requireDonationService(): Promise<DonationService> {
 
 export const userDonationsRouter = router({
   createCheckout: userProcedure
+    .use(stripeWriteLimit)
     .meta({
       description:
         "Create a Stripe checkout session for a one-time or monthly donation. Returns the Stripe-hosted checkout URL",
@@ -56,6 +72,7 @@ export const userDonationsRouter = router({
     }),
 
   activeSubscription: userProcedure
+    .use(stripeReadLimit)
     .meta({
       description:
         "Get the user's active monthly subscription details, or null if none",
@@ -70,6 +87,7 @@ export const userDonationsRouter = router({
     }),
 
   cancelSubscription: userProcedure
+    .use(stripeWriteLimit)
     .meta({
       description:
         "Cancel the user's monthly subscription at the end of the current billing period",
@@ -88,6 +106,7 @@ export const userDonationsRouter = router({
     }),
 
   reactivateSubscription: userProcedure
+    .use(stripeWriteLimit)
     .meta({
       description:
         "Reactivate a cancelled subscription before the billing period ends",

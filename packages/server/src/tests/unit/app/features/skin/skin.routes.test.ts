@@ -121,6 +121,21 @@ describe("GET /api/skin/:uuid/avatar", () => {
     });
   });
 
+  it.each([
+    ["100", 128],
+    ["9", 16],
+    ["511", 512],
+  ])("rounds size %s up to the standard size %i", async (size, expected) => {
+    const uuid = `aaaaaaaa-0000-4000-8000-${size.padStart(12, "0")}`;
+    const res = await avatar(uuid, `?size=${size}`);
+
+    expect(res.status).toBe(200);
+    expect(mocks.avatar).toHaveBeenCalledWith({
+      source: { uuid },
+      options: { size: expected },
+    });
+  });
+
   it("accepts a username and renders the registered player's uuid", async () => {
     const res = await avatar("Steve", "?size=16");
 

@@ -7,7 +7,7 @@ import { minecraftRcon, WhitelistAction } from "@/utils/rcon";
 import { Discord } from "@/discord/constants";
 import { EmbedPresets } from "@/discord/embeds";
 import type { DiscordEmbedBuilder } from "@/discord/embeds/embed-builder";
-import { fetchGuildMember } from "@/discord/utils/fetch-guild-member";
+import { kickMember, lookupMember } from "@/discord/utils/lookup";
 import { playerDeletionService } from "@/services/player/deletion";
 import { sessionService } from "@/services/auth/session/session.service";
 import { launcherSessionService } from "@/services/auth/launcher/launcher-session.service";
@@ -142,8 +142,9 @@ export class PlayerBanService {
   ): Promise<PlayerBan> {
     const player = await Q.player.get(identifier);
 
-    const member = await fetchGuildMember(player.discordId);
-    const discordTag = member?.user.tag ?? "Unknown";
+    const lookup = await lookupMember(player.discordId);
+    const discordTag =
+      lookup.state === "found" ? lookup.member.user.tag : "Unknown";
 
     let ban: PlayerBan | undefined;
     await recordWithInGame(
@@ -198,18 +199,18 @@ export class PlayerBanService {
       `Permanently banned ${player.minecraftUsername} on all Minecraft servers`,
     );
 
-    if (member) {
-      try {
-        await member.kick(`Permanently banned: ${details.reason}`);
-        logger.info(
-          `Kicked ${player.minecraftUsername} (${discordTag}) from Discord`,
-        );
-      } catch (error) {
-        logger.warn(
-          `Failed to kick ${player.minecraftUsername} from Discord:`,
-          error,
-        );
-      }
+    const kick = await kickMember(
+      player.discordId,
+      `Permanently banned: ${details.reason}`,
+    );
+    if (kick === "kicked") {
+      logger.info(
+        `Kicked ${player.minecraftUsername} (${discordTag}) from Discord`,
+      );
+    } else if (kick === "failed") {
+      logger.error(
+        `${player.minecraftUsername} is banned but still in Discord, kick them by hand`,
+      );
     }
 
     await this.notify(

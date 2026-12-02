@@ -6,6 +6,7 @@ import {
   type GuildMember,
 } from "discord.js";
 import config from "@/config";
+import { fetchMember } from "@/discord/utils/lookup";
 import { Q } from "@/db";
 import { UniqueViolationError } from "@/db/utils";
 import { ConflictError } from "@/errors";
@@ -547,15 +548,21 @@ export class DonationService {
         return false;
       }
 
-      const member = await guild.members.fetch(discordId).catch(() => null);
-      if (!member) {
+      const lookup = await fetchMember(guild, discordId);
+      if (lookup.state === "gone") {
         logger.warn(
           `Member ${discordId} not in guild, cannot assign supporter role`,
         );
         return false;
       }
+      if (lookup.state === "unavailable") {
+        logger.error(
+          `Could not look up ${discordId} in Discord, supporter role not granted`,
+        );
+        return false;
+      }
 
-      return await this.assignSupporterRole(member);
+      return await this.assignSupporterRole(lookup.member);
     } catch (error) {
       logger.error(`Failed to grant supporter role to ${discordId}:`, error);
       return false;

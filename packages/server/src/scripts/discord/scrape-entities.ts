@@ -9,6 +9,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import config from "@/config";
+import {
+  cleanChannelName,
+  keyEntities,
+  toCamelCase,
+} from "@/services/discord/entities/keys";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -28,55 +33,6 @@ async function ensureDir(dirPath: string): Promise<void> {
     await fs.mkdir(dirPath, { recursive: true });
     console.log(`Created directory: ${dirPath}`);
   }
-}
-
-/**
- * Convert a Discord name to camelCase
- * Examples:
- *      "admin-chat" -> "adminChat"
- *      "Cogs & Steam" -> "cogsAndSteam"
- *      "Test Server" -> "testServer"
- *      "Admin" -> "admin"
- */
-function toCamelCase(str: string): string {
-  return (
-    str
-      .toLowerCase()
-      // Remove special characters except spaces, hyphens, and ampersand
-      .replace(/[^\w\s-&]/g, "")
-      // Replace & with " and " (with spaces to separate it as a word)
-      .replace(/&/g, " and ")
-      // Replace spaces and hyphens with single space
-      .replace(/[-_\s]+/g, " ")
-      // Trim and split into words
-      .trim()
-      .split(" ")
-      // Capitalize first letter of each word except first
-      .map((word, index) => {
-        if (index === 0) return word;
-        return word.charAt(0).toUpperCase() + word.slice(1);
-      })
-      .join("")
-  );
-}
-
-/**
- * Clean channel name by removing dynamic content (numbers, special patterns)
- * Especially useful for serverStats channels that get updated at runtime
- * Examples:
- *      "bots: 2" -> "bots"
- *      "members: 150" -> "members"
- *      "all-members: 200" -> "all-members"
- */
-function cleanChannelName(name: string, categoryKey: string): string {
-  // For serverStats category, strip everything after colon or numbers
-  if (categoryKey === "serverStats") {
-    return name
-      .split(":")[0] // Remove everything after colon
-      .replace(/\d+/g, "") // Remove any numbers
-      .trim();
-  }
-  return name;
 }
 
 /**
@@ -155,10 +111,9 @@ async function scrapeDiscordEntities(): Promise<void> {
       .filter((role) => !role.managed && role.name !== "@everyone")
       .sort((a, b) => b.position - a.position);
 
+    entities.roles = keyEntities("Role", roles.values());
     for (const role of roles.values()) {
-      const key = toCamelCase(role.name);
-      entities.roles[key] = role.id;
-      console.log(`   ✓ ${role.name} -> ${key}`);
+      console.log(`   ✓ ${role.name} -> ${toCamelCase(role.name)}`);
     }
 
     // ========================================================================
@@ -169,10 +124,9 @@ async function scrapeDiscordEntities(): Promise<void> {
       (channel) => channel.type === ChannelType.GuildCategory,
     );
 
+    entities.categories = keyEntities("Category", categories.values());
     for (const category of categories.values()) {
-      const key = toCamelCase(category.name);
-      entities.categories[key] = category.id;
-      console.log(`   ✓ ${category.name} -> ${key}`);
+      console.log(`   ✓ ${category.name} -> ${toCamelCase(category.name)}`);
     }
 
     // ========================================================================
@@ -210,7 +164,11 @@ async function scrapeDiscordEntities(): Promise<void> {
         categoryKey = category ? toCamelCase(category.name) : "unknown";
       }
 
-      entities.channels[categoryKey] = {};
+      entities.channels[categoryKey] = keyEntities(
+        `Channel in ${categoryKey}`,
+        channels,
+        (name) => toCamelCase(cleanChannelName(name, categoryKey)),
+      );
 
       for (const channel of channels) {
         // Clean the channel name (especially for serverStats)
@@ -222,8 +180,6 @@ async function scrapeDiscordEntities(): Promise<void> {
             : channel.type === ChannelType.GuildForum
               ? "forum"
               : "text";
-
-        entities.channels[categoryKey][channelKey] = channel.id;
 
         // Show what was cleaned if applicable
         const cleanedIndicator =

@@ -1,7 +1,6 @@
 import {
   ChannelType,
   type Client,
-  DiscordAPIError,
   type Guild,
   type GuildTextBasedChannel,
   OverwriteType,
@@ -11,7 +10,7 @@ import {
 import { Discord } from "@/discord/constants";
 import { RegistrationComponentPresets } from "@/discord/components/presets/registration";
 import config from "@/config";
-import { lookupMember } from "@/services/waitlist/discord-lookup";
+import { isDiscordError, lookupMember } from "@/discord/utils/lookup";
 
 export const AUTO_CLOSE_MS = 24 * 60 * 60 * 1000;
 
@@ -78,12 +77,7 @@ export async function deleteVerificationChannelsOf(
         `Deleted verification channel ${channel.id} of departed member ${discordId}`,
       );
     } catch (error) {
-      if (
-        error instanceof DiscordAPIError &&
-        error.code === RESTJSONErrorCodes.UnknownChannel
-      ) {
-        continue;
-      }
+      if (isDiscordError(error, RESTJSONErrorCodes.UnknownChannel)) continue;
       logger.warn(
         `Could not delete verification channel ${channel.id} of departed member ${discordId}:`,
         error,

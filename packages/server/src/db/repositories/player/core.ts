@@ -3,7 +3,6 @@ import { DatabaseTable } from "@/generated/db";
 import type {
   Player,
   PlayerBalance,
-  PlayerBalanceTransaction,
   PlayerPlaytimeSummary,
   WaitlistEntry,
 } from "@createrington/shared/db";
@@ -71,37 +70,6 @@ export class PlayerRepository extends BasePlayerRepository {
         open: openTicketCount,
       },
       waitlist,
-    };
-  }
-
-  /** Balance row, pre-formatted balance string, and the most recent transactions. */
-  async getBalanceInfo(
-    identifier: PlayerIdentifier,
-    transactionLimit: number = 10,
-  ): Promise<{
-    balance: PlayerBalance;
-    formattedBalance: string;
-    recentTransactions: PlayerBalanceTransaction[];
-  }> {
-    const uuid = await this.resolvePlayerUuid(identifier);
-
-    const [balance, transactions] = await Promise.all([
-      Q.player.balance.get({ minecraftUuid: uuid }),
-      Q.player.balance.transaction.findAll(
-        { playerMinecraftUuid: uuid },
-        {
-          limit: transactionLimit,
-          orderBy:
-            DatabaseTable.PLAYER_BALANCE_TRANSACTION.CAMEL_FIELDS.CREATED_AT,
-          orderDirection: "desc",
-        },
-      ),
-    ]);
-
-    return {
-      balance,
-      formattedBalance: BalanceUtils.format(balance.balance),
-      recentTransactions: transactions,
     };
   }
 

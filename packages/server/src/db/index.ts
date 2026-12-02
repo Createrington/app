@@ -21,10 +21,6 @@ export const playerBanRepo = new repositories.PlayerBanRepository();
 
 export const playerSessionRepo = new repositories.PlayerSessionRepository();
 
-export const playerBalanceRepo = new repositories.PlayerBalanceRepository(
-  balanceRepo,
-);
-
 export const playerTicketRepo = new repositories.PlayerTicketRepository();
 
 export const playerAuditRepo = new repositories.PlayerAuditRepository();

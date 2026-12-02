@@ -4,6 +4,7 @@ import {
   AVATAR_DEFAULT_SIZE,
   AVATAR_MAX_SIZE,
   AVATAR_MIN_SIZE,
+  snapAvatarSize,
 } from "@/services/skin-api/avatar.service";
 
 const SIZE_MESSAGE = `size must be an integer between ${AVATAR_MIN_SIZE} and ${AVATAR_MAX_SIZE}`;
@@ -18,7 +19,8 @@ export const AvatarQuerySchema = z.object({
     .int(SIZE_MESSAGE)
     .min(AVATAR_MIN_SIZE, SIZE_MESSAGE)
     .max(AVATAR_MAX_SIZE, SIZE_MESSAGE)
-    .default(AVATAR_DEFAULT_SIZE),
+    .default(AVATAR_DEFAULT_SIZE)
+    .transform(snapAvatarSize),
 });
 
 export const PoseParamsSchema = z.object({

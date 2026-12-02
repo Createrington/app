@@ -1,19 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { PlayerStrikeBaseQueries } from "@/generated/db/player_strike.queries";
-import type {
-  PlayerStrike,
-  StrikeClassification,
-} from "@createrington/shared/db";
+import type { PlayerStrike } from "@createrington/shared/db";
 import type { Granularity } from "@/db/utils";
-
-export interface StrikeStatistics {
-  total: number;
-  active: number;
-  removed: number;
-  byClassification: Record<StrikeClassification, number>;
-  bySeverity: Record<1 | 2 | 3 | 4 | 5, number>;
-  mostRecent?: Date;
-}
 
 /**
  * Custom queries for player_strike table
@@ -147,71 +135,5 @@ export class PlayerStrikeQueries extends PlayerStrikeBaseQueries {
       orderBy: "issuedAt",
       orderDirection: "desc",
     });
-  }
-
-  /**
-   * Get strike statistics for a player
-   *
-   * @param playerMinecraftUuid - Player Minecraft UUID to get statistics for
-   * @returns Promise resolving strike statistics
-   */
-  async getPlayerStatistics(
-    playerMinecraftUuid: string,
-  ): Promise<StrikeStatistics> {
-    const result = await this.runQuery<{
-      removed: boolean;
-      classification: StrikeClassification;
-      severity: number;
-      count: number;
-      most_recent: Date;
-    }>(
-      "get player strike statistics",
-      `SELECT removed, classification, severity,
-              COUNT(*)::int AS count, MAX(issued_at) AS most_recent
-       FROM ${this.table}
-       WHERE player_minecraft_uuid = $1
-       GROUP BY removed, classification, severity`,
-      [playerMinecraftUuid],
-    );
-
-    const stats: StrikeStatistics = {
-      total: 0,
-      active: 0,
-      removed: 0,
-      byClassification: {
-        pvp: 0,
-        theft: 0,
-        griefing: 0,
-        laggy_machines: 0,
-        inappropriate_chat: 0,
-        harassment: 0,
-        exploiting: 0,
-        rule_violation: 0,
-        other: 0,
-      },
-      bySeverity: {
-        1: 0,
-        2: 0,
-        3: 0,
-        4: 0,
-        5: 0,
-      },
-    };
-
-    for (const group of result.rows) {
-      stats.total += group.count;
-      if (group.removed) {
-        stats.removed += group.count;
-      } else {
-        stats.active += group.count;
-      }
-      stats.byClassification[group.classification] += group.count;
-      stats.bySeverity[group.severity as 1 | 2 | 3 | 4 | 5] += group.count;
-      if (!stats.mostRecent || group.most_recent > stats.mostRecent) {
-        stats.mostRecent = group.most_recent;
-      }
-    }
-
-    return stats;
   }
 }

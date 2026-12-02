@@ -35,8 +35,11 @@ vi.mock("@/utils/rcon", () => ({
   },
   WhitelistAction: { ADD: "add", REMOVE: "remove" },
 }));
-vi.mock("@/discord/utils/fetch-guild-member", () => ({
-  fetchGuildMember: vi.fn(async () => ({ setNickname: mocks.setNickname })),
+vi.mock("@/discord/utils/lookup", () => ({
+  lookupMember: vi.fn(async () => ({
+    state: "found",
+    member: { setNickname: mocks.setNickname },
+  })),
 }));
 vi.mock("@/services/player/ban", () => ({
   inGameBanReason: (reason: string) => `${reason} (in game)`,

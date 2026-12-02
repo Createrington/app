@@ -2,7 +2,6 @@ import { db, Q } from "@/db/pool";
 import { DatabaseTable, type DatabaseQueries } from "@/generated/db";
 import type { PlayerBan } from "@createrington/shared/db";
 import { BasePlayerRepository, type PlayerIdentifier } from "../base";
-import type { BanStatistics } from "@/db/queries/player/ban";
 import { NotFoundError } from "@/db/utils";
 
 /**
@@ -240,11 +239,5 @@ export class PlayerBanRepository extends BasePlayerRepository {
   ): Promise<PlayerBan[]> {
     const uuid = await this.resolvePlayerUuid(identifier);
     return await Q.player.ban.getBanHistory(uuid, options);
-  }
-
-  /** Aggregate ban statistics for a single player. */
-  async getStatistics(identifier: PlayerIdentifier): Promise<BanStatistics> {
-    const uuid = await this.resolvePlayerUuid(identifier);
-    return await Q.player.ban.getPlayerStatistics(uuid);
   }
 }

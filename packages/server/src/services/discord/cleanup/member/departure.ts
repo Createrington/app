@@ -1,7 +1,7 @@
 import { Q } from "@/db";
 import { Discord } from "@/discord/constants";
 import { EmbedPresets } from "@/discord/embeds";
-import { lookupMember } from "@/services/waitlist/discord-lookup";
+import { lookupMember } from "@/discord/utils/lookup";
 
 export interface Departure {
   id: number;

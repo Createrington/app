@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { jwtVerify } from "jose";
-import { AuthRole, type JWTPayload } from "@createrington/shared/auth";
+import type { JWTPayload } from "@createrington/shared/auth";
 import { signTackToken } from "@/services/tack";
 
 const TACK = {
@@ -12,7 +12,7 @@ const USER: JWTPayload = {
   discordId: "123456789012345678",
   username: "discorduser",
   avatar: "a1b2c3",
-  role: AuthRole.ADMIN,
+  role: "admin",
   isAdmin: true,
   minecraftUuid: "00000000-0000-0000-0000-000000000000",
   minecraftUsername: "Steve",

@@ -5,12 +5,12 @@ import {
 } from "@/discord/utils/channel-guard";
 import {
   type Client,
-  DiscordAPIError,
   type Message,
   type MessageCreateOptions,
   type MessageEditOptions,
   RESTJSONErrorCodes,
 } from "discord.js";
+import { isDiscordError } from "@/discord/utils/lookup";
 import { ChannelUnavailableError, MessageGoneError } from "./errors";
 import type {
   DeleteMessageOptions,
@@ -18,10 +18,6 @@ import type {
   FetchMessageOptions,
   SendMessageOptions,
 } from "./types";
-
-function isDiscordError(error: unknown, code: RESTJSONErrorCodes): boolean {
-  return error instanceof DiscordAPIError && error.code === code;
-}
 
 /**
  * Unified Discord messaging surface for the bot client.

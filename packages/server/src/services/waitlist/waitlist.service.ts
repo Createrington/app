@@ -4,7 +4,7 @@ import { waitlistCapacityService } from "./capacity.service";
 import { BadRequestError } from "@/errors";
 import { UniqueViolationError } from "@/db/utils/errors";
 import type { WaitlistEntry } from "@createrington/shared/db";
-import { lookupChannel } from "./discord-lookup";
+import { lookupChannel } from "@/discord/utils/lookup";
 import { expireEntry, notifyAdmins, requeueEntry } from "./entries";
 import { withSlotLock } from "./slot-lock";
 import { waitlistPromotionService } from "./promotion.service";

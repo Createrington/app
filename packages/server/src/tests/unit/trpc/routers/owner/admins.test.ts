@@ -8,7 +8,7 @@ const {
   assignRole,
   removeRole,
   sendAll,
-  getService,
+  lookupMember,
 } = vi.hoisted(() => {
   const member = { roles: { cache: { has: vi.fn() } } };
   return {
@@ -27,7 +27,7 @@ const {
     assignRole: vi.fn(),
     removeRole: vi.fn(),
     sendAll: vi.fn(),
-    getService: vi.fn(),
+    lookupMember: vi.fn(),
   };
 });
 
@@ -51,10 +51,7 @@ vi.mock("@/config", async (importOriginal) => {
   };
 });
 vi.mock("@/db", () => ({ Q }));
-vi.mock("@/services", () => ({
-  getService,
-  Services: { DISCORD_MAIN_BOT: "discord.mainBot" },
-}));
+vi.mock("@/discord/utils/lookup", () => ({ lookupMember }));
 vi.mock("@/services/auth/session/session.service", () => ({
   sessionService: { revokeAllForUser },
 }));
@@ -111,15 +108,7 @@ beforeEach(() => {
   Q.player.find.mockResolvedValue(TARGET);
   Q.admin.find.mockResolvedValue(null);
   member.roles.cache.has.mockReturnValue(true);
-  getService.mockResolvedValue({
-    guilds: {
-      cache: {
-        first: () => ({
-          members: { fetch: vi.fn().mockResolvedValue(member) },
-        }),
-      },
-    },
-  });
+  lookupMember.mockResolvedValue({ state: "found", member });
   assignRole.mockResolvedValue(true);
   removeRole.mockResolvedValue(true);
   sendAll.mockResolvedValue(new Map([[1, { success: true }]]));
@@ -204,7 +193,7 @@ describe("owner.admins.promote", () => {
   });
 
   it("still promotes when Discord cannot be reached", async () => {
-    getService.mockRejectedValue(new Error("bot offline"));
+    lookupMember.mockResolvedValue({ state: "unavailable" });
 
     const result = await owner.promote({ discordId: TARGET_ID });
 
@@ -259,7 +248,7 @@ describe("owner.admins.demote", () => {
   });
 
   it("revokes access before the best-effort Discord and RCON steps, and finishes when both fail", async () => {
-    getService.mockRejectedValue(new Error("bot offline"));
+    lookupMember.mockResolvedValue({ state: "unavailable" });
     sendAll.mockResolvedValue(
       new Map([[1, { success: false, error: new Error("rcon timeout") }]]),
     );
@@ -267,10 +256,10 @@ describe("owner.admins.demote", () => {
     const result = await owner.demote({ discordId: TARGET_ID });
 
     expect(Q.admin.delete.mock.invocationCallOrder[0]).toBeLessThan(
-      getService.mock.invocationCallOrder[0],
+      lookupMember.mock.invocationCallOrder[0],
     );
     expect(revokeAllForUser.mock.invocationCallOrder[0]).toBeLessThan(
-      getService.mock.invocationCallOrder[0],
+      lookupMember.mock.invocationCallOrder[0],
     );
     expect(result).toMatchObject({
       removedFromDb: true,

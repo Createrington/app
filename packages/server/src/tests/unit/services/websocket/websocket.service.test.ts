@@ -8,6 +8,7 @@ vi.mock("@/services/websocket/data-provider", () => ({
 }));
 
 import { WebSocketService } from "@/services/websocket/websocket.service";
+import { jwtService } from "@/services/auth/jwt";
 import {
   MAX_INITIAL_MESSAGE_LIMIT,
   parseInitialDataRequest,
@@ -376,5 +377,75 @@ describe("WebSocketService server status broadcasts", () => {
     playtime.emit("sessionEnd", leave);
 
     expect(statuses).toEqual([false]);
+  });
+});
+
+describe("WebSocketService per-IP connection cap", () => {
+  type Middleware = (socket: unknown, next: (error?: Error) => void) => void;
+
+  function handshakeGate(service: WebSocketService): Middleware {
+    return (service as unknown as { io: { sockets: { _fns: Middleware[] } } })
+      .io.sockets._fns[0];
+  }
+
+  function handshake(gate: Middleware) {
+    const conn = new EventEmitter();
+    const socket = {
+      data: {},
+      conn,
+      handshake: {
+        address: "203.0.113.7",
+        headers: {},
+        auth: { token: "eyJhbGciOiJIUzI1NiJ9.e30.bogus" },
+      },
+    };
+    const result = new Promise<Error | undefined>((resolve) => {
+      gate(socket, resolve);
+    });
+    return { conn, result };
+  }
+
+  beforeEach(() => {
+    vi.mocked(jwtService.verify).mockImplementation(
+      () =>
+        new Promise((_resolve, reject) =>
+          setTimeout(() => reject(new Error("bad signature")), 5),
+        ),
+    );
+  });
+
+  it("admits at most 20 of 30 concurrent handshakes with a bad token from one IP", async () => {
+    const gate = handshakeGate(
+      new WebSocketService(
+        createServer(),
+        {} as MessageCacheService,
+        {} as PlaytimeManagerService,
+      ),
+    );
+
+    const results = await Promise.all(
+      Array.from({ length: 30 }, () => handshake(gate).result),
+    );
+
+    expect(results.filter((error) => error === undefined)).toHaveLength(20);
+    expect(results.filter((error) => error !== undefined)).toHaveLength(10);
+  });
+
+  it("frees the slot when a connection closes", async () => {
+    const gate = handshakeGate(
+      new WebSocketService(
+        createServer(),
+        {} as MessageCacheService,
+        {} as PlaytimeManagerService,
+      ),
+    );
+    const open = Array.from({ length: 20 }, () => handshake(gate));
+    await Promise.all(open.map(({ result }) => result));
+
+    expect(await handshake(gate).result).toBeInstanceOf(Error);
+
+    open[0].conn.emit("close");
+
+    expect(await handshake(gate).result).toBeUndefined();
   });
 });

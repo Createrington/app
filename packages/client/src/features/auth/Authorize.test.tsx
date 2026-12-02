@@ -9,7 +9,7 @@ const CONSENT = {
   data: {
     appName: "Sandbox",
     appOrigin: "https://sandbox.createrington.com",
-    scopes: ["minecraftUsername", "isMember", "somethingElse"],
+    scopes: ["minecraftUsername", "isMember", "isOwner", "somethingElse"],
   },
 };
 
@@ -39,7 +39,7 @@ describe("Authorize", () => {
     expect(auth.login).not.toHaveBeenCalled();
   });
 
-  it("shows the app and the data it asks for", async () => {
+  it("shows the app and every piece of data it asks for, unknown ones by name", async () => {
     const { backend } = renderWith(<Authorize />, {
       user: PLAYER,
       path: "/authorize?state=abc",
@@ -51,7 +51,12 @@ describe("Authorize", () => {
     expect(screen.getByText("https://sandbox.createrington.com")).toBeTruthy();
     expect(
       screen.getAllByRole("listitem").map((item) => item.textContent),
-    ).toEqual(["Minecraft username", "Membership status"]);
+    ).toEqual([
+      "Minecraft username",
+      "Membership status",
+      "Owner status",
+      "somethingElse",
+    ]);
     const [params] = backend.inputsOf("GET /api/auth/sso/consent");
     expect((params as URLSearchParams).get("state")).toBe("abc");
   });

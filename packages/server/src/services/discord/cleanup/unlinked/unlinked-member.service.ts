@@ -1,6 +1,6 @@
 import { Q } from "@/db";
 import { loadAllGuildMembers } from "@/discord/utils/guild-members";
-import { getServiceSync, Services } from "@/services";
+import { getMainGuild } from "@/discord/utils/lookup";
 import { Discord } from "@/discord/constants";
 
 export interface UnlinkedMember {
@@ -130,8 +130,7 @@ export class UnlinkedMemberService {
   }
 
   private getGuild() {
-    const mainBot = getServiceSync(Services.DISCORD_MAIN_BOT);
-    const guild = mainBot.guilds.cache.first();
+    const guild = getMainGuild();
     if (!guild) {
       throw new Error("Main bot is not connected to a guild");
     }

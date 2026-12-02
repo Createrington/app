@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { cleanup, configure, render, renderHook } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, vi } from "vitest";
-import { AuthRole } from "@createrington/shared/auth";
+
 import type { ServerStatus } from "@createrington/shared/socket";
 import { queryClient } from "@/lib/trpc";
 import { setAccessToken } from "@/services/auth/token-manager";
@@ -52,7 +52,7 @@ afterEach(async () => {
 export const PLAYER: User = {
   discordId: "100000000000000001",
   username: "steve",
-  role: AuthRole.USER,
+  role: "user",
   isAdmin: false,
   minecraftUuid: "8667ba71-b85a-4004-af54-457a9734eed7",
   minecraftUsername: "Steve",
@@ -62,7 +62,7 @@ export const ADMIN: User = {
   ...PLAYER,
   discordId: "100000000000000002",
   username: "alex",
-  role: AuthRole.ADMIN,
+  role: "admin",
   isAdmin: true,
   minecraftUuid: "ec561538-f3fd-461d-aff5-086b22154bce",
   minecraftUsername: "Alex",

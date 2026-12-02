@@ -107,16 +107,16 @@ vi.mock("@/services/auth/admin-status/admin-status.service", () => ({
   adminStatusService: { isAdmin: vi.fn() },
 }));
 
-const { deletePlayer, fetchGuildMember } = vi.hoisted(() => ({
+const { deletePlayer, kickMember } = vi.hoisted(() => ({
   deletePlayer: vi.fn(),
-  fetchGuildMember: vi.fn(),
+  kickMember: vi.fn(),
 }));
 
 vi.mock("@/services/player/deletion", () => ({
   playerDeletionService: { delete: deletePlayer },
 }));
 
-vi.mock("@/discord/utils/fetch-guild-member", () => ({ fetchGuildMember }));
+vi.mock("@/discord/utils/lookup", () => ({ kickMember }));
 
 vi.mock("@/services", () => ({ getService: vi.fn(), Services: {} }));
 
@@ -206,12 +206,11 @@ describe("user.account.exportData", () => {
 describe("user.account.deleteAccount", () => {
   const discordId = "100000000000000004";
   const confirmation = "DELETE MY ACCOUNT";
-  const kick = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
     Q.player.find.mockResolvedValue({ discordId, minecraftUsername: "steve" });
-    fetchGuildMember.mockResolvedValue({ kick });
+    kickMember.mockResolvedValue("kicked");
   });
 
   it("deletes the player with their tickets as the user, then kicks them from Discord", async () => {
@@ -236,11 +235,14 @@ describe("user.account.deleteAccount", () => {
     expect(tx.ticket.deleteAll).toHaveBeenCalledWith({
       creatorDiscordId: discordId,
     });
-    expect(kick).toHaveBeenCalledWith("Account deleted by user");
+    expect(kickMember).toHaveBeenCalledWith(
+      discordId,
+      "Account deleted by user",
+    );
   });
 
   it("still succeeds when the Discord kick fails", async () => {
-    kick.mockRejectedValueOnce(new Error("missing permissions"));
+    kickMember.mockResolvedValueOnce("failed");
 
     await expect(
       callerFor(discordId).deleteAccount({ confirmation }),

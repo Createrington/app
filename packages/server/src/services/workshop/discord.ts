@@ -1,12 +1,11 @@
 import {
   ChannelType,
-  DiscordAPIError,
-  RESTJSONErrorCodes,
   type AnyThreadChannel,
   type ForumChannel,
   userMention,
 } from "discord.js";
 import config from "@/config";
+import { lookupThread } from "@/discord/utils/lookup";
 import { getService, Services } from "@/services";
 import { BadRequestError } from "@/errors";
 import { Q } from "@/db";
@@ -66,11 +65,6 @@ const MANAGED_TAG_NAMES = new Set(
 );
 
 const HEAL_THREAD_CREATE_CAP = 5;
-
-type ThreadLookup =
-  | { state: "found"; thread: AnyThreadChannel }
-  | { state: "gone" }
-  | { state: "unavailable" };
 
 function tagNameFor(status: WorkshopModStatus): string | null {
   return status === "rejected" ? null : STATUS_TAGS[status].name;
@@ -170,27 +164,8 @@ async function ensureStatusTags(
   return new Map(tags.map((tag) => [tag.name, tag.id]));
 }
 
-async function fetchThread(threadId: string): Promise<ThreadLookup> {
-  const bot = await getService(Services.DISCORD_MAIN_BOT);
-  try {
-    const channel = await bot.channels.fetch(threadId);
-    return channel?.isThread()
-      ? { state: "found", thread: channel }
-      : { state: "gone" };
-  } catch (error) {
-    if (
-      error instanceof DiscordAPIError &&
-      error.code === RESTJSONErrorCodes.UnknownChannel
-    ) {
-      return { state: "gone" };
-    }
-    logger.warn(`Could not fetch workshop thread ${threadId}:`, error);
-    return { state: "unavailable" };
-  }
-}
-
 async function removeThread(threadId: string): Promise<boolean> {
-  const lookup = await fetchThread(threadId);
+  const lookup = await lookupThread(threadId);
   if (lookup.state !== "found") return lookup.state === "gone";
   try {
     await lookup.thread.delete();
@@ -284,7 +259,7 @@ export async function announceReview(
   const reason = options.reason ?? auditReason(mod.id, status);
   let thread: AnyThreadChannel;
   try {
-    const lookup = await fetchThread(mod.discordThreadId);
+    const lookup = await lookupThread(mod.discordThreadId);
     if (lookup.state === "unavailable") return;
     if (lookup.state === "gone") {
       await clearThreadId(mod.id);
@@ -365,7 +340,7 @@ export async function healThreads(
   for (const mod of rows) {
     if (!mod.discordThreadId) continue;
     try {
-      const lookup = await fetchThread(mod.discordThreadId);
+      const lookup = await lookupThread(mod.discordThreadId);
       if (lookup.state === "gone") {
         await clearThreadId(mod.id);
         mod.discordThreadId = null;

@@ -4,7 +4,6 @@ import { Settings } from "@/features/settings/Settings";
 import type { RouterOutput } from "@/lib/trpc";
 import { fails, type Answers } from "@/test/backend";
 import { PLAYER, renderWith } from "@/test/render";
-import { AuthRole } from "@createrington/shared/auth";
 
 type Me = RouterOutput["user"]["account"]["me"];
 type Session = RouterOutput["user"]["account"]["sessions"][number];
@@ -15,7 +14,7 @@ const ME: Me = {
   discordAvatar: null,
   minecraftUuid: PLAYER.minecraftUuid,
   minecraftUsername: "Steve",
-  role: AuthRole.USER,
+  role: "user",
   isOwner: false,
   createdAt: "2025-03-14T12:00:00.000Z",
 };
@@ -81,7 +80,7 @@ describe("Settings", () => {
     renderWith(<Settings />, {
       user: PLAYER,
       answers: answersWith({
-        "user.account.me": { ...ME, role: AuthRole.ADMIN },
+        "user.account.me": { ...ME, role: "admin" },
       }),
     });
 

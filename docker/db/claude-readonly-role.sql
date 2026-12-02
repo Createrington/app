@@ -1,15 +1,18 @@
 -- Readonly role permissions for Claude admin chat database access.
 -- This script is IDEMPOTENT. The deploy workflows apply it after every
--- migration via docker/db/sync-readonly-grants.sh, running as the database
--- owner so ALTER DEFAULT PRIVILEGES covers tables created by later migrations.
+-- migration via docker/db/sync-readonly-grants.sh, as the database owner, in
+-- a single transaction.
 --
 -- How it works:
---   1. Grants SELECT on ALL current tables (picks up new tables since last run)
+--   1. Grants SELECT on ALL current tables (picks up new tables since last run).
+--      New tables are NOT granted by default: a table a migration creates stays
+--      hidden until this script runs, and step 1 and the revokes below land in
+--      one transaction, so a blocked table is never visible, not even briefly.
 --   2. Revokes access to every table on the BLOCKED list
 --   3. Re-applies column-level grants for partially-visible tables
 --
 -- When modifying the schema:
---   - New tables are automatically visible (step 1 covers them)
+--   - New tables become visible on the next sync (step 1 covers them)
 --   - To BLOCK a new sensitive table: add a REVOKE line to the "Blocked tables" section
 --   - To PARTIALLY expose a table: add REVOKE + column-level GRANT
 --
@@ -22,7 +25,7 @@
 -- ============================================================
 GRANT USAGE ON SCHEMA public TO claude_readonly;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO claude_readonly;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO claude_readonly;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT ON TABLES FROM claude_readonly;
 
 -- ============================================================
 -- 2. Blocked tables: fully revoked, no access at all.

@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { LoadingScreen } from "@/components/query-states";
 import { toast } from "sonner";
-import { ShieldCheck, User, Hash, BadgeCheck } from "lucide-react";
+import { ShieldCheck, User, Hash, BadgeCheck, Crown } from "lucide-react";
+import type { SsoScope } from "@createrington/shared/auth";
 
 interface ConsentResponse {
   success: boolean;
@@ -17,11 +18,18 @@ interface ConsentResponse {
   };
 }
 
-const SCOPE_LABELS: Record<string, { icon: typeof User; label: string }> = {
+const SCOPE_LABELS: Record<SsoScope, { icon: typeof User; label: string }> = {
   minecraftUsername: { icon: User, label: "Minecraft username" },
   playerId: { icon: Hash, label: "Player ID" },
   isMember: { icon: BadgeCheck, label: "Membership status" },
+  isOwner: { icon: Crown, label: "Owner status" },
 };
+
+function scopeLabel(scope: string) {
+  return scope in SCOPE_LABELS
+    ? SCOPE_LABELS[scope as SsoScope]
+    : { icon: ShieldCheck, label: scope };
+}
 
 interface AuthorizeResponse {
   success: boolean;
@@ -136,15 +144,9 @@ export function Authorize() {
                 This will share
               </div>
               <ul className="space-y-3 text-sm">
-                {consent.scopes
-                  .filter((scope) => scope in SCOPE_LABELS)
-                  .map((scope) => (
-                    <ShareRow
-                      key={scope}
-                      icon={SCOPE_LABELS[scope].icon}
-                      label={SCOPE_LABELS[scope].label}
-                    />
-                  ))}
+                {consent.scopes.map((scope) => (
+                  <ShareRow key={scope} {...scopeLabel(scope)} />
+                ))}
               </ul>
             </div>
 

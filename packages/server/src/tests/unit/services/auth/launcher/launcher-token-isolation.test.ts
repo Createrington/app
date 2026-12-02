@@ -45,7 +45,7 @@ import {
   JWT_AUDIENCE_LAUNCHER,
   launcherJwtService,
 } from "@/services/auth/launcher/launcher-jwt.service";
-import { AuthRole } from "@createrington/shared/auth";
+
 import type { NextFunction, Request, Response } from "express";
 import { fakeReq, fakeRes } from "@/tests/helpers/http";
 
@@ -58,7 +58,7 @@ const PLAYER = {
 const WEB_USER = {
   discordId: "123",
   username: "alice",
-  role: AuthRole.USER,
+  role: "user" as const,
   isAdmin: false,
   ...PLAYER,
 };

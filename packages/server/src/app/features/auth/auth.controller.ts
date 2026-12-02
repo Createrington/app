@@ -45,7 +45,7 @@ import config from "@/config";
 import { siteUrl } from "@/config/site-url";
 import { Q } from "@/db";
 import {
-  AuthRole,
+  SSO_SCOPES,
   type AuthSession,
   type DiscordAuthUrl,
   type JWTPayload,
@@ -53,12 +53,6 @@ import {
 
 const STATE_COOKIE_NAME = "oauth_state";
 const stateCookieOptions = baseCookieOptions("/api/auth");
-
-const SSO_SHARED_SCOPES = [
-  "minecraftUsername",
-  "playerId",
-  "isMember",
-] as const;
 
 export class AuthController {
   static async getAuthUrl(_req: Request, res: Response): Promise<void> {
@@ -149,7 +143,7 @@ export class AuthController {
 
     const player = await Q.player.get({ discordId: result.discordId });
     const isAdmin = await adminStatusService.isAdmin(result.discordId);
-    const role = deriveRole(AuthRole.USER, isAdmin);
+    const role = deriveRole("user", isAdmin);
 
     const payload: JWTPayload = {
       discordId: result.discordId,
@@ -257,7 +251,7 @@ export class AuthController {
       data: {
         appName: resolveConsumerName(entry.returnTo),
         appOrigin: new URL(entry.returnTo).origin,
-        scopes: SSO_SHARED_SCOPES,
+        scopes: SSO_SCOPES,
       },
     });
   }

@@ -48,7 +48,7 @@ describe("ModpackSettingsDialog", () => {
     ).toHaveProperty("ariaChecked", "true");
   });
 
-  it("saves the whole patch, clearing emptied fields to null", async () => {
+  it("saves the changed fields, clearing emptied ones to null", async () => {
     const { user, backend, onOpenChange } = renderDialog();
 
     const name = screen.getByLabelText("Name");
@@ -77,11 +77,33 @@ describe("ModpackSettingsDialog", () => {
           curseforgeProjectId: null,
           shipsServerPack: false,
           titleImageUrl: "https://assets.example/title.png",
-          iconUrl: "https://assets.example/icon.png",
         },
       },
     ]);
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("leaves an untouched server-pack switch out of a rename", async () => {
+    const { user, backend } = renderDialog();
+
+    const name = screen.getByLabelText("Name");
+    await user.clear(name);
+    await user.type(name, "Season 4");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Modpack settings saved")).toBeTruthy();
+    expect(backend.inputsOf("admin.modpacks.update")).toEqual([
+      { modpackId: 3, patch: { name: "Season 4" } },
+    ]);
+  });
+
+  it("closes without a request when nothing changed", async () => {
+    const { user, backend, onOpenChange } = renderDialog();
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(backend.routes()).toEqual([]);
   });
 
   it("refuses an icon link that is not http", async () => {
