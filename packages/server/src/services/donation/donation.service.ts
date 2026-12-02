@@ -45,9 +45,10 @@ function stripeId(
  * subscriptions (status lookup, cancel-at-period-end, reactivate, MRR stats). A player
  * has at most one monthly subscription: a second monthly checkout is refused while any
  * stored subscription of theirs is still live in Stripe, opening a monthly checkout
- * expires the player's other open monthly checkouts, and a monthly checkout that still
- * completes next to an older live subscription has its new subscription cancelled at
- * once (its first payment stays recorded as a donation). Every paid renewal invoice
+ * expires the player's other open monthly checkouts, and when a monthly checkout still
+ * completes while another subscription of theirs is renewing, every renewing one but the
+ * oldest is cancelled at once (their first payments stay recorded as donations), whichever
+ * webhook arrives first. Every paid renewal invoice
  * after the first becomes its own donation row. The lookup, cancel and
  * reactivate calls resolve the subscription across all of them, preferring one that is
  * still renewing. Deleting a player cancels all of their live subscriptions at once,
@@ -277,27 +278,26 @@ export class DonationService {
     }
   }
 
-  private async cancelDuplicateSubscription(
-    discordId: string,
-    subscriptionId: string,
-  ): Promise<void> {
-    const live = await this.liveSubscriptions(discordId);
-    const own = live.find((entry) => entry.subscription.id === subscriptionId);
-    if (!own) return;
+  private async cancelDuplicateSubscriptions(discordId: string): Promise<void> {
+    const renewing = (await this.liveSubscriptions(discordId))
+      .map((entry) => entry.subscription)
+      .filter((subscription) => !subscription.cancel_at_period_end)
+      .sort((a, b) => a.created - b.created || a.id.localeCompare(b.id));
+    const [kept, ...duplicates] = renewing;
 
-    const older = live.find(
-      (entry) =>
-        entry !== own &&
-        (entry.subscription.created < own.subscription.created ||
-          (entry.subscription.created === own.subscription.created &&
-            entry.subscription.id < own.subscription.id)),
-    );
-    if (!older) return;
-
-    await this.stripe.subscriptions.cancel(subscriptionId);
-    logger.warn(
-      `Cancelled subscription ${subscriptionId} of discord ${discordId}: subscription ${older.subscription.id} was already live, the first payment stays recorded`,
-    );
+    for (const duplicate of duplicates) {
+      try {
+        await this.stripe.subscriptions.cancel(duplicate.id);
+        logger.warn(
+          `Cancelled subscription ${duplicate.id} of discord ${discordId}: subscription ${kept.id} was already renewing, the first payment stays recorded`,
+        );
+      } catch (error) {
+        logger.error(
+          `Failed to cancel duplicate subscription ${duplicate.id} of discord ${discordId}:`,
+          error,
+        );
+      }
+    }
   }
 
   private async findLiveSubscription(
@@ -463,15 +463,14 @@ export class DonationService {
     );
 
     if (donation.stripeSubscriptionId) {
-      await this.cancelDuplicateSubscription(
-        discordId,
-        donation.stripeSubscriptionId,
-      ).catch((error: unknown) => {
-        logger.error(
-          `Failed to check subscription ${donation.stripeSubscriptionId} of discord ${discordId} for a duplicate:`,
-          error,
-        );
-      });
+      await this.cancelDuplicateSubscriptions(discordId).catch(
+        (error: unknown) => {
+          logger.error(
+            `Failed to check the subscriptions of discord ${discordId} for a duplicate:`,
+            error,
+          );
+        },
+      );
     }
 
     await this.syncSupporterRole(discordId);

@@ -709,7 +709,13 @@ describe("DonationService.handleSessionCompleted with a second subscription", ()
     cancel = vi.fn().mockResolvedValue({});
   });
 
-  function completing(subscriptionId: string) {
+  function completing(
+    subscriptionId: string,
+    oldSubscription: StubSubscription = {
+      status: "active",
+      created: 1_700_000_000,
+    },
+  ) {
     donation.createAndReturn.mockReset().mockResolvedValue({
       id: 9,
       amountCents: 500,
@@ -718,7 +724,7 @@ describe("DonationService.handleSessionCompleted with a second subscription", ()
     const donations = withStripe({
       subscriptions: {
         retrieve: stripeSubscriptions({
-          sub_old: { status: "active", created: 1_700_000_000 },
+          sub_old: oldSubscription,
           sub_new: { status: "active", created: 1_700_000_500 },
         }),
         cancel,
@@ -737,8 +743,18 @@ describe("DonationService.handleSessionCompleted with a second subscription", ()
     expect(cancel.mock.calls.map(([id]) => id)).toEqual(["sub_new"]);
   });
 
-  it("keeps the older subscription when its checkout completes after the newer one", async () => {
+  it("cancels the newer subscription when the older one's checkout completes last", async () => {
     await completing("sub_old");
+
+    expect(cancel.mock.calls.map(([id]) => id)).toEqual(["sub_new"]);
+  });
+
+  it("keeps a new subscription when the older one is already cancelling", async () => {
+    await completing("sub_new", {
+      status: "active",
+      created: 1_700_000_000,
+      cancel_at_period_end: true,
+    });
 
     expect(cancel).not.toHaveBeenCalled();
   });
