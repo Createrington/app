@@ -167,29 +167,23 @@ export class PlayerBanRepository extends BasePlayerRepository {
   /**
    * Lift a ban by ID. Works for both ban types, but permanent bans that
    * already cascade-deleted the player cannot be undone; the player record
-   * stays gone. Pass options.tx to join an outer transaction, so work after
-   * it can still keep the ban in place.
+   * stays gone. The lift only applies to a ban that is still active, so of
+   * two concurrent lifts one succeeds and the other throws "already lifted".
+   * Pass options.tx to join an outer transaction, so work after it can still
+   * keep the ban in place, and options.metadata to add to the audit row.
    */
   async unban(
     banId: number,
     adminDiscordId: string,
     adminUsername: string,
     reason: string,
-    { tx: outerTx }: { tx?: DatabaseQueries } = {},
+    {
+      tx: outerTx,
+      metadata,
+    }: { tx?: DatabaseQueries; metadata?: Record<string, unknown> } = {},
   ): Promise<PlayerBan> {
-    const ban = await (outerTx ?? Q).player.ban.get({ id: banId });
-
-    if (ban.unbanned) {
-      throw new Error(`Ban #${banId} has already been lifted`);
-    }
-
-    const { minecraftUsername: playerName } = await (outerTx ?? Q).player.get({
-      minecraftUuid: ban.playerMinecraftUuid,
-    });
-
     return await (outerTx ?? db).inTransaction(async (tx) => {
-      const updatedBan = await tx.player.ban.updateAndReturn(
-        { id: banId },
+      const [ban] = await tx.player.ban.updateAllAndReturn(
         {
           unbanned: true,
           unbannedByDiscordId: adminDiscordId,
@@ -197,7 +191,16 @@ export class PlayerBanRepository extends BasePlayerRepository {
           unbannedAt: new Date(),
           unbanReason: reason,
         },
+        { id: banId, unbanned: false },
       );
+      if (!ban) {
+        await tx.player.ban.get({ id: banId });
+        throw new Error(`Ban #${banId} has already been lifted`);
+      }
+
+      const { minecraftUsername: playerName } = await tx.player.get({
+        minecraftUuid: ban.playerMinecraftUuid,
+      });
 
       await tx.admin.log.action.create({
         adminDiscordId,
@@ -215,6 +218,7 @@ export class PlayerBanRepository extends BasePlayerRepository {
           banId,
           originalBanType: ban.banType,
           originalReason: ban.reason,
+          ...metadata,
         },
       });
 
@@ -222,7 +226,7 @@ export class PlayerBanRepository extends BasePlayerRepository {
         `Ban #${banId} lifted for ${playerName} by ${adminUsername}: ${reason}`,
       );
 
-      return updatedBan;
+      return ban;
     });
   }
 
