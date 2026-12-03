@@ -46,6 +46,45 @@ describe("coerceAction", () => {
     expect(coerceAction(null)).toBeNull();
   });
 
+  it("rejects an embed written in Discord's own shape", () => {
+    expect(
+      coerceAction({
+        type: "insert_embed",
+        embed: { title: "Event", author: { name: "Steve" } },
+      }),
+    ).toBeNull();
+    expect(
+      coerceAction({
+        type: "insert_embed",
+        title: "Event",
+        fields: [{ name: "When" }],
+      }),
+    ).toBeNull();
+  });
+
+  it("rejects components the previews could not draw", () => {
+    expect(
+      coerceAction({
+        type: "insert_components",
+        components: [{ type: "container" }],
+      }),
+    ).toBeNull();
+    expect(
+      coerceAction({
+        type: "insert_components",
+        components: [{ type: "media_gallery" }],
+      }),
+    ).toBeNull();
+    expect(
+      coerceAction({
+        type: "insert_components",
+        components: [
+          { type: "section", components: [{ type: "text", content: "Hi" }] },
+        ],
+      }),
+    ).toBeNull();
+  });
+
   it("keeps how long a highlight lasts only when it is a number", () => {
     expect(
       coerceAction({ type: "highlight", selector: "#bans", ttlMs: 5000 }),
