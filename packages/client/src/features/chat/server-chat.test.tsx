@@ -389,6 +389,14 @@ describe("ServerChat", () => {
     await screen.findByText("No messages yet");
   });
 
+  it("says when the server is in maintenance instead of counting players", async () => {
+    renderChat({ servers: [{ ...SURVIVAL, maintenance: true }] });
+
+    expect(screen.getByText("Maintenance")).toBeTruthy();
+    expect(screen.queryByText("2 / 50 online")).toBeNull();
+    await screen.findByText("No messages yet");
+  });
+
   it("moves an old numeric link to the server's name", async () => {
     renderChat({ path: "/chat/1" });
 

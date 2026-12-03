@@ -1,6 +1,6 @@
 import { Clock, TrendingUp, Users } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useServerData } from "@/contexts/server-data";
+import { useServerPresence } from "@/contexts/server-data";
 import {
   Card,
   CardDescription,
@@ -15,8 +15,8 @@ import { SectionHeading } from "./SectionHeading";
 const UNAVAILABLE_DESCRIPTION = "Couldn't load right now";
 
 export function CommunitySection() {
-  const { servers } = useServerData();
-  const server = servers.find((s) => s.serverId === MAIN_SERVER_ID);
+  const { server, presence } = useServerPresence(MAIN_SERVER_ID);
+  const serverUnavailable = presence === "unavailable";
 
   const {
     data: playerCount,
@@ -36,9 +36,11 @@ export function CommunitySection() {
   const serverMetrics = [
     {
       icon: Users,
-      value: server?.playerCount ?? 0,
+      value: server ? server.playerCount : serverUnavailable ? "–" : "...",
       title: "Players Online",
-      description: "Active players right now",
+      description: serverUnavailable
+        ? UNAVAILABLE_DESCRIPTION
+        : "Active players right now",
     },
     {
       icon: TrendingUp,

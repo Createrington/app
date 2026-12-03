@@ -53,6 +53,18 @@ describe("ServerStatus", () => {
     expect(screen.getByText(/3 \/ 20/)).toBeTruthy();
   });
 
+  it("says the status is unavailable when live data could not load", () => {
+    renderWith(
+      <SidebarProvider>
+        <ServerStatus />
+      </SidebarProvider>,
+      { serversError: new Error("Live data unavailable") },
+    );
+
+    expect(screen.getByText("Status unavailable")).toBeTruthy();
+    expect(screen.queryByText("Servers")).toBeNull();
+  });
+
   it("shows a single server as offline", () => {
     renderStatus([serverOf({ online: false })]);
 

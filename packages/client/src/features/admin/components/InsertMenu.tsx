@@ -17,23 +17,10 @@ import { useMemo, useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { camelCaseToTitle } from "@/lib/format";
+import { DISCORD_TIMESTAMP_STYLES } from "@/lib/discordTimestamp";
 import { useQuery } from "@tanstack/react-query";
 
 type Tab = "mentions" | "timestamp";
-
-const TIMESTAMP_FORMATS = [
-  { label: "Short Time", format: "t", example: "4:20 PM" },
-  { label: "Long Time", format: "T", example: "4:20:30 PM" },
-  { label: "Short Date", format: "d", example: "03/25/2026" },
-  { label: "Long Date", format: "D", example: "March 25, 2026" },
-  { label: "Short Date/Time", format: "f", example: "March 25, 2026 4:20 PM" },
-  {
-    label: "Long Date/Time",
-    format: "F",
-    example: "Wednesday, March 25, 2026 4:20 PM",
-  },
-  { label: "Relative", format: "R", example: "in 5 minutes" },
-] as const;
 
 function toLocalDatetimeString(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -258,12 +245,12 @@ export function InsertMenu({
 
             <div className="max-h-[min(360px,40svh)] overflow-y-auto p-2">
               <SectionLabel>Format</SectionLabel>
-              {TIMESTAMP_FORMATS.map(({ label, format, example }) => (
+              {DISCORD_TIMESTAMP_STYLES.map(({ label, style, example }) => (
                 <button
-                  key={format}
+                  key={style}
                   type="button"
                   className="flex w-full flex-col items-start gap-0.5 rounded-md px-3 py-2 text-left hover:bg-accent"
-                  onClick={() => insertTimestamp(format)}
+                  onClick={() => insertTimestamp(style)}
                 >
                   <span className="text-sm font-medium">{label}</span>
                   <span className="text-xs text-muted-foreground">

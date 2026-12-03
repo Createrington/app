@@ -1,9 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   MessageSource,
   type CachedMessage,
 } from "@createrington/shared/socket";
 import { bluemapUrl } from "@/lib/minecraft";
+import { formatDiscordTimestamp } from "@/lib/discordTimestamp";
 import {
   groupHasHighlight,
   groupMessages,
@@ -60,54 +61,13 @@ describe("transformWaypoints", () => {
 
 describe("processDiscordTimestamps", () => {
   const NOW = new Date("2026-11-28T12:00:00.000Z");
-  const seconds = (date: Date) => Math.floor(date.getTime() / 1000);
+  const at = Math.floor(NOW.getTime() / 1000);
 
-  beforeEach(() => {
-    vi.useFakeTimers();
-    vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("writes a relative timestamp the way Discord does", () => {
-    const at = (offsetSeconds: number) =>
-      `<t:${seconds(NOW) + offsetSeconds}:R>`;
-
-    expect(processDiscordTimestamps(at(-30))).toBe("just now");
-    expect(processDiscordTimestamps(at(-5 * 60))).toBe("5m ago");
-    expect(processDiscordTimestamps(at(-3 * 3600))).toBe("3h ago");
-    expect(processDiscordTimestamps(at(-2 * 86400))).toBe("2d ago");
-    expect(processDiscordTimestamps(at(2 * 3600))).toBe("2h from now");
-  });
-
-  it("writes a timestamp without a style as a long date", () => {
-    const at = seconds(NOW);
-
-    expect(processDiscordTimestamps(`Restart <t:${at}>`)).toBe(
-      `Restart ${processDiscordTimestamps(`<t:${at}:D>`)}`,
-    );
-    expect(processDiscordTimestamps(`<t:${at}:D>`)).toBe(
-      NOW.toLocaleDateString([], {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }),
-    );
-  });
-
-  it("writes the short and long time styles", () => {
-    const at = seconds(NOW);
-
-    expect(processDiscordTimestamps(`<t:${at}:t>`)).toBe(
-      NOW.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    );
-    expect(processDiscordTimestamps(`<t:${at}:T>`)).toBe(
-      NOW.toLocaleTimeString(),
-    );
-    expect(processDiscordTimestamps(`<t:${at}:d>`)).toBe(
-      NOW.toLocaleDateString(),
+  it("writes every timestamp in the text the way Discord shows it", () => {
+    expect(
+      processDiscordTimestamps(`Event starts <t:${at}>, doors <t:${at}:t>`),
+    ).toBe(
+      `Event starts ${formatDiscordTimestamp(NOW)}, doors ${formatDiscordTimestamp(NOW, "t")}`,
     );
   });
 
@@ -201,6 +161,35 @@ describe("groupMessages", () => {
     expect(groups.map((g) => g.source)).toEqual([
       MessageSource.DISCORD,
       MessageSource.WEB,
+    ]);
+  });
+
+  it("keeps back-to-back messages from two players on the website apart", () => {
+    const fromWeb = (id: string, name: string) =>
+      message({
+        messageId: id,
+        authorUsername: "Createrington",
+        isBot: true,
+        source: MessageSource.WEB,
+        webData: {
+          originalAuthor: {
+            id: "",
+            username: name,
+            displayName: name,
+            avatarUrl: "",
+          },
+        },
+      });
+
+    const groups = groupMessages([
+      fromWeb("1", "Alex"),
+      fromWeb("2", "Steve"),
+      fromWeb("3", "Steve"),
+    ]);
+
+    expect(groups.map((g) => [g.displayName, g.messages.length])).toEqual([
+      ["Alex", 1],
+      ["Steve", 2],
     ]);
   });
 

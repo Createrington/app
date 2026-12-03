@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
 import { CUSTOM_EMOJI_SOURCE, customEmojiUrl } from "@/lib/discordEmoji";
+import {
+  DISCORD_TIMESTAMP_PATTERN_SOURCE,
+  formatDiscordTimestamp,
+} from "@/lib/discordTimestamp";
 import { DISCORD_COLORS } from "./colors";
 
 export interface MentionResolver {
@@ -27,7 +31,7 @@ const INLINE_RULES: Array<{
   parse: (match: RegExpMatchArray) => InlineToken;
 }> = [
   {
-    pattern: /^<t:(\d+)(?::([tTdDfFR]))?>/,
+    pattern: new RegExp(`^${DISCORD_TIMESTAMP_PATTERN_SOURCE}`),
     parse: (m) => ({
       type: "timestamp",
       unix: Number(m[1]),
@@ -88,72 +92,6 @@ const INLINE_RULES: Array<{
     parse: (m) => ({ type: "spoiler", content: m[1] }),
   },
 ];
-
-function formatDiscordTimestamp(date: Date, format: string): string {
-  switch (format) {
-    case "t":
-      return date.toLocaleTimeString([], {
-        hour: "numeric",
-        minute: "2-digit",
-      });
-    case "T":
-      return date.toLocaleTimeString([], {
-        hour: "numeric",
-        minute: "2-digit",
-        second: "2-digit",
-      });
-    case "d":
-      return date.toLocaleDateString();
-    case "D":
-      return date.toLocaleDateString([], {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-    case "f":
-      return (
-        date.toLocaleDateString([], {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        }) +
-        " " +
-        date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
-      );
-    case "F":
-      return (
-        date.toLocaleDateString([], {
-          weekday: "long",
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        }) +
-        " " +
-        date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
-      );
-    case "R": {
-      const now = Date.now();
-      const diff = date.getTime() - now;
-      const absDiff = Math.abs(diff);
-      const seconds = Math.floor(absDiff / 1000);
-      const minutes = Math.floor(seconds / 60);
-      const hours = Math.floor(minutes / 60);
-      const days = Math.floor(hours / 24);
-      const isFuture = diff > 0;
-
-      let relative: string;
-      if (days > 0) relative = `${days} day${days !== 1 ? "s" : ""}`;
-      else if (hours > 0) relative = `${hours} hour${hours !== 1 ? "s" : ""}`;
-      else if (minutes > 0)
-        relative = `${minutes} minute${minutes !== 1 ? "s" : ""}`;
-      else relative = `${seconds} second${seconds !== 1 ? "s" : ""}`;
-
-      return isFuture ? `in ${relative}` : `${relative} ago`;
-    }
-    default:
-      return date.toLocaleString();
-  }
-}
 
 function tokeniseInline(text: string): InlineToken[] {
   const tokens: InlineToken[] = [];

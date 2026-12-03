@@ -34,7 +34,7 @@ function feed(socket = fakeSocket({ snapshot: SNAPSHOT })) {
 
 describe("useRealtimeFeed", () => {
   it("waits for the connection before loading anything", () => {
-    const socket = fakeSocket({ connectionState: "reconnecting" });
+    const socket = fakeSocket({ connectionState: "connecting" });
 
     const { result } = feed(socket);
 
@@ -64,11 +64,29 @@ describe("useRealtimeFeed", () => {
     expect(onUpdate).toHaveBeenCalledWith(update);
   });
 
-  it("stops loading without calling back when the server has no snapshot", async () => {
+  it("reports an unanswered snapshot as unavailable live data", async () => {
     const { result, onSnapshot } = feed(fakeSocket({ snapshot: null }));
 
     await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.error?.message).toBe("Live data unavailable");
     expect(onSnapshot).not.toHaveBeenCalled();
+  });
+
+  it("stops loading with an error when the socket cannot connect", () => {
+    for (const connectionState of ["error", "reconnecting"] as const) {
+      const { result, unmount } = feed(fakeSocket({ connectionState }));
+
+      expect(result.current.loading).toBe(false);
+      expect(result.current.error?.message).toBe("Live data unavailable");
+      unmount();
+    }
+  });
+
+  it("keeps loading while the first connection attempt is still running", () => {
+    const { result } = feed(fakeSocket({ connectionState: "connecting" }));
+
+    expect(result.current.loading).toBe(true);
+    expect(result.current.error).toBeNull();
   });
 
   it("reports a failed snapshot as an error", async () => {

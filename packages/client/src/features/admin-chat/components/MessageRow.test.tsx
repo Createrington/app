@@ -93,6 +93,31 @@ describe("MessageRow", () => {
     expect(screen.getAllByRole("button", { name: "Apply" })).toHaveLength(1);
   });
 
+  it("still shows the reply when a saved action has a payload it cannot draw", () => {
+    renderRow({
+      ...REPLY,
+      actions: [
+        record(1, {
+          type: "insert_embed",
+          embed: { title: "Event", author: { name: "Steve" } },
+        }),
+        record(2, {
+          type: "insert_components",
+          components: [{ type: "container" }],
+        }),
+        record(3, {
+          type: "navigate",
+          path: "/admin/bans",
+          label: "Open bans",
+        }),
+      ],
+    });
+
+    expect(screen.getByText("online").tagName).toBe("STRONG");
+    expect(screen.getByText("Open bans")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Apply" })).toHaveLength(1);
+  });
+
   it("copies the reply without its action blocks", async () => {
     const { user } = renderRow({ ...REPLY, content: NAVIGATE_FENCE });
 

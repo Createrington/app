@@ -1,16 +1,21 @@
 import { EventEmitter } from "node:events";
 import { describe, it, expect, vi } from "vitest";
 import { ChannelType, type Client } from "discord.js";
-import type { CachedMessage } from "@createrington/shared/socket";
+import {
+  MessageSource,
+  type CachedMessage,
+} from "@createrington/shared/socket";
 
 vi.mock("@/config", () => ({
   default: {
     redis: { url: null },
+    meta: { links: { website: "https://createrington.com" } },
     discord: { guild: { id: "guild", roles: {}, channels: {} } },
   },
 }));
 vi.mock("@/db", () => ({ Q: { player: { findAll: vi.fn(async () => []) } } }));
 
+import { Q } from "@/db";
 import { MessageCacheService } from "@/services/discord/message/cache/message-cache.service";
 
 const SERVER_ID = 1;
@@ -43,7 +48,7 @@ function fakeMessage(
   guild: FakeGuild,
   id: string,
   author: FakeAuthor,
-  extra: { webhookId?: string } = {},
+  extra: { webhookId?: string; content?: string } = {},
 ) {
   return {
     id,
@@ -58,7 +63,7 @@ function fakeMessage(
     get member() {
       return guild.members.cache.get(author.id) ?? null;
     },
-    content: "hello",
+    content: extra.content ?? "hello",
     createdAt: new Date(0),
     editedAt: null,
     attachments: new Map(),
@@ -197,5 +202,76 @@ describe("MessageCacheService author display name", () => {
     ]);
 
     expect(namesById(service)).toEqual({ m1: "Global Name" });
+  });
+});
+
+describe("MessageCacheService web messages", () => {
+  const BOT = {
+    id: "bot",
+    username: "Createrington",
+    displayName: "Createrington",
+    bot: true,
+  };
+
+  it("names a message sent from the website after the player who sent it", async () => {
+    vi.mocked(Q.player.findAll).mockResolvedValueOnce([
+      {
+        discordId: "d1",
+        minecraftUsername: "Alex",
+        minecraftUuid: "uuid-alex",
+      },
+    ] as never);
+    const guild = fakeGuild();
+    const { bot, service } = await startService(guild);
+
+    bot.emit(
+      "messageCreate",
+      fakeMessage(guild, "m1", BOT, { content: "**<alex>**: hi there" }),
+    );
+
+    const [cached] = service.getMessages(SERVER_ID);
+    expect(cached.source).toBe(MessageSource.WEB);
+    expect(cached.content).toBe("hi there");
+    expect(cached.webData).toEqual({
+      originalAuthor: {
+        id: "d1",
+        username: "Alex",
+        displayName: "Alex",
+        avatarUrl: "https://createrington.com/api/skin/uuid-alex/avatar",
+      },
+    });
+  });
+
+  it("keeps the name of a web sender it does not know, without an avatar", async () => {
+    const guild = fakeGuild();
+    const { bot, service } = await startService(guild);
+
+    bot.emit(
+      "messageCreate",
+      fakeMessage(guild, "m1", BOT, { content: "**<Web User>**:" }),
+    );
+
+    const [cached] = service.getMessages(SERVER_ID);
+    expect(cached.content).toBe("");
+    expect(cached.webData?.originalAuthor).toEqual({
+      id: "",
+      username: "Web User",
+      displayName: "Web User",
+      avatarUrl: "",
+    });
+  });
+
+  it("leaves a bot message without the web prefix as it is", async () => {
+    const guild = fakeGuild();
+    const { bot, service } = await startService(guild);
+
+    bot.emit(
+      "messageCreate",
+      fakeMessage(guild, "m1", BOT, { content: "Restarting soon" }),
+    );
+
+    const [cached] = service.getMessages(SERVER_ID);
+    expect(cached.content).toBe("Restarting soon");
+    expect(cached.webData).toBeUndefined();
   });
 });

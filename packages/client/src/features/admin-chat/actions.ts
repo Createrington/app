@@ -1,4 +1,10 @@
-import type { ComponentNode, EmbedData } from "@createrington/shared/api/embed";
+import { z } from "zod";
+import {
+  componentNodeSchema,
+  embedDataSchema,
+  type ComponentNode,
+  type EmbedData,
+} from "@createrington/shared/api/embed";
 import {
   PLANNING_CATEGORIES,
   PLANNING_ITEM_STATUSES,
@@ -118,6 +124,10 @@ const EMBED_FIELDS = new Set([
   "timestamp",
 ]);
 
+const partialEmbedSchema = embedDataSchema.partial();
+
+const componentsSchema = z.array(componentNodeSchema).min(1);
+
 export function coerceAction(raw: unknown): AdminChatAction | null {
   if (!raw || typeof raw !== "object") return null;
   const rec = raw as Record<string, unknown>;
@@ -138,15 +148,15 @@ export function coerceAction(raw: unknown): AdminChatAction | null {
         return null;
       }
       return { type: "navigate", path: rec.path, ...label };
-    case "insert_components":
-      if (!Array.isArray(rec.components) || rec.components.length === 0) {
-        return null;
-      }
+    case "insert_components": {
+      const parsed = componentsSchema.safeParse(rec.components);
+      if (!parsed.success) return null;
       return {
         type: "insert_components",
-        components: rec.components as ComponentNode[],
+        components: parsed.data,
         ...label,
       };
+    }
     case "insert_embed": {
       const embed = coerceEmbed(rec);
       return embed ? { type: "insert_embed", embed, ...label } : null;
@@ -218,13 +228,14 @@ function coercePlanFields(
 }
 
 function coerceEmbed(rec: Record<string, unknown>): Partial<EmbedData> | null {
-  if (rec.embed && typeof rec.embed === "object") {
-    return rec.embed;
-  }
-  const flattened = Object.fromEntries(
-    Object.entries(rec).filter(([key]) => EMBED_FIELDS.has(key)),
-  );
-  return Object.keys(flattened).length > 0 ? flattened : null;
+  const candidate =
+    rec.embed && typeof rec.embed === "object"
+      ? rec.embed
+      : Object.fromEntries(
+          Object.entries(rec).filter(([key]) => EMBED_FIELDS.has(key)),
+        );
+  if (Object.keys(candidate).length === 0) return null;
+  return partialEmbedSchema.safeParse(candidate).success ? candidate : null;
 }
 
 export function describeAction(action: AdminChatAction): string {

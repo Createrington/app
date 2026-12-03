@@ -7,6 +7,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCountdown } from "@/hooks/use-countdown";
 import type { ScheduledMaintenance } from "@createrington/shared/socket";
+import { SERVER_PRESENCE_STYLES } from "@/components/presence";
 
 function ServerStatus({
   className,
@@ -18,6 +19,7 @@ function ServerStatus({
     servers,
     stats: serverStats,
     loading: serversLoading,
+    error: serversError,
   } = useServerData();
 
   const isSingleServer = servers.length === 1;
@@ -34,6 +36,8 @@ function ServerStatus({
     >
       {serversLoading ? (
         <ServerStatusSkeleton isCollapsed={isCollapsed} />
+      ) : serversError && servers.length === 0 ? (
+        <ServerStatusUnavailable isCollapsed={isCollapsed} />
       ) : isSingleServer && singleServer ? (
         <ServerStatusSingle server={singleServer} isCollapsed={isCollapsed} />
       ) : (
@@ -65,6 +69,26 @@ function ServerStatusSkeleton({ isCollapsed }: { isCollapsed: boolean }) {
         <Skeleton className={cn("h-3.5", isCollapsed ? "w-8" : "w-24")} />
       </div>
     </>
+  );
+}
+
+function ServerStatusUnavailable({ isCollapsed }: { isCollapsed: boolean }) {
+  const { label, fill } = SERVER_PRESENCE_STYLES.unavailable;
+
+  return (
+    <div className="flex items-center min-h-6 gap-3">
+      <div
+        className={cn("size-3 shrink-0 rounded-full", fill, {
+          "size-4": isCollapsed,
+        })}
+      />
+
+      {!isCollapsed && (
+        <span className="text-base font-semibold whitespace-nowrap text-muted-foreground">
+          {label}
+        </span>
+      )}
+    </div>
   );
 }
 

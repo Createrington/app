@@ -75,6 +75,8 @@ export interface RenderOptions {
   route?: string;
   socket?: FakeSocket;
   servers?: ServerStatus[];
+  serversLoading?: boolean;
+  serversError?: Error;
   players?: OnlinePlayer[];
 }
 
@@ -88,12 +90,16 @@ function authOf(user: User | null): AuthContextType {
   };
 }
 
-function serverDataOf(servers: ServerStatus[]): ServerDataContextType {
+function serverDataOf(
+  servers: ServerStatus[],
+  loading: boolean,
+  error: Error | null,
+): ServerDataContextType {
   const online = servers.filter((server) => server.online);
   return {
     servers,
-    loading: false,
-    error: null,
+    loading,
+    error,
     stats: {
       total: servers.length,
       online: online.length,
@@ -129,7 +135,11 @@ function wrapperOf(options: RenderOptions) {
         <AuthContext.Provider value={auth}>
           <WebSocketContext.Provider value={socket.context}>
             <ServerDataContext.Provider
-              value={serverDataOf(options.servers ?? [])}
+              value={serverDataOf(
+                options.servers ?? [],
+                options.serversLoading ?? false,
+                options.serversError ?? null,
+              )}
             >
               <PlayerDataContext.Provider
                 value={playerDataOf(options.players ?? [])}

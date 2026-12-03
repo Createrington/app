@@ -35,3 +35,17 @@ export function presenceOf({
   if (maintenance) return "maintenance";
   return online ? "online" : "offline";
 }
+
+export type ServerPresence = Presence | "unavailable";
+
+export const SERVER_PRESENCE_STYLES: Record<
+  ServerPresence,
+  { label: string; tone?: BadgeTone; tile: string; fill: string }
+> = {
+  ...PRESENCE_STYLES,
+  unavailable: {
+    label: "Status unavailable",
+    tile: "bg-muted-foreground/10 text-muted-foreground",
+    fill: "bg-muted-foreground",
+  },
+};
