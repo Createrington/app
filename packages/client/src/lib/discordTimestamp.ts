@@ -14,9 +14,6 @@ export const DISCORD_TIMESTAMP_STYLES = [
   { label: "Relative", style: "R", example: "in 5 minutes" },
 ] as const;
 
-export type DiscordTimestampStyle =
-  (typeof DISCORD_TIMESTAMP_STYLES)[number]["style"];
-
 export const DISCORD_TIMESTAMP_PATTERN_SOURCE = "<t:(\\d+)(?::([tTdDfFR]))?>";
 
 const LONG_DATE: Intl.DateTimeFormatOptions = {

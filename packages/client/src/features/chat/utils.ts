@@ -1,7 +1,10 @@
 import type { CachedMessage } from "@createrington/shared/socket";
 import { MessageSource } from "@createrington/shared/socket";
 import { bluemapUrl } from "@/lib/minecraft";
-import { formatDiscordTimestamp } from "@/lib/discordTimestamp";
+import {
+  DISCORD_TIMESTAMP_PATTERN_SOURCE,
+  formatDiscordTimestamp,
+} from "@/lib/discordTimestamp";
 import type { MessageGroup } from "./types";
 
 const XAERO_WAYPOINT_REGEX =
@@ -24,7 +27,7 @@ export function transformWaypoints(text: string): string {
 
 export function processDiscordTimestamps(text: string): string {
   return text.replace(
-    /<t:(\d+)(?::([tTdDfFR]))?>/g,
+    new RegExp(DISCORD_TIMESTAMP_PATTERN_SOURCE, "g"),
     (match, ts: string, style?: string) => {
       const date = new Date(Number(ts) * 1000);
       if (Number.isNaN(date.getTime())) return match;

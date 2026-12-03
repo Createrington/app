@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { CUSTOM_EMOJI_SOURCE, customEmojiUrl } from "@/lib/discordEmoji";
-import { formatDiscordTimestamp } from "@/lib/discordTimestamp";
+import {
+  DISCORD_TIMESTAMP_PATTERN_SOURCE,
+  formatDiscordTimestamp,
+} from "@/lib/discordTimestamp";
 import { DISCORD_COLORS } from "./colors";
 
 export interface MentionResolver {
@@ -28,7 +31,7 @@ const INLINE_RULES: Array<{
   parse: (match: RegExpMatchArray) => InlineToken;
 }> = [
   {
-    pattern: /^<t:(\d+)(?::([tTdDfFR]))?>/,
+    pattern: new RegExp(`^${DISCORD_TIMESTAMP_PATTERN_SOURCE}`),
     parse: (m) => ({
       type: "timestamp",
       unix: Number(m[1]),
