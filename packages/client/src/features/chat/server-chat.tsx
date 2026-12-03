@@ -21,6 +21,7 @@ import { usePlayerData } from "@/contexts/player-data";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { PRESENCE_STYLES, presenceOf } from "@/components/presence";
 import { ErrorState, LoadingState } from "@/components/query-states";
 import { ChatComposer } from "./chat-composer";
 import { ChatFallback } from "./chat-fallback";
@@ -255,6 +256,8 @@ export function ServerChat() {
     return <ChatFallback message="Chat is unavailable right now" />;
   }
 
+  const presence = presenceOf(server);
+
   return (
     <div className="flex h-[calc(100dvh-var(--mobile-nav-height))] flex-col bg-card/50 select-none">
       {!isMobile && serverId && (
@@ -274,12 +277,12 @@ export function ServerChat() {
             <span
               className={cn(
                 "mr-2 inline-block size-2 rounded-full",
-                server.online ? "bg-green-500" : "bg-destructive",
+                PRESENCE_STYLES[presence].fill,
               )}
             />
-            {server.online
+            {presence === "online"
               ? `${server.playerCount} / ${server.maxPlayers} online`
-              : "Offline"}
+              : PRESENCE_STYLES[presence].label}
           </p>
         </div>
 

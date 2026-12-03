@@ -59,7 +59,20 @@ describe("CommunitySection", () => {
     ]);
   });
 
-  it("counts nobody online while the server status is unknown", async () => {
+  it("waits for the server list before counting players online", async () => {
+    renderWith(<CommunitySection />, {
+      serversLoading: true,
+      answers: {
+        "public.players.count": COUNT,
+        "public.metrics.playtime.totalHours": HOURS,
+      },
+    });
+
+    expect(metric("Players Online").getByText("...")).toBeTruthy();
+    await metric("Total Players").findByText("412");
+  });
+
+  it("marks the players online as unavailable when the main server is unknown", async () => {
     renderWith(<CommunitySection />, {
       answers: {
         "public.players.count": COUNT,
@@ -67,7 +80,10 @@ describe("CommunitySection", () => {
       },
     });
 
-    expect(metric("Players Online").getByText("0")).toBeTruthy();
+    expect(metric("Players Online").getByText("–")).toBeTruthy();
+    expect(
+      metric("Players Online").getByText("Couldn't load right now"),
+    ).toBeTruthy();
     await metric("Total Players").findByText("412");
   });
 
