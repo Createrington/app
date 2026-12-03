@@ -1,14 +1,24 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   ChannelType,
+  DiscordAPIError,
   OverwriteType,
+  RESTJSONErrorCodes,
   type Client,
   type Guild,
 } from "discord.js";
 
-const { lookupMember } = vi.hoisted(() => ({ lookupMember: vi.fn() }));
+const { lookupMember, findPlayer } = vi.hoisted(() => ({
+  lookupMember: vi.fn(),
+  findPlayer: vi.fn(),
+}));
 
-vi.mock("@/discord/utils/lookup", () => ({ lookupMember }));
+vi.mock("@/discord/utils/lookup", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/discord/utils/lookup")>()),
+  lookupMember,
+}));
+
+vi.mock("@/db", () => ({ Q: { player: { find: findPlayer } } }));
 
 vi.mock("@/config", () => ({
   default: { discord: { guild: { id: "guild" } } },
@@ -28,6 +38,7 @@ vi.mock("@/discord/components/presets/registration", () => ({
 }));
 
 import {
+  AUTO_CLOSE_MS,
   CLOSE_GRACE_MS,
   deleteVerificationChannelsOf,
   sweepRegistrationChannels,
@@ -66,9 +77,24 @@ function member(verified: boolean) {
   };
 }
 
+const HOUR_MS = 60 * 60 * 1000;
+
+function unknownChannelError() {
+  return new DiscordAPIError(
+    { code: RESTJSONErrorCodes.UnknownChannel, message: "Unknown Channel" },
+    RESTJSONErrorCodes.UnknownChannel,
+    404,
+    "DELETE",
+    "/channels/1",
+    {},
+  );
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
   lookupMember.mockReset();
+  findPlayer.mockReset();
+  findPlayer.mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -110,6 +136,53 @@ describe("sweepRegistrationChannels", () => {
 
     expect(waiting.delete).not.toHaveBeenCalled();
     expect(done.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a verified member's channel open until 24 hours after they registered", async () => {
+    const channel = verificationChannel("1");
+    lookupMember.mockResolvedValue({ state: "found", member: member(true) });
+    findPlayer.mockResolvedValue({
+      createdAt: new Date(Date.now() - 2 * HOUR_MS),
+    });
+
+    await sweepRegistrationChannels(botWith([channel]));
+    await vi.advanceTimersByTimeAsync(21 * HOUR_MS);
+
+    expect(findPlayer).toHaveBeenCalledWith({ discordId: "1" });
+    expect(channel.send).not.toHaveBeenCalled();
+    expect(channel.delete).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(HOUR_MS + CLOSE_GRACE_MS);
+
+    expect(channel.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes the channel of a member who registered more than 24 hours ago", async () => {
+    const channel = verificationChannel("1");
+    lookupMember.mockResolvedValue({ state: "found", member: member(true) });
+    findPlayer.mockResolvedValue({
+      createdAt: new Date(Date.now() - AUTO_CLOSE_MS - HOUR_MS),
+    });
+
+    await sweepRegistrationChannels(botWith([channel]));
+    await vi.advanceTimersByTimeAsync(CLOSE_GRACE_MS);
+
+    expect(channel.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it("logs nothing when the member already closed the channel", async () => {
+    const channel = verificationChannel("1");
+    channel.send.mockRejectedValue(unknownChannelError());
+    channel.delete.mockRejectedValue(unknownChannelError());
+    lookupMember.mockResolvedValue({ state: "gone" });
+    const logged = vi.spyOn(logger, "error").mockImplementation(() => logger);
+
+    await sweepRegistrationChannels(botWith([channel]));
+    await vi.advanceTimersByTimeAsync(CLOSE_GRACE_MS);
+
+    expect(channel.delete).toHaveBeenCalledTimes(1);
+    expect(logged).not.toHaveBeenCalled();
+    logged.mockRestore();
   });
 });
 

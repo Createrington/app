@@ -17,17 +17,27 @@ export interface IssuedLauncherSession {
   familyId: string;
 }
 
+const ROTATION_GRACE_MS = 60_000;
+
 /**
  * Manages launcher sessions backed by the `auth_launcher_session` table, kept apart from
  * the web `auth_session` table so a launcher refresh token can never mint a web session.
  * Issues opaque refresh tokens on sign-in, rotates them on each use, and revokes the whole
  * token family when an already-revoked token is replayed (theft detection). Every revocation
  * also denies the access tokens already issued for the sessions it ends, so the launcher's
- * next request is refused, not only its next refresh. The hourly cleanup of expired rows
- * runs between the container's `initialize()` and `shutdown()`.
+ * next request is refused, not only its next refresh. Rotations are cached in memory for a
+ * short grace window, so a retried refresh whose response was lost, or two refreshes fired
+ * at once, receive the same successor instead of tripping theft detection. Grace replays
+ * re-validate the successor row first, so sign-out, removal and bans always win. The cache
+ * is process-local; a restart falls back to strict theft detection. The hourly cleanup of
+ * expired rows runs between the container's `initialize()` and `shutdown()`.
  */
 export class LauncherSessionService {
   private cleanupInterval: NodeJS.Timeout | null = null;
+  private recentRotations = new Map<
+    string,
+    { promise: Promise<string | null>; expiresAt: number }
+  >();
 
   /** Starts the hourly cleanup of expired launcher sessions. */
   initialize(): void {
@@ -71,8 +81,9 @@ export class LauncherSessionService {
 
   /**
    * Looks up the session behind a refresh token without consuming it. Returns null when
-   * the token is unknown or expired; replay of an already-revoked token revokes the entire
-   * family as theft and also returns null.
+   * the token is unknown or expired. A token rotated within the grace window still resolves,
+   * so its rotation hands back the same successor; replay of any other revoked token
+   * revokes the entire family as theft and also returns null.
    */
   async resolveActiveSession(
     rawToken: string,
@@ -87,6 +98,7 @@ export class LauncherSessionService {
     }
 
     if (session.revokedAt) {
+      if (this.recentRotationOf(session.tokenHash)) return session;
       await this.revokeFamilyAsReplay(session);
       return null;
     }
@@ -104,10 +116,74 @@ export class LauncherSessionService {
   /**
    * Revokes the given session and issues its successor in the same family, atomically, and
    * returns the new raw refresh token. A failure leaves the presented token usable for a
-   * retry. Returns null when another request consumed the session first, which is treated
-   * as a replay and revokes the family.
+   * retry. Rotating the same session again within the grace window returns the same
+   * successor, re-validated so revocation wins, following the chain when the successor was
+   * itself rotated. Returns null when the successor was revoked, or when another request
+   * consumed the session outside the grace window, which is treated as a replay and
+   * revokes the family.
    */
   async rotateSession(
+    session: AuthLauncherSession,
+    ip?: string,
+    userAgent?: string,
+  ): Promise<string | null> {
+    const recent = this.recentRotationOf(session.tokenHash);
+    if (recent) {
+      const successorToken = await recent.promise;
+      if (!successorToken) return null;
+      return await this.revalidateSuccessor(successorToken, ip, userAgent);
+    }
+
+    const tokenHash = session.tokenHash;
+    const entry = {
+      promise: this.performRotation(session, ip, userAgent),
+      expiresAt: Date.now() + ROTATION_GRACE_MS,
+    };
+    this.recentRotations.set(tokenHash, entry);
+    const evict = () => {
+      if (this.recentRotations.get(tokenHash) === entry) {
+        this.recentRotations.delete(tokenHash);
+      }
+    };
+    setTimeout(evict, ROTATION_GRACE_MS).unref();
+
+    let result: string | null;
+    try {
+      result = await entry.promise;
+    } catch (error) {
+      evict();
+      throw error;
+    }
+    if (!result) evict();
+    return result;
+  }
+
+  private recentRotationOf(tokenHash: string) {
+    const recent = this.recentRotations.get(tokenHash);
+    return recent && recent.expiresAt > Date.now() ? recent : null;
+  }
+
+  private async revalidateSuccessor(
+    successorToken: string,
+    ip?: string,
+    userAgent?: string,
+  ): Promise<string | null> {
+    const successor = await Q.auth.launcher.session.find({
+      tokenHash: refreshTokenService.hash(successorToken),
+    });
+    if (!successor) return null;
+    if (successor.revokedAt) {
+      if (!this.recentRotationOf(successor.tokenHash)) return null;
+      return await this.rotateSession(successor, ip, userAgent);
+    }
+
+    logger.info(
+      `Launcher refresh token reused within rotation grace window for ${successor.playerMinecraftUuid}`,
+    );
+    return successorToken;
+  }
+
+  private async performRotation(
     session: AuthLauncherSession,
     ip?: string,
     userAgent?: string,

@@ -11,10 +11,16 @@ import { Discord } from "@/discord/constants";
 import { RegistrationComponentPresets } from "@/discord/components/presets/registration";
 import config from "@/config";
 import { isDiscordError, lookupMember } from "@/discord/utils/lookup";
+import { Q } from "@/db";
 
 export const AUTO_CLOSE_MS = 24 * 60 * 60 * 1000;
 
 export const CLOSE_GRACE_MS = 5000;
+
+function remainingAutoCloseMs(registeredAt: Date | null): number {
+  if (!registeredAt) return 0;
+  return Math.max(registeredAt.getTime() + AUTO_CLOSE_MS - Date.now(), 0);
+}
 
 export function scheduleChannelClose(
   channel: GuildTextBasedChannel,
@@ -52,6 +58,7 @@ async function deleteRegistrationChannel(
     await channel.delete(reason);
     logger.info(`Deleted registration channel ${channel.id}: ${reason}`);
   } catch (error) {
+    if (isDiscordError(error, RESTJSONErrorCodes.UnknownChannel)) return;
     logger.error(`Failed to delete registration channel ${channel.id}:`, error);
   }
 }
@@ -124,10 +131,11 @@ export async function sweepRegistrationChannels(bot: Client): Promise<void> {
     }
 
     if (lookup.member.roles.cache.has(Discord.Roles.VERIFIED)) {
+      const player = await Q.player.find({ discordId: memberOverwrite.id });
       scheduleChannelClose(
         channel,
-        0,
-        `Registration completed - auto-closed on startup (${lookup.member.user.tag})`,
+        remainingAutoCloseMs(player?.createdAt ?? null),
+        `Registration completed - auto-closed after 24 hours (${lookup.member.user.tag})`,
       );
       cleaned++;
     }

@@ -5,6 +5,8 @@ import { CLOSE_GRACE_MS } from "@/discord/bots/main/registration-cleanup";
 import { CustomIds } from "@/discord/custom-ids";
 import { Discord } from "@/discord/constants";
 
+vi.mock("@/db", () => ({ Q: {} }));
+
 const { execute } = handler;
 
 // The handler only reads a handful of fields off the interaction, so a plain
