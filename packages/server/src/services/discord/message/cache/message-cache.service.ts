@@ -8,6 +8,7 @@ import type {
   ParsedEmbed,
   ServerCacheConfig,
   SystemMessageData,
+  WebMessageData,
 } from "./types";
 import { MessageSource } from "./types";
 import type { Client, Embed, Message, PartialMessage } from "discord.js";
@@ -17,6 +18,15 @@ import {
 } from "@/discord/utils/channel-guard";
 import { Q } from "@/db";
 import config from "@/config";
+import { playerAvatarUrl } from "@/services/skin-api/urls";
+
+const WEB_AUTHOR_PREFIX = /^\*\*<([^>\n]+)>\*\*:\s?/;
+
+interface KnownPlayer {
+  discordId: string;
+  minecraftUsername: string;
+  minecraftUuid: string;
+}
 
 export interface MessageCacheEvents {
   messageCreate: (serverId: number, message: CachedMessage) => void;
@@ -46,6 +56,7 @@ export class MessageCacheService extends typedEmitter<MessageCacheEvents>() {
   private botUserId: string | null = null;
 
   private userMap = new Map<string, string>();
+  private playersByName = new Map<string, KnownPlayer>();
   private roleMap = new Map<string, string>();
   private channelMap = new Map<string, string>();
 
@@ -337,6 +348,29 @@ export class MessageCacheService extends typedEmitter<MessageCacheEvents>() {
     };
   }
 
+  private parseWebMessage(
+    content: string,
+  ): { webData: WebMessageData; content: string } | undefined {
+    const match = WEB_AUTHOR_PREFIX.exec(content);
+    if (!match) {
+      return undefined;
+    }
+
+    const name = match[1];
+    const player = this.playersByName.get(name.toLowerCase());
+    return {
+      webData: {
+        originalAuthor: {
+          id: player?.discordId ?? "",
+          username: player?.minecraftUsername ?? name,
+          displayName: player?.minecraftUsername ?? name,
+          avatarUrl: player ? playerAvatarUrl(player.minecraftUuid) : "",
+        },
+      },
+      content: content.slice(match[0].length),
+    };
+  }
+
   private parseEmbeds(embeds: Embed[]): ParsedEmbed[] {
     return embeds.map((embed) => ({
       type: embed.data?.type || undefined,
@@ -409,10 +443,11 @@ export class MessageCacheService extends typedEmitter<MessageCacheEvents>() {
 
   private async loadMentionMaps(): Promise<void> {
     const players = await Q.player.findAll(undefined, {
-      select: ["discordId", "minecraftUsername"],
+      select: ["discordId", "minecraftUsername", "minecraftUuid"],
     });
     for (const p of players) {
       this.userMap.set(p.discordId, p.minecraftUsername);
+      this.playersByName.set(p.minecraftUsername.toLowerCase(), p);
     }
 
     for (const [name, id] of Object.entries(config.discord.guild.roles)) {
@@ -466,6 +501,10 @@ export class MessageCacheService extends typedEmitter<MessageCacheEvents>() {
     serverId: number,
   ): CachedMessage {
     const source = this.detectMessageSource(message);
+    const web =
+      source === MessageSource.WEB
+        ? this.parseWebMessage(message.content)
+        : undefined;
 
     const cached: CachedMessage = {
       messageId: message.id,
@@ -477,7 +516,7 @@ export class MessageCacheService extends typedEmitter<MessageCacheEvents>() {
       authorDisplayname:
         message.member?.displayName ?? message.author.displayName,
       authorAvatarUrl: message.author.displayAvatarURL({ size: 128 }),
-      content: this.resolveMentions(message.content),
+      content: this.resolveMentions(web?.content ?? message.content),
       createdAt: message.createdAt,
       editedAt: message.editedAt || undefined,
       attachments: this.parseAttachments(message.attachments),
@@ -493,6 +532,9 @@ export class MessageCacheService extends typedEmitter<MessageCacheEvents>() {
         break;
       case MessageSource.SYSTEM:
         cached.systemData = this.parseSystemData(message);
+        break;
+      case MessageSource.WEB:
+        cached.webData = web?.webData;
         break;
     }
 

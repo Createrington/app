@@ -204,6 +204,35 @@ describe("groupMessages", () => {
     ]);
   });
 
+  it("keeps back-to-back messages from two players on the website apart", () => {
+    const fromWeb = (id: string, name: string) =>
+      message({
+        messageId: id,
+        authorUsername: "Createrington",
+        isBot: true,
+        source: MessageSource.WEB,
+        webData: {
+          originalAuthor: {
+            id: "",
+            username: name,
+            displayName: name,
+            avatarUrl: "",
+          },
+        },
+      });
+
+    const groups = groupMessages([
+      fromWeb("1", "Alex"),
+      fromWeb("2", "Steve"),
+      fromWeb("3", "Steve"),
+    ]);
+
+    expect(groups.map((g) => [g.displayName, g.messages.length])).toEqual([
+      ["Alex", 1],
+      ["Steve", 2],
+    ]);
+  });
+
   it("treats a message without a source as a Discord message", () => {
     const [group] = groupMessages([message({ source: undefined })]);
 

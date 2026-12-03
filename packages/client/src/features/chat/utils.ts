@@ -90,7 +90,8 @@ export function groupMessages(messages: CachedMessage[]): MessageGroup[] {
 
   for (const msg of messages) {
     const { displayName, avatarUrl, source } = resolveAuthor(msg);
-    const groupKey = `${msg.authorUsername}::${source}`;
+    const author = msg.webData?.originalAuthor.username ?? msg.authorUsername;
+    const groupKey = `${author}::${source}`;
 
     const lastGroup = groups[groups.length - 1];
     if (lastGroup && lastGroup.key === groupKey) {
