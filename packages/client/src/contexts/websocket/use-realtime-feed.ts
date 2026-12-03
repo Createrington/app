@@ -19,6 +19,8 @@ interface RealtimeFeed {
   refresh: () => Promise<void>;
 }
 
+const LIVE_DATA_UNAVAILABLE = new Error("Live data unavailable");
+
 function toError(error: unknown): Error {
   return error instanceof Error
     ? error
@@ -31,8 +33,14 @@ export function useRealtimeFeed<TUpdate>({
   onSnapshot,
   onUpdate,
 }: RealtimeFeedOptions<TUpdate>): RealtimeFeed {
-  const { isConnected, on, subscribe, unsubscribe, requestSnapshot } =
-    useWebSocket();
+  const {
+    connectionState,
+    isConnected,
+    on,
+    subscribe,
+    unsubscribe,
+    requestSnapshot,
+  } = useWebSocket();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
@@ -43,8 +51,12 @@ export function useRealtimeFeed<TUpdate>({
     requestSnapshot()
       .then((snapshot) => {
         if (!active) return;
-        setError(null);
-        if (snapshot) onSnapshot(snapshot);
+        if (snapshot) {
+          setError(null);
+          onSnapshot(snapshot);
+        } else {
+          setError(LIVE_DATA_UNAVAILABLE);
+        }
       })
       .catch((error: unknown) => {
         if (active) setError(toError(error));
@@ -79,6 +91,7 @@ export function useRealtimeFeed<TUpdate>({
     try {
       const snapshot = await requestSnapshot(true);
       if (snapshot) onSnapshot(snapshot);
+      else setError(LIVE_DATA_UNAVAILABLE);
     } catch (error) {
       setError(toError(error));
     } finally {
@@ -86,5 +99,14 @@ export function useRealtimeFeed<TUpdate>({
     }
   }, [requestSnapshot, onSnapshot]);
 
-  return { loading, error, refresh };
+  const unreachable =
+    loading &&
+    !isConnected &&
+    (connectionState === "error" || connectionState === "reconnecting");
+
+  return {
+    loading: loading && !unreachable,
+    error: unreachable ? LIVE_DATA_UNAVAILABLE : error,
+    refresh,
+  };
 }
