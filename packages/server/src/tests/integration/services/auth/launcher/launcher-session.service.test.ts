@@ -1,4 +1,12 @@
-import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  afterAll,
+  vi,
+} from "vitest";
 import { Q } from "@/db";
 import { launcherSessionService } from "@/services/auth/launcher/launcher-session.service";
 import { isLauncherTokenDenied } from "@/services/auth/launcher/launcher-token-denylist";
@@ -44,6 +52,11 @@ function nowInSeconds(): number {
   return Math.floor(Date.now() / 1000);
 }
 
+function passRotationGraceWindow(): void {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(Date.now() + 61_000);
+}
+
 async function rotate(rawToken: string): Promise<string | null> {
   const session = await launcherSessionService.resolveActiveSession(rawToken);
   if (!session) return null;
@@ -67,6 +80,10 @@ describe("LauncherSessionService", () => {
       minecraftUsername: "launcher_test_1508",
       discordId: "915070000000000002",
     });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   afterAll(async () => {
@@ -106,11 +123,12 @@ describe("LauncherSessionService", () => {
     expect(newSession?.familyId).toBe(oldSession?.familyId);
   });
 
-  it("treats a replayed refresh token as theft and revokes the whole family", async () => {
+  it("treats a refresh token replayed after the grace window as theft and revokes the whole family", async () => {
     const first = await signIn({
       minecraftUuid: PLAYER_UUID,
     });
     const rotated = await rotate(first);
+    passRotationGraceWindow();
 
     const replay = await rotate(first);
 
@@ -146,18 +164,61 @@ describe("LauncherSessionService", () => {
     expect(await rotate(first)).toMatch(/^[0-9a-f]{80}$/);
   });
 
-  it("lets only one of two rotations of the same session win and revokes the family", async () => {
+  it("hands a retried refresh the same successor within the grace window", async () => {
     const first = await signIn({
       minecraftUuid: PLAYER_UUID,
     });
-    const session = await launcherSessionService.resolveActiveSession(first);
+    const rotated = await rotate(first);
 
-    const winner = await launcherSessionService.rotateSession(session!);
-    const loser = await launcherSessionService.rotateSession(session!);
+    const retried = await rotate(first);
 
-    expect(winner).toMatch(/^[0-9a-f]{80}$/);
-    expect(loser).toBeNull();
-    expect(await rotate(winner!)).toBeNull();
+    expect(retried).toBe(rotated);
+    expect((await findSession(rotated!))?.revokedAt).toBeNull();
+    expect(await rotate(rotated!)).toMatch(/^[0-9a-f]{80}$/);
+  });
+
+  it("hands two concurrent refreshes of the same token one successor", async () => {
+    const first = await signIn({
+      minecraftUuid: PLAYER_UUID,
+    });
+
+    const [a, b] = await Promise.all([rotate(first), rotate(first)]);
+
+    expect(a).toMatch(/^[0-9a-f]{80}$/);
+    expect(b).toBe(a);
+    expect(await launcherSessionService.listActive(PLAYER_UUID)).toHaveLength(
+      1,
+    );
+  });
+
+  it("follows the chain to the newest token when the successor was rotated too", async () => {
+    const first = await signIn({
+      minecraftUuid: PLAYER_UUID,
+    });
+    const second = await rotate(first);
+    const third = await rotate(second!);
+
+    expect(await rotate(first)).toBe(third);
+  });
+
+  it("refuses a retried refresh after the player signed out", async () => {
+    const first = await signIn({
+      minecraftUuid: PLAYER_UUID,
+    });
+    const rotated = await rotate(first);
+    await launcherSessionService.revokeByToken(rotated!);
+
+    expect(await rotate(first)).toBeNull();
+  });
+
+  it("refuses a retried refresh after every session of the player was revoked", async () => {
+    const first = await signIn({
+      minecraftUuid: PLAYER_UUID,
+    });
+    await rotate(first);
+    await launcherSessionService.revokeAllForPlayer(PLAYER_UUID);
+
+    expect(await rotate(first)).toBeNull();
   });
 
   it("rejects an unknown refresh token", async () => {
@@ -296,6 +357,7 @@ describe("LauncherSessionService", () => {
       minecraftUuid: OTHER_UUID,
     });
     await rotate(issued.refreshToken);
+    passRotationGraceWindow();
     const issuedAt = nowInSeconds();
 
     await rotate(issued.refreshToken);
