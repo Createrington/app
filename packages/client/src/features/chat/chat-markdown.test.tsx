@@ -20,7 +20,7 @@ describe("ChatMarkdown", () => {
       <ChatMarkdown>{`Restarted <t:${fiveMinutesAgo}:R>`}</ChatMarkdown>,
     );
 
-    expect(screen.getByText("Restarted 5m ago")).toBeTruthy();
+    expect(screen.getByText("Restarted 5 minutes ago")).toBeTruthy();
   });
 
   it("opens links in a new tab", () => {
