@@ -1,3 +1,11 @@
+## v1.84.3 (2026-12-05)
+
+### @createrington/server (1.84.2 → 1.84.3)
+- [chore] Bump `@createrington/content-gateway-client` from 0.2.0 to 0.5.0
+
+### @createrington/client (0.2.106 → 0.2.107)
+- [refactor] Rename every client source file to kebab-case, so open branches importing the old PascalCase or camelCase paths need their imports updated
+
 ## v1.84.2 (2026-12-05)
 
 ### @createrington/server (1.84.1 → 1.84.2)

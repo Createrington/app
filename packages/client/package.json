@@ -1,7 +1,7 @@
 {
   "name": "@createrington/client",
   "private": true,
-  "version": "0.2.106",
+  "version": "0.2.107",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
