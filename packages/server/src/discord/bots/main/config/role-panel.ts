@@ -63,9 +63,3 @@ export const ROLE_PANEL_PRESETS: RolePanelPreset[] = [
 export function getRolePanelPreset(id: string): RolePanelPreset | undefined {
   return ROLE_PANEL_PRESETS.find((preset) => preset.id === id);
 }
-
-export function isPresetRole(roleId: string): boolean {
-  return ROLE_PANEL_PRESETS.some((preset) =>
-    preset.roles.some((role) => role.roleId === roleId),
-  );
-}

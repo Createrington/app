@@ -3,7 +3,6 @@ import { EmbedPresets } from "@/discord/embeds";
 import { replyError } from "@/discord/utils/interaction-reply";
 import { RoleManager } from "@/discord/utils/roles/role-manager";
 import { getUnassignableReason } from "@/discord/utils/roles/self-assignable";
-import { isPresetRole } from "../../config/role-panel";
 import type { ButtonModule } from "@/discord/bots/common/loaders/component-loader";
 import { CustomIds } from "@/discord/custom-ids";
 
@@ -45,9 +44,7 @@ async function execute(interaction: ButtonInteraction): Promise<void> {
 
   const me =
     interaction.guild.members.me ?? (await interaction.guild.members.fetchMe());
-  const reason = getUnassignableReason(role, me, {
-    allowChannelOverwrites: isPresetRole(role.id),
-  });
+  const reason = getUnassignableReason(role, me);
 
   if (reason) {
     await replyError(
