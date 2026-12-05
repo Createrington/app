@@ -158,7 +158,9 @@ export async function findModBySlug(
   return found ? { id: found.id, name: found.name } : null;
 }
 
-type RawCurseForgeMod = z.infer<typeof curseforgeModSchema>;
+const projectSchema = curseforgeModSchema.extend({ classId: z.number() });
+
+type RawCurseForgeMod = z.infer<typeof projectSchema>;
 
 export function deriveEnvironmentHint(
   files: Array<{ gameVersions?: string[] | null }>,
@@ -239,7 +241,7 @@ export async function getMod(
   const body = await cfRead(
     `mods/${projectId}`,
     {},
-    curseforgeData(curseforgeModSchema),
+    curseforgeData(projectSchema),
     "getMod",
   );
   return mapProject(body.data);
@@ -271,7 +273,7 @@ export async function getMods(
   const mods = await postIds({
     of: "mods",
     ids: projectIds,
-    row: curseforgeModSchema,
+    row: projectSchema,
     endpoint: "getMods",
   });
   return mods.map(mapProject);

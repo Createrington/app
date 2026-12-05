@@ -438,8 +438,8 @@ importers:
         specifier: ^3.1130.0
         version: 3.1130.0
       '@createrington/content-gateway-client':
-        specifier: 0.2.0
-        version: 0.2.0(zod@4.6.7)
+        specifier: 0.5.0
+        version: 0.5.0(zod@4.6.7)
       '@createrington/logger':
         specifier: ^0.2.0
         version: 0.2.0
@@ -788,8 +788,8 @@ packages:
     resolution: {integrity: sha512-Ir+AOibqzrIsL6ajt3Rz3LskB7OiMVHqltZmspbW/TJuTVuyOMirVqAkjfY6JISiLHgyNqicAC8AyHHGzNd/dA==}
     engines: {node: '>=0.1.90'}
 
-  '@createrington/content-gateway-client@0.2.0':
-    resolution: {integrity: sha512-5khqZA5WqhWG3D59oIZXLow63cN2DlN4WSFb8LEoJRlpzqB5U4osHfyNkyuUqqzyPkdcKIYCpVMK5W4arJrrjg==, tarball: https://gitea.matejhoz.com/api/packages/Createrington/npm/%40createrington%2Fcontent-gateway-client/-/0.2.0/content-gateway-client-0.2.0.tgz}
+  '@createrington/content-gateway-client@0.5.0':
+    resolution: {integrity: sha512-rU5f+t+foV32NpkMipN1/8tPVefLq7jvc9W47CRBA5Nx+b9slFwI+GxjTL1XZUV8FQWG39WROpM9xSezBlTBqQ==, tarball: https://gitea.matejhoz.com/api/packages/Createrington/npm/@createrington/content-gateway-client/-/content-gateway-client-0.5.0.tgz}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^4.6.6
@@ -6683,7 +6683,7 @@ snapshots:
 
   '@colors/colors@1.6.0': {}
 
-  '@createrington/content-gateway-client@0.2.0(zod@4.6.7)':
+  '@createrington/content-gateway-client@0.5.0(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
 
