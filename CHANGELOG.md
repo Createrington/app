@@ -1,3 +1,20 @@
+## v1.84.2 (2026-12-05)
+
+### @createrington/server (1.84.1 → 1.84.2)
+- [fix] Fix the launcher signing players out when a token refresh is retried or two refreshes run at once
+- [fix] Fix the role panel refusing ordinary roles; it now refuses only roles that grant moderation permissions
+- [fix] Fix registration channels of verified members being closed on every restart instead of 24 hours after registration
+- [fix] Fix messages sent from the website showing under the bot's name in the website's server chat instead of the player's
+- [security] Refuse preset roles in the role panel that grant moderation permissions in any channel
+- [chore] Ignore three `tar` advisories in `pnpm audit` that only reach the Infisical CLI installer
+
+### @createrington/client (0.2.105 → 0.2.106)
+- [fix] Fix live data loading forever when websockets are blocked; the site falls back to polling and shows "Status unavailable" when data never arrives
+- [fix] Fix the home page, online players page and server chat showing the server as offline during maintenance and while its status loads
+- [fix] Fix server chat loading forever when its history fails or the connection is down; it now shows an error with a retry
+- [fix] Fix Discord timestamps in server chat showing only the date for the default and long date/time styles
+- [fix] Fix the admin assistant panel crashing when the assistant suggests an embed or components it cannot preview
+
 ## v1.84.1 (2026-12-02)
 
 ### @createrington/server (1.84.0 → 1.84.1)
