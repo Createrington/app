@@ -95,6 +95,14 @@ describe("getUnassignableReason", () => {
     );
   });
 
+  it("rejects a role that can pin messages", () => {
+    const role = makeRole({ permissions: PermissionFlagsBits.PinMessages });
+
+    expect(getUnassignableReason(role, makeMe())).toBe(
+      "grants moderation permissions (PinMessages)",
+    );
+  });
+
   it("rejects a role with moderation permissions in a channel", () => {
     const role = makeRole({
       channelAllow:

@@ -16,6 +16,8 @@ const ELEVATED_PERMISSIONS = new PermissionsBitField([
   PermissionFlagsBits.ManageNicknames,
   PermissionFlagsBits.ManageEvents,
   PermissionFlagsBits.ManageGuildExpressions,
+  PermissionFlagsBits.PinMessages,
+  PermissionFlagsBits.BypassSlowmode,
   PermissionFlagsBits.KickMembers,
   PermissionFlagsBits.BanMembers,
   PermissionFlagsBits.ModerateMembers,
@@ -24,6 +26,8 @@ const ELEVATED_PERMISSIONS = new PermissionsBitField([
   PermissionFlagsBits.MoveMembers,
   PermissionFlagsBits.MentionEveryone,
   PermissionFlagsBits.ViewAuditLog,
+  PermissionFlagsBits.ViewGuildInsights,
+  PermissionFlagsBits.ViewCreatorMonetizationAnalytics,
 ]);
 
 function elevatedIn(granted: Readonly<PermissionsBitField>): string[] {
