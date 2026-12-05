@@ -1,6 +1,6 @@
 import type { PlateColumn } from "@createrington/shared/team-tag";
 import { loadImage } from "@/lib/image";
-import { STEVE_SKIN_DATA_URI } from "@/lib/steveSkin";
+import { STEVE_SKIN_DATA_URI } from "@/lib/steve-skin";
 
 export type Bitmap = {
   width: number;

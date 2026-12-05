@@ -1,4 +1,4 @@
-import { GuideImage } from "@/features/guides/components/GuideImage";
+import { GuideImage } from "@/features/guides/components/guide-image";
 import type { GuideStep } from "@/features/guides/types";
 
 export const openModpackStep: GuideStep = {

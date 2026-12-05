@@ -2,7 +2,7 @@ import * as React from "react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import { XIcon } from "lucide-react";
 
-import { focusTextFieldOnOpen } from "@/lib/dialogFocus";
+import { focusTextFieldOnOpen } from "@/lib/dialog-focus";
 import { cn } from "@/lib/utils";
 import {
   DialogOpenContext,

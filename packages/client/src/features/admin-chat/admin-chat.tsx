@@ -1,0 +1,73 @@
+import { useState } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { useAuth } from "@/contexts/auth";
+import { useAdminChat } from "@/contexts/admin-chat";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import { ErrorBoundary } from "@/components/error-boundary";
+import { ChatPanel } from "./components/chat-panel";
+import { ChatToggle } from "./components/chat-toggle";
+import { useAdminChatSession } from "./hooks/use-admin-chat-session";
+import { useUnreadTracker } from "./hooks/use-unread-tracker";
+
+export function AdminChat(): React.JSX.Element | null {
+  const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  const {
+    enabled,
+    bubbleVisible,
+    drawerOpen,
+    expanded,
+    openDrawer,
+    closeDrawer,
+    setExpanded,
+  } = useAdminChat();
+
+  const [draft, setDraft] = useState("");
+  const isAdmin = Boolean(user?.isAdmin);
+  const session = useAdminChatSession({ isAdmin, open: drawerOpen });
+  const unread = useUnreadTracker(session.messages, drawerOpen);
+
+  if (!enabled) return null;
+  if (!bubbleVisible && !drawerOpen) return null;
+
+  const showToggle = bubbleVisible && !(drawerOpen && isMobile);
+
+  return (
+    <div className="fixed right-5 bottom-5 z-[9999]">
+      {drawerOpen && (
+        <ErrorBoundary fallback={null} resetKey={session.sessionId}>
+          <ChatPanel
+            pathname={location.pathname}
+            fullscreen={isMobile}
+            expanded={expanded}
+            onExpandedChange={setExpanded}
+            withLauncher={bubbleVisible}
+            input={draft}
+            onInputChange={setDraft}
+            messages={session.messages}
+            sessionId={session.sessionId}
+            sessionActive={session.sessionActive}
+            activeModel={session.activeModel}
+            starting={session.starting}
+            sending={session.sending}
+            awaitingReply={session.awaitingReply}
+            onStart={(prefillMessage) => void session.start(prefillMessage)}
+            onSend={(message) => void session.send(message)}
+            onEnd={() => void session.end()}
+            onClose={closeDrawer}
+            navigate={navigate}
+          />
+        </ErrorBoundary>
+      )}
+      {showToggle && (
+        <ChatToggle
+          open={drawerOpen}
+          unread={unread}
+          onToggle={() => (drawerOpen ? closeDrawer() : openDrawer())}
+        />
+      )}
+    </div>
+  );
+}

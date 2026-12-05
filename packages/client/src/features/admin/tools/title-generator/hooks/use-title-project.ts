@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useToastActions } from "@/hooks/use-toast";
-import { moveItem } from "@/lib/moveItem";
+import { moveItem } from "@/lib/move-item";
 import { localStore } from "@/lib/storage";
 import {
   createLayer,

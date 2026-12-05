@@ -1,0 +1,534 @@
+import { Suspense, useEffect, type ReactNode } from "react";
+import {
+  BrowserRouter,
+  Outlet,
+  Routes,
+  Route,
+  useLocation,
+} from "react-router";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./lib/trpc";
+import { lazyNamed } from "./lib/lazy";
+import { AuthProvider, useAuth } from "./contexts/auth";
+import { WebSocketProvider } from "./contexts/websocket";
+import { ServerDataProvider } from "./contexts/server-data";
+import { PlayerDataProvider } from "./contexts/player-data";
+import { ProtectedRoute } from "./components/protected-route";
+import { OwnerRoute } from "./components/owner-route";
+import { LAUNCHER_ENABLED } from "./lib/launcher";
+import { Home } from "./features/home/home";
+import { NotFound } from "./components/not-found";
+import { ErrorBoundary, RouteErrorBoundary } from "./components/error-boundary";
+import { ToastProvider } from "./components/ui/toast";
+import { AppLayout, PageLayout } from "./components/app-layout";
+import { SidebarProvider } from "./components/ui/sidebar";
+import { LoadingScreen } from "@/components/query-states";
+import { AdminPlayersProvider } from "./contexts/admin";
+
+const CompareRender = lazyNamed(
+  () => import("./features/render/compare-render"),
+  "CompareRender",
+);
+const ProfileRender = lazyNamed(
+  () => import("./features/render/profile-render"),
+  "ProfileRender",
+);
+const ActivityRender = lazyNamed(
+  () => import("./features/render/activity-render"),
+  "ActivityRender",
+);
+const TopRender = lazyNamed(
+  () => import("./features/render/top-render"),
+  "TopRender",
+);
+const TagRender = lazyNamed(
+  () => import("./features/render/tag-render"),
+  "TagRender",
+);
+const RecordsRender = lazyNamed(
+  () => import("./features/render/records-render"),
+  "RecordsRender",
+);
+
+const Authorize = lazyNamed(
+  () => import("./features/auth/authorize"),
+  "Authorize",
+);
+
+const Rules = lazyNamed(() => import("./features/rules/rules"), "Rules");
+const PrivacyPolicy = lazyNamed(
+  () => import("./features/legal/privacy-policy"),
+  "PrivacyPolicy",
+);
+const TermsOfService = lazyNamed(
+  () => import("./features/legal/terms-of-service"),
+  "TermsOfService",
+);
+const Team = lazyNamed(() => import("./features/team/team"), "Team");
+const TeamTag = lazyNamed(
+  () => import("./features/team-tag/team-tag"),
+  "TeamTag",
+);
+const Leaderboards = lazyNamed(
+  () => import("./features/leaderboards/leaderboards"),
+  "Leaderboards",
+);
+const LeaderboardsCompare = lazyNamed(
+  () => import("./features/leaderboards/compare/compare"),
+  "Compare",
+);
+const Gallery = lazyNamed(
+  () => import("./features/gallery/gallery"),
+  "Gallery",
+);
+const GuideList = lazyNamed(
+  () => import("./features/guides/guide-list"),
+  "GuideList",
+);
+const GuideDetail = lazyNamed(
+  () => import("./features/guides/guide-detail"),
+  "GuideDetail",
+);
+const ApplyToJoin = lazyNamed(
+  () => import("./features/apply-to-join/apply-to-join"),
+  "ApplyToJoin",
+);
+const Donate = lazyNamed(() => import("./features/donate/donate"), "Donate");
+const DonationSuccess = lazyNamed(
+  () => import("./features/donate/donation-success"),
+  "DonationSuccess",
+);
+const DonationCancel = lazyNamed(
+  () => import("./features/donate/donation-cancel"),
+  "DonationCancel",
+);
+const BlueMap = lazyNamed(
+  () => import("./features/bluemap/blue-map"),
+  "BlueMap",
+);
+const OnlinePlayers = lazyNamed(
+  () => import("./features/online-players/online-players"),
+  "OnlinePlayers",
+);
+const Advertisement = lazyNamed(
+  () => import("./features/advertisement/advertisement"),
+  "Advertisement",
+);
+const AnnouncementTable = import.meta.env.DEV
+  ? lazyNamed(
+      () => import("./features/dev/announcement-table/announcement-table"),
+      "AnnouncementTable",
+    )
+  : null;
+
+const Settings = lazyNamed(
+  () => import("./features/settings/settings"),
+  "Settings",
+);
+const StructurePacks = lazyNamed(
+  () => import("./features/structure-packs/structure-packs"),
+  "StructurePacks",
+);
+const Workshop = lazyNamed(
+  () => import("./features/workshop/workshop"),
+  "Workshop",
+);
+const WorkshopDetail = lazyNamed(
+  () => import("./features/workshop/workshop-detail/workshop-detail"),
+  "WorkshopDetail",
+);
+const WorkshopSuggest = lazyNamed(
+  () => import("./features/workshop/workshop-suggest/workshop-suggest"),
+  "WorkshopSuggest",
+);
+const WorkshopPack = lazyNamed(
+  () => import("./features/workshop/workshop-pack/workshop-pack"),
+  "WorkshopPack",
+);
+
+const ServerChat = lazyNamed(
+  () => import("./features/chat/server-chat"),
+  "ServerChat",
+);
+const ChatRedirect = lazyNamed(
+  () => import("./features/chat/chat-redirect"),
+  "ChatRedirect",
+);
+
+const AdminLogs = lazyNamed(
+  () => import("./features/admin/admin-logs"),
+  "AdminLogs",
+);
+const AdminServers = lazyNamed(
+  () => import("./features/admin/admin-servers"),
+  "AdminServers",
+);
+const AdminServerDetail = lazyNamed(
+  () => import("./features/admin/servers/admin-server-detail"),
+  "AdminServerDetail",
+);
+const AdminPlayerDetail = lazyNamed(
+  () => import("./features/admin/players/admin-player-detail"),
+  "AdminPlayerDetail",
+);
+const AdminPlayers = lazyNamed(
+  () => import("./features/admin/players/admin-players"),
+  "AdminPlayers",
+);
+const AdminWaitlists = lazyNamed(
+  () => import("./features/admin/waitlists/admin-waitlists"),
+  "AdminWaitlists",
+);
+const AdminTools = lazyNamed(
+  () => import("./features/admin/tools/admin-tools"),
+  "AdminTools",
+);
+const AdminFaq = lazyNamed(
+  () => import("./features/admin/tools/faq/admin-faq"),
+  "AdminFaq",
+);
+const InactivityManagement = lazyNamed(
+  () => import("./features/admin/tools/inactivity/inactivity-management"),
+  "InactivityManagement",
+);
+const EmbedBuilder = lazyNamed(
+  () => import("./features/admin/tools/embed-builder/embed-builder"),
+  "EmbedBuilder",
+);
+const AutoMessages = lazyNamed(
+  () => import("./features/admin/tools/auto-messages/auto-messages"),
+  "AutoMessages",
+);
+const AdminDashboard = lazyNamed(
+  () => import("./features/admin/admin-dashboard"),
+  "AdminDashboard",
+);
+const AdminLauncher = LAUNCHER_ENABLED
+  ? lazyNamed(() => import("./features/admin/admin-launcher"), "AdminLauncher")
+  : null;
+const Changelog = lazyNamed(
+  () => import("./features/admin/changelog/changelog"),
+  "Changelog",
+);
+const AdminStructurePacks = lazyNamed(
+  () => import("./features/admin/structure-packs/admin-structure-packs"),
+  "AdminStructurePacks",
+);
+const AdminWorkshop = lazyNamed(
+  () => import("./features/admin/workshop/admin-workshop"),
+  "AdminWorkshop",
+);
+const AdminGallery = lazyNamed(
+  () => import("./features/admin/gallery/admin-gallery"),
+  "AdminGallery",
+);
+const AdminPlanning = lazyNamed(
+  () => import("./features/admin/planning/admin-planning"),
+  "AdminPlanning",
+);
+const PlanDetail = lazyNamed(
+  () => import("./features/admin/planning/plan-detail/plan-detail"),
+  "PlanDetail",
+);
+const AdminWorkshopDetail = lazyNamed(
+  () =>
+    import("./features/admin/workshop/workshop-admin-detail/admin-workshop-detail"),
+  "AdminWorkshopDetail",
+);
+const StructurePackDetail = lazyNamed(
+  () =>
+    import("./features/admin/structure-packs/structure-pack-detail/structure-pack-detail"),
+  "StructurePackDetail",
+);
+const OwnerLauncherReleases = LAUNCHER_ENABLED
+  ? lazyNamed(
+      () => import("./features/admin/owner/owner-launcher-releases"),
+      "OwnerLauncherReleases",
+    )
+  : null;
+const OwnerLauncherPacks = LAUNCHER_ENABLED
+  ? lazyNamed(
+      () => import("./features/admin/owner/owner-launcher-packs"),
+      "OwnerLauncherPacks",
+    )
+  : null;
+const OwnerDonations = lazyNamed(
+  () => import("./features/admin/owner/owner-donations"),
+  "OwnerDonations",
+);
+const CommandDocs = lazyNamed(
+  () => import("./features/admin/tools/command-docs/command-docs"),
+  "CommandDocs",
+);
+const StatSearch = lazyNamed(
+  () => import("./features/admin/tools/stat-search/stat-search"),
+  "StatSearch",
+);
+const TitleGenerator = lazyNamed(
+  () => import("./features/admin/tools/title-generator/title-generator"),
+  "TitleGenerator",
+);
+const AdminParties = lazyNamed(
+  () => import("./features/admin/tools/parties/admin-parties"),
+  "AdminParties",
+);
+const AdminVotes = lazyNamed(
+  () => import("./features/admin/tools/votes/admin-votes"),
+  "AdminVotes",
+);
+const AdminPrompts = lazyNamed(
+  () => import("./features/admin/tools/prompts/admin-prompts"),
+  "AdminPrompts",
+);
+const PromptDetail = lazyNamed(
+  () => import("./features/admin/tools/prompts/prompt-detail"),
+  "PromptDetail",
+);
+const AdminChatHistory = lazyNamed(
+  () => import("./features/admin/tools/chat-history/admin-chat-history"),
+  "AdminChatHistory",
+);
+const ChatHistoryDetail = lazyNamed(
+  () => import("./features/admin/tools/chat-history/chat-history-detail"),
+  "ChatHistoryDetail",
+);
+const OwnerAdmins = lazyNamed(
+  () => import("./features/admin/owner/owner-admins"),
+  "OwnerAdmins",
+);
+
+const AdminChat = lazyNamed(
+  () => import("./features/admin-chat/admin-chat"),
+  "AdminChat",
+);
+const AdminChatProvider = lazyNamed(
+  () => import("./contexts/admin-chat/admin-chat-provider"),
+  "AdminChatProvider",
+);
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return null;
+}
+
+function AdminChatGate() {
+  const { user } = useAuth();
+  if (!user?.isAdmin) return null;
+  return (
+    <ErrorBoundary fallback={null}>
+      <Suspense fallback={null}>
+        <AdminChat />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+
+function AdminChatBoundary({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  if (!user?.isAdmin) return <>{children}</>;
+  return (
+    <Suspense fallback={children}>
+      <AdminChatProvider>
+        {children}
+        <AdminChatGate />
+      </AdminChatProvider>
+    </Suspense>
+  );
+}
+
+function AppContent() {
+  return (
+    <Suspense fallback={<LoadingScreen text="Loading..." />}>
+      <Routes>
+        <Route path="/ad" element={<Advertisement />} />
+        {AnnouncementTable && (
+          <Route
+            path="/dev/announcement-table"
+            element={<AnnouncementTable />}
+          />
+        )}
+
+        <Route path="/authorize" element={<Authorize />} />
+
+        <Route path="/render/compare" element={<CompareRender />} />
+        <Route path="/render/profile" element={<ProfileRender />} />
+        <Route path="/render/activity" element={<ActivityRender />} />
+        <Route path="/render/top" element={<TopRender />} />
+        <Route path="/render/records" element={<RecordsRender />} />
+        <Route path="/render/tag" element={<TagRender />} />
+
+        <Route element={<AppLayout />}>
+          <Route element={<PageLayout footer />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/rules" element={<Rules />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsOfService />} />
+            <Route path="/team" element={<Team />} />
+            <Route path="/leaderboards" element={<Leaderboards />} />
+            <Route
+              path="/leaderboards/compare"
+              element={<LeaderboardsCompare />}
+            />
+            <Route path="/gallery" element={<Gallery />} />
+            <Route path="/guides" element={<GuideList />} />
+            <Route path="/guides/:slug" element={<GuideDetail />} />
+            <Route path="/apply-to-join" element={<ApplyToJoin />} />
+            <Route path="/donate/success" element={<DonationSuccess />} />
+            <Route path="/donate/cancel" element={<DonationCancel />} />
+            <Route path="/online-players" element={<OnlinePlayers />} />
+            <Route path="/structure-packs" element={<StructurePacks />} />
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute>
+                  <Settings />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route element={<ProtectedRoute promptLogin />}>
+              <Route path="/donate" element={<Donate />} />
+              <Route path="/team-tag" element={<TeamTag />} />
+              <Route path="/workshop" element={<Workshop />} />
+              <Route path="/workshop/:slug" element={<WorkshopDetail />} />
+              <Route
+                path="/workshop/:slug/suggest"
+                element={<WorkshopSuggest />}
+              />
+              <Route path="/workshop/:slug/pack" element={<WorkshopPack />} />
+            </Route>
+
+            <Route path="*" element={<NotFound />} />
+          </Route>
+
+          <Route element={<PageLayout />}>
+            <Route path="/blue-map" element={<BlueMap />} />
+            <Route path="/chat" element={<ChatRedirect />} />
+            <Route path="/chat/:serverSlug" element={<ServerChat />} />
+
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute requiresAdmin>
+                  <AdminPlayersProvider>
+                    <Outlet />
+                  </AdminPlayersProvider>
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<NotFound />} />
+              <Route path="dashboard" element={<AdminDashboard />} />
+              <Route path="waitlist" element={<AdminWaitlists />} />
+              <Route path="players" element={<AdminPlayers />} />
+              <Route path="players/:id" element={<AdminPlayerDetail />} />
+              <Route path="planning" element={<AdminPlanning />} />
+              <Route path="planning/:id" element={<PlanDetail />} />
+              <Route path="servers" element={<AdminServers />} />
+              <Route path="servers/:id" element={<AdminServerDetail />} />
+              <Route path="tools" element={<AdminTools />} />
+              <Route
+                path="tools/structure-packs"
+                element={<AdminStructurePacks />}
+              />
+              <Route
+                path="tools/structure-packs/:id"
+                element={<StructurePackDetail />}
+              />
+              <Route path="tools/workshop" element={<AdminWorkshop />} />
+              <Route
+                path="tools/workshop/:slug"
+                element={<AdminWorkshopDetail />}
+              />
+              <Route path="tools/gallery" element={<AdminGallery />} />
+              <Route path="tools/faq" element={<AdminFaq />} />
+              <Route
+                path="tools/inactivity"
+                element={<InactivityManagement />}
+              />
+              <Route path="tools/embed-builder" element={<EmbedBuilder />} />
+              <Route path="tools/auto-messages" element={<AutoMessages />} />
+              <Route path="tools/command-docs" element={<CommandDocs />} />
+              <Route path="tools/stat-search" element={<StatSearch />} />
+              <Route
+                path="tools/title-generator"
+                element={<TitleGenerator />}
+              />
+              <Route path="tools/parties" element={<AdminParties />} />
+              <Route path="tools/votes" element={<AdminVotes />} />
+              <Route path="tools/prompts" element={<AdminPrompts />} />
+              <Route path="tools/prompts/:id" element={<PromptDetail />} />
+              <Route path="tools/chat-history" element={<AdminChatHistory />} />
+              <Route
+                path="tools/chat-history/:sessionId"
+                element={<ChatHistoryDetail />}
+              />
+              {AdminLauncher && (
+                <Route path="launcher" element={<AdminLauncher />} />
+              )}
+              <Route path="changelog" element={<Changelog />} />
+              <Route path="logs" element={<AdminLogs />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+
+            <Route
+              path="/owner"
+              element={
+                <OwnerRoute>
+                  <Outlet />
+                </OwnerRoute>
+              }
+            >
+              <Route index element={<NotFound />} />
+              <Route path="admins" element={<OwnerAdmins />} />
+              <Route path="donations" element={<OwnerDonations />} />
+              {OwnerLauncherReleases && (
+                <Route
+                  path="launcher-releases"
+                  element={<OwnerLauncherReleases />}
+                />
+              )}
+              {OwnerLauncherPacks && (
+                <Route path="launcher-packs" element={<OwnerLauncherPacks />} />
+              )}
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Route>
+        </Route>
+      </Routes>
+    </Suspense>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <WebSocketProvider>
+          <ServerDataProvider>
+            <PlayerDataProvider>
+              <ToastProvider>
+                <BrowserRouter>
+                  <ScrollToTop />
+                  <AdminChatBoundary>
+                    <RouteErrorBoundary>
+                      <SidebarProvider>
+                        <AppContent />
+                      </SidebarProvider>
+                    </RouteErrorBoundary>
+                  </AdminChatBoundary>
+                </BrowserRouter>
+              </ToastProvider>
+            </PlayerDataProvider>
+          </ServerDataProvider>
+        </WebSocketProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

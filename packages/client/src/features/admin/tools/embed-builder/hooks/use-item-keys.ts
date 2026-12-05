@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { arrayMove } from "@dnd-kit/sortable";
-import { moveItem } from "@/lib/moveItem";
+import { moveItem } from "@/lib/move-item";
 
 let keySeq = 0;
 const nextKey = () => ++keySeq;

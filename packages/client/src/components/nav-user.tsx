@@ -8,7 +8,7 @@ import {
   SquarePenIcon,
   useAnimatedHover,
 } from "@createrington/icons";
-import { playerAvatarUrl } from "@/lib/playerImages";
+import { playerAvatarUrl } from "@/lib/player-images";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";

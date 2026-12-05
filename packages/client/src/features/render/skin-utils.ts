@@ -1,6 +1,6 @@
 import { randomPose, type KnownPose } from "createrington-skin-api";
 import { loadImage } from "@/lib/image";
-import { playerPoseUrl } from "@/lib/playerImages";
+import { playerPoseUrl } from "@/lib/player-images";
 
 export { randomPose };
 export type { KnownPose };

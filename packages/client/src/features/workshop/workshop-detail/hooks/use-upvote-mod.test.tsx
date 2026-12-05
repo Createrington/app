@@ -1,7 +1,7 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { queryClient, trpc, type RouterOutput } from "@/lib/trpc";
-import type { RaceMod } from "@/features/workshop/workshop-detail/components/Leaderboard";
+import type { RaceMod } from "@/features/workshop/workshop-detail/components/leaderboard";
 import { useUpvoteMod } from "@/features/workshop/workshop-detail/hooks/use-upvote-mod";
 import { deferred, fails } from "@/test/backend";
 import { PLAYER, renderHookWith } from "@/test/render";

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { RouterOutput } from "@/lib/trpc";
 import { projectCategories } from "@/features/workshop/format";
-import type { RaceMod } from "@/features/workshop/workshop-detail/components/Leaderboard";
+import type { RaceMod } from "@/features/workshop/workshop-detail/components/leaderboard";
 
 export type SortMode = "top" | "new" | "votes";
 

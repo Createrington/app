@@ -268,7 +268,7 @@ function heartPath(
   ctx.closePath();
 }
 
-// The page hero treatment from WorkshopHero.tsx: grayscale-50, a black/30
+// The page hero treatment from workshop-hero.tsx: grayscale-50, a black/30
 // overlay (folded into brightness), and the hub gradient fading into the page
 // background at the bottom. The crop is biased down so the stage and galleries
 // stay in frame.

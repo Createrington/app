@@ -1,5 +1,5 @@
 import { RefreshCw } from "lucide-react";
-import { GuideImage } from "@/features/guides/components/GuideImage";
+import { GuideImage } from "@/features/guides/components/guide-image";
 import type { Guide } from "@/features/guides/types";
 import { openModpackStep } from "./open-modpack-step";
 

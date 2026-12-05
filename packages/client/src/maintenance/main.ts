@@ -1,5 +1,5 @@
 import "./maintenance.css";
-import { readPlayerHint } from "@/lib/playerHint";
+import { readPlayerHint } from "@/lib/player-hint";
 import { mountSkinRunner, type RunnerState } from "@/lib/skin-runner";
 import { sessionStore } from "@/lib/storage";
 

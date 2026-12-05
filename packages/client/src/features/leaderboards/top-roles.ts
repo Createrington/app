@@ -2,7 +2,7 @@ import { Coins, Crown, MoonStar, type LucideIcon } from "lucide-react";
 import { formatCompactMoney, formatMoney } from "@createrington/shared/format";
 import { pluralize } from "@/lib/format";
 import { DAY_MS } from "@/lib/time";
-import { playerPoseUrl } from "@/lib/playerImages";
+import { playerPoseUrl } from "@/lib/player-images";
 import type { Board } from "./hooks/use-board-params";
 
 export type TopRoleMetric = "playtime" | "balance" | "records";

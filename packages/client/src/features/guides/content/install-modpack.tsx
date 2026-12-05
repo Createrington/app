@@ -1,6 +1,6 @@
 import { Download } from "lucide-react";
-import { GuideImage } from "@/features/guides/components/GuideImage";
-import { GuideLink } from "@/features/guides/components/GuideLink";
+import { GuideImage } from "@/features/guides/components/guide-image";
+import { GuideLink } from "@/features/guides/components/guide-link";
 import type { Guide } from "@/features/guides/types";
 
 export const installModpackGuide: Guide = {

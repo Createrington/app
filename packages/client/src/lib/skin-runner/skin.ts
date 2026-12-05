@@ -1,7 +1,7 @@
-import { mcHeadsSkin } from "@/lib/externalUrls";
+import { mcHeadsSkin } from "@/lib/external-urls";
 import { context2d, createCanvas } from "@/lib/canvas";
 import { loadImage } from "@/lib/image";
-import { STEVE_SKIN_DATA_URI } from "@/lib/steveSkin";
+import { STEVE_SKIN_DATA_URI } from "@/lib/steve-skin";
 
 export type SkinModel = "classic" | "slim";
 export type Part = HTMLCanvasElement;

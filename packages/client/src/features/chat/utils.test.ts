@@ -4,7 +4,7 @@ import {
   type CachedMessage,
 } from "@createrington/shared/socket";
 import { bluemapUrl } from "@/lib/minecraft";
-import { formatDiscordTimestamp } from "@/lib/discordTimestamp";
+import { formatDiscordTimestamp } from "@/lib/discord-timestamp";
 import {
   groupHasHighlight,
   groupMessages,

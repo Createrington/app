@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DAY_MS } from "@/lib/time";
-import { playerPoseUrl } from "@/lib/playerImages";
+import { playerPoseUrl } from "@/lib/player-images";
 import {
   FALLBACK_TOP_ROLE_STYLE,
   boardForRole,

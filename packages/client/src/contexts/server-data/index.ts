@@ -1,4 +1,4 @@
-export * from "./ServerDataProvider";
+export * from "./server-data-provider";
 export * from "./context";
 export * from "./types";
 export * from "./use-server-data";

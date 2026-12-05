@@ -5,7 +5,7 @@ import type { WorkshopModStatus } from "@createrington/shared/db";
 import { sessionStore } from "@/lib/storage";
 import { trpc, type RouterInput } from "@/lib/trpc";
 import { useMutationToast } from "@/hooks/use-mutation-toast";
-import type { ConfirmActionTarget } from "@/features/admin/workshop/workshop-admin-detail/components/ConfirmActionDialog";
+import type { ConfirmActionTarget } from "@/features/admin/workshop/workshop-admin-detail/components/confirm-action-dialog";
 import type {
   AdminWorkshopMod,
   RejectTarget,
