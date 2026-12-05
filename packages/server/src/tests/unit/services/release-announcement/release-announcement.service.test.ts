@@ -155,7 +155,7 @@ describe("ReleaseAnnouncementService.announceIfNew", () => {
     expect(message.lines).toEqual([
       "### App v1.66.0 is live",
       "-# Released Oct 10, 2026",
-      "**1** addition · **1** fix",
+      "**1** feature and **1** fix",
     ]);
     expect(message.buttonUrl).toBe(
       "https://createrington.test/admin/changelog#v1.66.0",
