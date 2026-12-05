@@ -1,0 +1,62 @@
+import { LoadingState } from "@/components/query-states";
+import { AdminPage } from "@/features/admin/components/admin-page";
+import { AdminPageTitle } from "@/features/admin/components/admin-page-title";
+import { formatRelativeDateSafe } from "@/features/admin/format";
+import { trpc } from "@/lib/trpc";
+import { RewardCommandsCard } from "./components/reward-commands-card";
+import { TopVotersCard } from "./components/top-voters-card";
+import { VoteStatsCards } from "./components/vote-stats-cards";
+import { VotesListCard } from "./components/votes-list-card";
+import { useQuery } from "@tanstack/react-query";
+
+const PAGE_COPY = {
+  title: "Votes",
+  description:
+    "Server-list votes received by the app. Each vote is announced in the server chat when it arrives and paid in game the next time the voter is online.",
+} as const;
+
+export function AdminVotes() {
+  const statsQuery = useQuery(trpc.admin.votes.stats.queryOptions());
+  const lastVotedAt = statsQuery.data?.lastVotedAt ?? null;
+
+  return (
+    <AdminPage
+      trail={[
+        { label: "Admin", href: "/admin/dashboard" },
+        { label: "Tools", href: "/admin/tools" },
+        { label: PAGE_COPY.title },
+      ]}
+    >
+      <AdminPageTitle
+        title={PAGE_COPY.title}
+        description={
+          <>
+            <p>{PAGE_COPY.description}</p>
+            {lastVotedAt && (
+              <p className="text-xs">
+                Last vote {formatRelativeDateSafe(lastVotedAt)}
+              </p>
+            )}
+          </>
+        }
+      />
+
+      {statsQuery.isLoading ? (
+        <LoadingState text="Loading vote totals..." className="flex-none p-0" />
+      ) : statsQuery.isError ? (
+        <p className="text-sm text-destructive">
+          Failed to load the vote totals: {statsQuery.error.message}
+        </p>
+      ) : statsQuery.data ? (
+        <VoteStatsCards stats={statsQuery.data} />
+      ) : null}
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <TopVotersCard />
+        <RewardCommandsCard />
+      </div>
+
+      <VotesListCard />
+    </AdminPage>
+  );
+}

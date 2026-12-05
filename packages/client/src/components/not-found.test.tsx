@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { Route, Routes } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { NotFound } from "@/components/not-found";
-import { DEFAULT_PLAYER } from "@/lib/playerHint";
+import { DEFAULT_PLAYER } from "@/lib/player-hint";
 import { PLAYER, renderWith } from "@/test/render";
 
 vi.mock("@/lib/skin-runner", () => ({

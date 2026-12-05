@@ -1,0 +1,408 @@
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
+import { trpc, queryClient } from "@/lib/trpc";
+import { useToastActions } from "@/hooks/use-toast";
+import { useClipboard } from "@/hooks/use-clipboard";
+import { useMutationToast } from "@/hooks/use-mutation-toast";
+import {
+  Plus,
+  Package,
+  Upload,
+  Copy,
+  CheckCircle2,
+  XCircle,
+  Trash2,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { EmptyState, ErrorState } from "@/components/query-states";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CellDate, CellText } from "@/components/cell-text";
+import {
+  BadgeCellSkeleton,
+  DataTable,
+  TwoLineCellSkeleton,
+  type DataTableAction,
+  type DataTableColumn,
+} from "@/components/data-table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { AdminPage } from "@/features/admin/components/admin-page";
+import { AdminPageTitle } from "@/features/admin/components/admin-page-title";
+import { HeaderActions } from "@/features/admin/components/header-actions";
+import { FilterBar } from "@/features/admin/components/filter-bar";
+import { EnabledBadge } from "@/features/admin/components/enabled-badge";
+import { RotationConfig } from "@/features/admin/structure-packs/components/rotation-config";
+import { RotationHistory } from "@/features/admin/structure-packs/components/rotation-history";
+import { CreatePackDialog } from "@/features/admin/structure-packs/components/create-pack-dialog";
+import { structurePackImportSchema } from "@createrington/shared/structure-pack";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { pluralize } from "@/lib/format";
+
+type StatusFilter = "all" | "enabled" | "disabled";
+type ActiveFilter = "all" | "active" | "inactive";
+
+const STATUS_FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
+  { value: "all", label: "All Statuses" },
+  { value: "enabled", label: "Enabled" },
+  { value: "disabled", label: "Disabled" },
+];
+
+const ACTIVE_FILTER_OPTIONS: { value: ActiveFilter; label: string }[] = [
+  { value: "all", label: "All Packs" },
+  { value: "active", label: "Active" },
+  { value: "inactive", label: "Inactive" },
+];
+
+export function AdminStructurePacks() {
+  const navigate = useNavigate();
+  const toast = useToastActions();
+  const { copy } = useClipboard();
+
+  const packsQuery = useQuery(trpc.admin.structurePacks.list.queryOptions());
+  const packs = useMemo(() => packsQuery.data ?? [], [packsQuery.data]);
+
+  const [createOpen, setCreateOpen] = useState(false);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [activeFilter, setActiveFilter] = useState<ActiveFilter>("all");
+
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: number;
+    name: string;
+  } | null>(null);
+
+  const filteredPacks = useMemo(() => {
+    let result = packs;
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.description?.toLowerCase().includes(q),
+      );
+    }
+
+    if (statusFilter !== "all") {
+      result = result.filter((p) =>
+        statusFilter === "enabled" ? p.enabled : !p.enabled,
+      );
+    }
+
+    if (activeFilter !== "all") {
+      result = result.filter((p) =>
+        activeFilter === "active" ? p.isActive : !p.isActive,
+      );
+    }
+
+    return result;
+  }, [packs, searchQuery, statusFilter, activeFilter]);
+
+  const importMutation = useMutation(
+    trpc.admin.structurePacks.import.mutationOptions(
+      useMutationToast({
+        success: (result) => {
+          const parts: string[] = [];
+          if (result.created.length > 0)
+            parts.push(`Created: ${result.created.join(", ")}`);
+          if (result.skipped.length > 0)
+            parts.push(`Skipped (already exist): ${result.skipped.join(", ")}`);
+          if (result.failed.length > 0)
+            parts.push(`Failed: ${result.failed.join(", ")}`);
+          return parts.join(". ") || "Nothing to import";
+        },
+        onSuccess: () => {
+          void queryClient.invalidateQueries(
+            trpc.admin.structurePacks.list.pathFilter(),
+          );
+        },
+      }),
+    ),
+  );
+
+  function copyPackJson(pack: (typeof packs)[number]) {
+    const exported = {
+      structurePacks: [
+        {
+          name: pack.name,
+          description: pack.description,
+          enabled: pack.enabled,
+          mods: pack.mods.map((m) => ({
+            curseforgeModId: m.curseforgeModId,
+            curseforgeFileId: m.curseforgeFileId,
+            fileName: m.fileName,
+            modName: m.modName,
+            modUrl: m.modUrl,
+            thumbnailUrl: m.thumbnailUrl,
+          })),
+        },
+      ],
+    };
+    void copy(JSON.stringify(exported, null, 2));
+  }
+
+  async function handleImport() {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(await navigator.clipboard.readText());
+    } catch {
+      toast.error("Could not read clipboard or invalid JSON");
+      return;
+    }
+    const parsed = structurePackImportSchema.safeParse(raw);
+    if (!parsed.success) {
+      toast.error(
+        parsed.error.issues[0]?.message ?? "Not a structure pack export",
+        "Invalid structure pack JSON",
+      );
+      return;
+    }
+    importMutation.mutate(parsed.data);
+  }
+
+  const toggleEnabledMutation = useMutation(
+    trpc.admin.structurePacks.toggleEnabled.mutationOptions(
+      useMutationToast({
+        success: (_data, variables) =>
+          variables.enabled ? "Pack enabled" : "Pack disabled",
+        onSuccess: () => {
+          void queryClient.invalidateQueries(
+            trpc.admin.structurePacks.list.pathFilter(),
+          );
+        },
+      }),
+    ),
+  );
+
+  const deleteMutation = useMutation(
+    trpc.admin.structurePacks.delete.mutationOptions(
+      useMutationToast({
+        success: "Pack deleted",
+        onSuccess: () => {
+          void queryClient.invalidateQueries(
+            trpc.admin.structurePacks.list.pathFilter(),
+          );
+          setDeleteTarget(null);
+        },
+      }),
+    ),
+  );
+
+  type Pack = (typeof packs)[number];
+
+  const columns: DataTableColumn<Pack>[] = [
+    {
+      key: "name",
+      header: "Name",
+      minWidth: 220,
+      skeleton: () => <TwoLineCellSkeleton />,
+      render: (pack) => (
+        <>
+          <div className="flex min-w-0 items-center gap-2">
+            <CellText value={pack.name} className="font-medium" />
+            {pack.isActive && (
+              <Badge tone="success" className="shrink-0">
+                Active
+              </Badge>
+            )}
+          </div>
+          {pack.description && (
+            <CellText
+              value={pack.description}
+              className="mt-0.5 text-xs text-muted-foreground"
+            />
+          )}
+        </>
+      ),
+    },
+    {
+      key: "status",
+      header: "Status",
+      width: 110,
+      skeleton: () => <BadgeCellSkeleton />,
+      render: (pack) => <EnabledBadge enabled={pack.enabled} />,
+    },
+    {
+      key: "mods",
+      header: "Mods",
+      width: 90,
+      cellClassName: "text-sm",
+      render: (pack) => pluralize(pack.mods.length, "mod"),
+    },
+    {
+      key: "lastActive",
+      header: "Last Active",
+      width: 130,
+      cellClassName: "text-sm text-muted-foreground",
+      render: (pack) =>
+        pack.lastActivatedAt ? (
+          <CellDate value={pack.lastActivatedAt} />
+        ) : (
+          "Never"
+        ),
+    },
+  ];
+
+  const packActions = (pack: Pack): DataTableAction[] => [
+    {
+      label: "Copy",
+      icon: Copy,
+      onClick: () => copyPackJson(pack),
+    },
+    {
+      label: pack.enabled ? "Disable" : "Enable",
+      icon: pack.enabled ? XCircle : CheckCircle2,
+      disabled: pack.isActive || toggleEnabledMutation.isPending,
+      onClick: () =>
+        toggleEnabledMutation.mutate({ id: pack.id, enabled: !pack.enabled }),
+    },
+    {
+      label: "Delete",
+      icon: Trash2,
+      variant: "destructive",
+      disabled: pack.isActive,
+      onClick: () => setDeleteTarget({ id: pack.id, name: pack.name }),
+    },
+  ];
+
+  return (
+    <AdminPage
+      trail={[
+        { label: "Admin", href: "/admin/dashboard" },
+        { label: "Tools", href: "/admin/tools" },
+        { label: "Structure Packs" },
+      ]}
+    >
+      <AdminPageTitle title="Structure Packs" />
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <RotationConfig />
+        <RotationHistory />
+      </div>
+
+      <FilterBar
+        title="Packs"
+        search={searchQuery}
+        onSearchChange={setSearchQuery}
+        placeholder="Search by name..."
+        activeCount={
+          (searchQuery ? 1 : 0) +
+          (statusFilter !== "all" ? 1 : 0) +
+          (activeFilter !== "all" ? 1 : 0)
+        }
+        actions={
+          <HeaderActions>
+            <Button
+              variant="outline"
+              onClick={handleImport}
+              disabled={importMutation.isPending}
+            >
+              <Upload className="size-4" />
+              Import
+            </Button>
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus className="size-4" />
+              Add
+            </Button>
+          </HeaderActions>
+        }
+      >
+        <Select
+          value={statusFilter}
+          onValueChange={(v) => setStatusFilter(v as StatusFilter)}
+        >
+          <SelectTrigger className="min-w-[130px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {STATUS_FILTER_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={activeFilter}
+          onValueChange={(v) => setActiveFilter(v as ActiveFilter)}
+        >
+          <SelectTrigger className="min-w-[130px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {ACTIVE_FILTER_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FilterBar>
+
+      <Card className="gap-0">
+        <CardHeader className="gap-0 border-b">
+          <CardTitle>Packs ({filteredPacks.length.toLocaleString()})</CardTitle>
+        </CardHeader>
+
+        {packsQuery.isError ? (
+          <ErrorState
+            message={packsQuery.error.message}
+            onRetry={() => packsQuery.refetch()}
+          />
+        ) : !packsQuery.isLoading && filteredPacks.length === 0 ? (
+          <EmptyState
+            icon={Package}
+            message={
+              packs.length === 0
+                ? "No structure packs yet"
+                : "No packs match your filters"
+            }
+          />
+        ) : (
+          <CardContent className="px-0">
+            <DataTable
+              columns={columns}
+              rows={filteredPacks}
+              loading={packsQuery.isLoading}
+              rowKey={(pack) => pack.id}
+              onRowClick={(pack) =>
+                navigate(`/admin/tools/structure-packs/${pack.id}`)
+              }
+              actions={packActions}
+            />
+          </CardContent>
+        )}
+      </Card>
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title={<>Delete &quot;{deleteTarget?.name}&quot;?</>}
+        description="This will remove the pack from the rotation pool. Historical data will be preserved."
+        confirmLabel="Delete"
+        variant="destructive"
+        onConfirm={() =>
+          deleteTarget
+            ? deleteMutation.mutateAsync({ id: deleteTarget.id })
+            : undefined
+        }
+      />
+
+      <CreatePackDialog
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+      />
+    </AdminPage>
+  );
+}

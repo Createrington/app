@@ -1,5 +1,5 @@
 import { MessageSquare } from "lucide-react";
-import { DiscordCommandsGroup } from "@/features/guides/components/DiscordCommandsContent";
+import { DiscordCommandsGroup } from "@/features/guides/components/discord-commands-content";
 import type { Guide } from "@/features/guides/types";
 
 export const discordCommandsGuide: Guide = {

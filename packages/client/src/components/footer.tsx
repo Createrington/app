@@ -8,7 +8,7 @@ import {
   CURSEFORGE_MODPACK_URL,
   DISCORD_INVITE_URL,
   SKIN_API_URL,
-} from "@/lib/externalUrls";
+} from "@/lib/external-urls";
 import { useQuery } from "@tanstack/react-query";
 
 const SOCIAL_LINKS = [

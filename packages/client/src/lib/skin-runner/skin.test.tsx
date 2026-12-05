@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadSkinParts } from "@/lib/skin-runner/skin";
-import { STEVE_SKIN_DATA_URI } from "@/lib/steveSkin";
+import { STEVE_SKIN_DATA_URI } from "@/lib/steve-skin";
 
 const SLIM_PROBE = { x: 55, y: 20 };
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_PLAYER, PLAYER_HINT_KEY } from "@/lib/playerHint";
+import { DEFAULT_PLAYER, PLAYER_HINT_KEY } from "@/lib/player-hint";
 import type { RunnerState } from "@/lib/skin-runner";
 
 function urlOf(input: RequestInfo | URL | undefined): string {

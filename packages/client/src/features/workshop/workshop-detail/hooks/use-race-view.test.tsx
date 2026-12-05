@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RouterOutput } from "@/lib/trpc";
-import type { RaceMod } from "@/features/workshop/workshop-detail/components/Leaderboard";
+import type { RaceMod } from "@/features/workshop/workshop-detail/components/leaderboard";
 import {
   useRaceView,
   type SortMode,

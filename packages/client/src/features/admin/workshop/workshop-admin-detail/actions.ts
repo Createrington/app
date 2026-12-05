@@ -5,7 +5,7 @@ import {
   WORKSHOP_MOD_REVIEW_TARGETS,
   type WorkshopModReviewAction,
 } from "@createrington/shared/workshop";
-import type { EnvironmentDisplay } from "@/features/workshop/components/EnvironmentCell";
+import type { EnvironmentDisplay } from "@/features/workshop/components/environment-cell";
 import type { ModEnvironment } from "@createrington/shared/db";
 import type {
   AdminWorkshopMod,
