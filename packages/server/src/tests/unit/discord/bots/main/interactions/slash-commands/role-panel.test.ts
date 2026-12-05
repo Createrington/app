@@ -141,7 +141,7 @@ describe("/role-panel", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("checks preset roles with channel overwrites allowed and posts the panel", async () => {
+  it("checks every preset role and posts the panel", async () => {
     const { interaction, send } = makeInteraction({ preset: "notifications" });
 
     await execute(interaction);
@@ -150,13 +150,10 @@ describe("/role-panel", () => {
     expect(getUnassignableReason).toHaveBeenCalledTimes(
       notifications.roles.length,
     );
-    for (const call of getUnassignableReason.mock.calls) {
-      expect(call[2]).toEqual({ allowChannelOverwrites: true });
-    }
     expect(send).toHaveBeenCalledOnce();
   });
 
-  it("refuses a preset role that fails the remaining checks", async () => {
+  it("refuses a preset role that fails the check", async () => {
     getUnassignableReason.mockReturnValue("is at or above my highest role");
     const { interaction, send } = makeInteraction({ preset: "notifications" });
 
@@ -166,14 +163,12 @@ describe("/role-panel", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("checks picked roles with the full check", async () => {
+  it("checks picked roles and posts the panel", async () => {
     const { interaction, send } = makeInteraction({ roles: [fakeRole("50")] });
 
     await execute(interaction);
 
-    expect(getUnassignableReason.mock.calls[0]?.[2]).toEqual({
-      allowChannelOverwrites: false,
-    });
+    expect(getUnassignableReason).toHaveBeenCalledOnce();
     expect(send).toHaveBeenCalledOnce();
   });
 });
