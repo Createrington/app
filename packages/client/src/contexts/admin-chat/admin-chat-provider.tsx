@@ -35,9 +35,10 @@ export function AdminChatProvider({ children }: { children: ReactNode }) {
 
   const enabled = isAdmin && enabledFromServer === true;
 
-  useEffect(() => {
-    localStore.set(BUBBLE_KEY, bubbleVisible ? "1" : "0");
-  }, [bubbleVisible]);
+  const setBubbleVisible = useCallback((visible: boolean) => {
+    localStore.set(BUBBLE_KEY, visible ? "1" : "0");
+    setBubbleVisibleState(visible);
+  }, []);
 
   const openDrawer = useCallback((options?: OpenDrawerOptions) => {
     setPanel({ open: true, expanded: options?.expanded ?? false });
@@ -83,7 +84,7 @@ export function AdminChatProvider({ children }: { children: ReactNode }) {
       closeDrawer,
       toggleDrawer,
       setExpanded,
-      setBubbleVisible: setBubbleVisibleState,
+      setBubbleVisible,
     }),
     [
       enabled,
@@ -93,6 +94,7 @@ export function AdminChatProvider({ children }: { children: ReactNode }) {
       closeDrawer,
       toggleDrawer,
       setExpanded,
+      setBubbleVisible,
     ],
   );
 

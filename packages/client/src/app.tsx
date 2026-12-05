@@ -1,4 +1,4 @@
-import { Suspense, useEffect, type ReactNode } from "react";
+import { Suspense, useEffect } from "react";
 import {
   BrowserRouter,
   Outlet,
@@ -9,7 +9,7 @@ import {
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/trpc";
 import { lazyNamed } from "./lib/lazy";
-import { AuthProvider, useAuth } from "./contexts/auth";
+import { AuthProvider } from "./contexts/auth";
 import { WebSocketProvider } from "./contexts/websocket";
 import { ServerDataProvider } from "./contexts/server-data";
 import { PlayerDataProvider } from "./contexts/player-data";
@@ -18,7 +18,8 @@ import { OwnerRoute } from "./components/owner-route";
 import { LAUNCHER_ENABLED } from "./lib/launcher";
 import { Home } from "./features/home/home";
 import { NotFound } from "./components/not-found";
-import { ErrorBoundary, RouteErrorBoundary } from "./components/error-boundary";
+import { RouteErrorBoundary } from "./components/error-boundary";
+import { AdminChatBoundary } from "./components/admin-chat-boundary";
 import { ToastProvider } from "./components/ui/toast";
 import { AppLayout, PageLayout } from "./components/app-layout";
 import { SidebarProvider } from "./components/ui/sidebar";
@@ -297,15 +298,6 @@ const OwnerAdmins = lazyNamed(
   "OwnerAdmins",
 );
 
-const AdminChat = lazyNamed(
-  () => import("./features/admin-chat/admin-chat"),
-  "AdminChat",
-);
-const AdminChatProvider = lazyNamed(
-  () => import("./contexts/admin-chat/admin-chat-provider"),
-  "AdminChatProvider",
-);
-
 function ScrollToTop() {
   const { pathname } = useLocation();
 
@@ -314,31 +306,6 @@ function ScrollToTop() {
   }, [pathname]);
 
   return null;
-}
-
-function AdminChatGate() {
-  const { user } = useAuth();
-  if (!user?.isAdmin) return null;
-  return (
-    <ErrorBoundary fallback={null}>
-      <Suspense fallback={null}>
-        <AdminChat />
-      </Suspense>
-    </ErrorBoundary>
-  );
-}
-
-function AdminChatBoundary({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
-  if (!user?.isAdmin) return <>{children}</>;
-  return (
-    <Suspense fallback={children}>
-      <AdminChatProvider>
-        {children}
-        <AdminChatGate />
-      </AdminChatProvider>
-    </Suspense>
-  );
 }
 
 function AppContent() {
