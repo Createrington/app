@@ -215,7 +215,7 @@ function refusal(retryAfterMs: number | null): ContentGatewayError {
       code: retryAfterMs === null ? "UPSTREAM_TIMEOUT" : "BUDGET_SPENT",
       message: "the gateway refused the call",
       pool: "launcher",
-      retryAfterMs,
+      ...(retryAfterMs === null ? {} : { retryAfterMs }),
     },
     "refused",
   );

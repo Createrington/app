@@ -28,7 +28,15 @@ const CURSEFORGE: Upstream = {
   withheld: 2,
   resetsAt: "2026-11-28T12:01:00.000Z",
   heldUntil: null,
-  pools: [{ consumer: "app", pool: "default", used: 12, withheld: 2 }],
+  pools: [
+    {
+      consumer: "app",
+      pool: "default",
+      used: 12,
+      withheld: 2,
+      limitPerMinute: null,
+    },
+  ],
   days: [
     {
       date: "2026-11-28",
