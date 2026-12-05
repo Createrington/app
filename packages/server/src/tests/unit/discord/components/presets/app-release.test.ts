@@ -55,7 +55,7 @@ function lines(data: ComponentsData): string[] {
 }
 
 describe("AppReleaseComponentPresets.live", () => {
-  it("shows the version, the release date, and the counts per type", () => {
+  it("shows the version, the release date, and the grouped counts", () => {
     const message = AppReleaseComponentPresets.live(input());
 
     expect(validateComponentsV2(message)).toBeNull();
@@ -63,11 +63,11 @@ describe("AppReleaseComponentPresets.live", () => {
     expect(lines(message)).toEqual([
       "### App v1.66.0 is live",
       "-# Released Oct 10, 2026",
-      "**1** addition · **1** fix",
+      "**1** feature and **1** fix",
     ]);
   });
 
-  it("pluralizes each type and lists them in a fixed order", () => {
+  it("groups every type into features, fixes and other changes", () => {
     const message = AppReleaseComponentPresets.live(
       input({
         summary: {
@@ -87,8 +87,49 @@ describe("AppReleaseComponentPresets.live", () => {
     );
 
     expect(lines(message)[2]).toBe(
-      "**5** additions · **4** fixes · **2** refactors · **3** removals · **1** security fix · **2** chores · **2** tweaks · **1** change",
+      "**5** features, **5** fixes and **10** other changes",
     );
+  });
+
+  it("uses the singular for a group of one", () => {
+    const message = AppReleaseComponentPresets.live(
+      input({
+        summary: {
+          date: "2026-10-08",
+          counts: counts({ add: 1, security: 1, tweak: 1 }),
+        },
+      }),
+    );
+
+    expect(lines(message)[2]).toBe(
+      "**1** feature, **1** fix and **1** other change",
+    );
+  });
+
+  it("leaves a group out when it has no entries", () => {
+    const message = AppReleaseComponentPresets.live(
+      input({
+        summary: {
+          date: "2026-10-08",
+          counts: counts({ fix: 2, chore: 3 }),
+        },
+      }),
+    );
+
+    expect(lines(message)[2]).toBe("**2** fixes and **3** other changes");
+  });
+
+  it("calls them changes when there are no features or fixes", () => {
+    const message = AppReleaseComponentPresets.live(
+      input({
+        summary: {
+          date: "2026-10-08",
+          counts: counts({ refactor: 2, chore: 1 }),
+        },
+      }),
+    );
+
+    expect(lines(message)[2]).toBe("**3** changes");
   });
 
   it("leaves the counts line out when the section has no entries", () => {

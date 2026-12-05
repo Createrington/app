@@ -20,25 +20,43 @@ export interface AppReleaseNotice {
   changelogUrl: string;
 }
 
-const KIND_LABELS: Record<ChangeKind, [singular: string, plural: string]> = {
-  add: ["addition", "additions"],
-  fix: ["fix", "fixes"],
-  refactor: ["refactor", "refactors"],
-  remove: ["removal", "removals"],
-  security: ["security fix", "security fixes"],
-  chore: ["chore", "chores"],
-  tweak: ["tweak", "tweaks"],
-  change: ["change", "changes"],
+type CountGroup = "feature" | "fix" | "other";
+
+const KIND_GROUPS: Record<ChangeKind, CountGroup> = {
+  add: "feature",
+  fix: "fix",
+  security: "fix",
+  refactor: "other",
+  remove: "other",
+  chore: "other",
+  tweak: "other",
+  change: "other",
 };
 
+function counted(count: number, singular: string, plural: string): string {
+  return `**${count}** ${count === 1 ? singular : plural}`;
+}
+
 function countsLine(counts: ReleaseSummary["counts"]): string {
-  return CHANGE_KINDS.filter((kind) => counts[kind] > 0)
-    .map((kind) => {
-      const count = counts[kind];
-      const [singular, plural] = KIND_LABELS[kind];
-      return `**${count}** ${count === 1 ? singular : plural}`;
-    })
-    .join(" · ");
+  const totals: Record<CountGroup, number> = { feature: 0, fix: 0, other: 0 };
+  for (const kind of CHANGE_KINDS) totals[KIND_GROUPS[kind]] += counts[kind];
+
+  const parts: string[] = [];
+  if (totals.feature > 0) {
+    parts.push(counted(totals.feature, "feature", "features"));
+  }
+  if (totals.fix > 0) parts.push(counted(totals.fix, "fix", "fixes"));
+  if (totals.other > 0) {
+    parts.push(
+      parts.length > 0
+        ? counted(totals.other, "other change", "other changes")
+        : counted(totals.other, "change", "changes"),
+    );
+  }
+
+  const last = parts.pop();
+  if (!last) return "";
+  return parts.length > 0 ? `${parts.join(", ")} and ${last}` : last;
 }
 
 export const AppReleaseComponentPresets = {

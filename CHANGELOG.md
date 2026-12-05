@@ -1,3 +1,11 @@
+## v1.85.0 (2026-12-05)
+
+### @createrington/server (1.84.3 → 1.85.0)
+- [change] Show app release announcements in Discord as counts of features, fixes and other changes instead of one count per change type
+
+### @createrington/client (0.2.107 → 0.2.108)
+- [fix] Fix pages reloading their data and losing typed text right after they load for signed-in admins
+
 ## v1.84.3 (2026-12-05)
 
 ### @createrington/server (1.84.2 → 1.84.3)
