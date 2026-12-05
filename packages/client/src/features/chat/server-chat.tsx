@@ -21,7 +21,8 @@ import { usePlayerData } from "@/contexts/player-data";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { LoadingState } from "@/components/query-states";
+import { PRESENCE_STYLES, presenceOf } from "@/components/presence";
+import { ErrorState, LoadingState } from "@/components/query-states";
 import { ChatComposer } from "./chat-composer";
 import { ChatFallback } from "./chat-fallback";
 import { MessageGroupComponent } from "./message-group";
@@ -31,6 +32,8 @@ import { useStickToBottom } from "@/hooks/use-stick-to-bottom";
 import { groupHasHighlight, groupMessages } from "./utils";
 
 const MAX_MESSAGES = 200;
+
+type HistoryState = "loading" | "loaded" | "failed";
 
 export function ServerChat() {
   const { serverSlug } = useParams<{ serverSlug: string }>();
@@ -75,7 +78,9 @@ export function ServerChat() {
   );
 
   const [messages, setMessages] = useState<CachedMessage[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [history, setHistory] = useState<HistoryState>("loading");
+  const [historyAttempt, setHistoryAttempt] = useState(0);
+  const loading = history === "loading";
 
   const [unreadCount, setUnreadCount] = useState(0);
   const [highlightedMessages, setHighlightedMessages] = useState<Set<string>>(
@@ -86,6 +91,7 @@ export function ServerChat() {
   if (messagesServerId !== serverId) {
     setMessagesServerId(serverId);
     setMessages([]);
+    setHistory("loading");
     setUnreadCount(0);
     setHighlightedMessages(new Set());
   }
@@ -156,17 +162,19 @@ export function ServerChat() {
     let cancelled = false;
 
     async function init() {
-      setLoading(true);
+      setHistory("loading");
       const data = await requestInitialData(serverId ?? 0, {
         includeMessages: true,
         messageLimit: 100,
       });
       if (cancelled) return;
-      if (data && "messages" in data) {
-        setMessages(data.messages as CachedMessage[]);
+      if (!data || !("messages" in data)) {
+        setHistory("failed");
+        return;
       }
+      setMessages(data.messages as CachedMessage[]);
       await subscribe(SubscriptionType.MESSAGES, serverId ?? 0);
-      setLoading(false);
+      if (!cancelled) setHistory("loaded");
     }
 
     void init();
@@ -174,7 +182,14 @@ export function ServerChat() {
       cancelled = true;
       void unsubscribe(SubscriptionType.MESSAGES, serverId);
     };
-  }, [isConnected, serverId, requestInitialData, subscribe, unsubscribe]);
+  }, [
+    isConnected,
+    serverId,
+    historyAttempt,
+    requestInitialData,
+    subscribe,
+    unsubscribe,
+  ]);
 
   useLayoutEffect(() => {
     if (!loading) scrollToBottom("auto");
@@ -234,6 +249,15 @@ export function ServerChat() {
     return <ChatFallback loading={serversLoading} message="Server not found" />;
   }
 
+  if (
+    history !== "loaded" &&
+    (connectionState === "error" || connectionState === "disconnected")
+  ) {
+    return <ChatFallback message="Chat is unavailable right now" />;
+  }
+
+  const presence = presenceOf(server);
+
   return (
     <div className="flex h-[calc(100dvh-var(--mobile-nav-height))] flex-col bg-card/50 select-none">
       {!isMobile && serverId && (
@@ -253,12 +277,12 @@ export function ServerChat() {
             <span
               className={cn(
                 "mr-2 inline-block size-2 rounded-full",
-                server.online ? "bg-green-500" : "bg-destructive",
+                PRESENCE_STYLES[presence].fill,
               )}
             />
-            {server.online
+            {presence === "online"
               ? `${server.playerCount} / ${server.maxPlayers} online`
-              : "Offline"}
+              : PRESENCE_STYLES[presence].label}
           </p>
         </div>
 
@@ -300,6 +324,12 @@ export function ServerChat() {
         >
           {loading ? (
             <LoadingState text="Loading chat..." className="h-full p-0" />
+          ) : history === "failed" ? (
+            <ErrorState
+              message="Could not load the chat history"
+              onRetry={() => setHistoryAttempt((attempt) => attempt + 1)}
+              className="h-full"
+            />
           ) : messageGroups.length === 0 ? (
             <div className="flex h-full items-center justify-center">
               <div className="text-center">

@@ -263,11 +263,46 @@ describe("ServerChat", () => {
     ).toContain(toggle);
   });
 
-  it("shows an empty chat when the history does not arrive", async () => {
-    renderChat({ socket: fakeSocket({ initialData: null }) });
+  it("says the history failed to load when it does not arrive, and loads it on retry", async () => {
+    const socket = fakeSocket();
+    socket.context.requestInitialData = vi
+      .fn()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(historyOf([message("1", "back again")]));
+    const { user } = renderChat({ socket });
 
-    expect(await screen.findByText("No messages yet")).toBeTruthy();
-    expect(screen.getByText("Connected")).toBeTruthy();
+    expect(
+      await screen.findByText("Could not load the chat history"),
+    ).toBeTruthy();
+    expect(screen.queryByText("No messages yet")).toBeNull();
+    expect(socket.context.subscribe).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(await screen.findByText("back again")).toBeTruthy();
+    expect(socket.context.subscribe).toHaveBeenCalledWith(
+      SubscriptionType.MESSAGES,
+      1,
+    );
+  });
+
+  it("says chat is unavailable for an existing server when the connection failed", () => {
+    renderChat({ socket: fakeSocket({ connectionState: "error" }) });
+
+    expect(screen.getByText("Chat is unavailable right now")).toBeTruthy();
+    expect(screen.queryByText("Loading chat...")).toBeNull();
+  });
+
+  it("says chat is unavailable when the connection was closed for good", () => {
+    renderChat({ socket: fakeSocket({ connectionState: "disconnected" }) });
+
+    expect(screen.getByText("Chat is unavailable right now")).toBeTruthy();
+  });
+
+  it("keeps loading while the connection comes back", () => {
+    renderChat({ socket: fakeSocket({ connectionState: "reconnecting" }) });
+
+    expect(screen.getByText("Loading chat...")).toBeTruthy();
   });
 
   it("does not carry one server's messages over to the next when its history does not arrive", async () => {
@@ -302,7 +337,10 @@ describe("ServerChat", () => {
     await waitFor(() =>
       expect(socket.context.requestInitialData).toHaveBeenCalledTimes(2),
     );
-    expect(await screen.findByText("No messages yet")).toBeTruthy();
+    expect(
+      await screen.findByText("Could not load the chat history"),
+    ).toBeTruthy();
+    expect(screen.queryByText("survival only")).toBeNull();
   });
 
   it("leaves the unread messages of one server behind when switching to the next", async () => {
@@ -348,6 +386,14 @@ describe("ServerChat", () => {
 
     expect(screen.getByRole("heading", { name: "Creative" })).toBeTruthy();
     expect(screen.getByText("Offline")).toBeTruthy();
+    await screen.findByText("No messages yet");
+  });
+
+  it("says when the server is in maintenance instead of counting players", async () => {
+    renderChat({ servers: [{ ...SURVIVAL, maintenance: true }] });
+
+    expect(screen.getByText("Maintenance")).toBeTruthy();
+    expect(screen.queryByText("2 / 50 online")).toBeNull();
     await screen.findByText("No messages yet");
   });
 

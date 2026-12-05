@@ -26,6 +26,7 @@ function createSocket(): Socket {
   return io(window.location.origin, {
     path: "/socket.io",
     transports: ["websocket", "polling"],
+    tryAllTransports: true,
     autoConnect: false,
     reconnection: true,
     reconnectionAttempts: Infinity,

@@ -49,6 +49,26 @@ describe("HeroSection", () => {
     expect(screen.getByText("Offline")).toBeTruthy();
   });
 
+  it("shows maintenance instead of online while the server is in maintenance", () => {
+    renderWith(<HeroSection />, { servers: [{ ...MAIN, maintenance: true }] });
+
+    expect(screen.getByText("Maintenance")).toBeTruthy();
+    expect(screen.queryByText("Online")).toBeNull();
+  });
+
+  it("shows no status while the server list is loading", () => {
+    renderWith(<HeroSection />, { serversLoading: true });
+
+    expect(screen.queryByText("Offline")).toBeNull();
+    expect(screen.queryByText("Online")).toBeNull();
+  });
+
+  it("says the status is unavailable when the main server is unknown", () => {
+    renderWith(<HeroSection />);
+
+    expect(screen.getByText("Status unavailable")).toBeTruthy();
+  });
+
   it("loads the other hero images only after the first one", () => {
     renderWith(<HeroSection />);
 

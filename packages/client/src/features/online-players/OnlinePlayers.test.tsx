@@ -122,13 +122,43 @@ describe("OnlinePlayers", () => {
     expect(screen.queryByPlaceholderText("Search players...")).toBeNull();
   });
 
-  it("says the server is offline when it is down or unknown", () => {
-    renderWith(<OnlinePlayers />);
+  it("says the server is offline when it is down", () => {
+    renderWith(<OnlinePlayers />, { servers: [{ ...MAIN, online: false }] });
 
     expect(screen.getByText("Server Offline", { selector: "p" })).toBeTruthy();
     expect(
       screen.getByText("The server is currently offline. Check back soon!"),
     ).toBeTruthy();
+  });
+
+  it("says the server is in maintenance instead of online", () => {
+    renderWith(<OnlinePlayers />, {
+      servers: [{ ...MAIN, maintenance: true }],
+    });
+
+    expect(
+      screen.getByText("The server is under maintenance. Check back soon!"),
+    ).toBeTruthy();
+    expect(screen.queryByText("Server Online")).toBeNull();
+    expect(screen.queryByText("8 slots", { exact: false })).toBeNull();
+  });
+
+  it("shows players loading instead of offline while the server list loads", () => {
+    renderWith(<OnlinePlayers />, { serversLoading: true });
+
+    expect(
+      screen.getByRole("status", { name: "Loading players..." }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Server Offline")).toBeNull();
+  });
+
+  it("says the status is unavailable when the main server is unknown", () => {
+    renderWith(<OnlinePlayers />);
+
+    expect(
+      screen.getByText("We couldn't reach the server status right now."),
+    ).toBeTruthy();
+    expect(screen.queryByText("Server Offline")).toBeNull();
   });
 
   it("opens the admin player page when an admin clicks a card", async () => {

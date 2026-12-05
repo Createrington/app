@@ -69,43 +69,60 @@ describe("getUnassignableReason", () => {
     expect(getUnassignableReason(makeRole(), makeMe())).toBeNull();
   });
 
-  it("rejects a role that opens a channel", () => {
+  it("allows a role that grants everyday chat and voice permissions", () => {
+    const role = makeRole({
+      permissions:
+        PermissionFlagsBits.SendMessages |
+        PermissionFlagsBits.AttachFiles |
+        PermissionFlagsBits.Connect |
+        PermissionFlagsBits.Speak,
+    });
+
+    expect(getUnassignableReason(role, makeMe())).toBeNull();
+  });
+
+  it("allows a role that opens a channel", () => {
     const role = makeRole({ channelAllow: PermissionFlagsBits.ViewChannel });
 
-    expect(getUnassignableReason(role, makeMe())).toMatch(
-      /grants extra permissions in #testing/,
+    expect(getUnassignableReason(role, makeMe())).toBeNull();
+  });
+
+  it("rejects a role with moderation permissions", () => {
+    const role = makeRole({ permissions: PermissionFlagsBits.BanMembers });
+
+    expect(getUnassignableReason(role, makeMe())).toBe(
+      "grants moderation permissions (BanMembers)",
     );
   });
 
-  it("lets a role open a channel when channel overwrites are allowed", () => {
-    const role = makeRole({ channelAllow: PermissionFlagsBits.ViewChannel });
+  it("rejects a role that can pin messages", () => {
+    const role = makeRole({ permissions: PermissionFlagsBits.PinMessages });
 
-    expect(
-      getUnassignableReason(role, makeMe(), { allowChannelOverwrites: true }),
-    ).toBeNull();
+    expect(getUnassignableReason(role, makeMe())).toBe(
+      "grants moderation permissions (PinMessages)",
+    );
   });
 
-  it("still rejects guild-wide permissions when channel overwrites are allowed", () => {
-    const role = makeRole({ permissions: PermissionFlagsBits.ManageMessages });
+  it("rejects a role with moderation permissions in a channel", () => {
+    const role = makeRole({
+      channelAllow:
+        PermissionFlagsBits.ViewChannel | PermissionFlagsBits.ManageMessages,
+    });
 
-    expect(
-      getUnassignableReason(role, makeMe(), { allowChannelOverwrites: true }),
-    ).toMatch(/grants permissions beyond @everyone/);
+    expect(getUnassignableReason(role, makeMe())).toBe(
+      "grants moderation permissions in #testing (ManageMessages)",
+    );
   });
 
-  it("still rejects a managed role when channel overwrites are allowed", () => {
-    const role = makeRole({ managed: true });
-
-    expect(
-      getUnassignableReason(role, makeMe(), { allowChannelOverwrites: true }),
-    ).toBe("is managed by an integration");
+  it("rejects a managed role", () => {
+    expect(getUnassignableReason(makeRole({ managed: true }), makeMe())).toBe(
+      "is managed by an integration",
+    );
   });
 
-  it("still rejects a role at or above the bot when channel overwrites are allowed", () => {
-    const role = makeRole({ position: 5 });
-
-    expect(
-      getUnassignableReason(role, makeMe(5), { allowChannelOverwrites: true }),
-    ).toBe("is at or above my highest role");
+  it("rejects a role at or above the bot", () => {
+    expect(getUnassignableReason(makeRole({ position: 5 }), makeMe(5))).toBe(
+      "is at or above my highest role",
+    );
   });
 });

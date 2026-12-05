@@ -4,9 +4,11 @@ import Autoplay from "embla-carousel-autoplay";
 import Fade from "embla-carousel-fade";
 import { ArrowRight, Download } from "lucide-react";
 import { useAuth } from "@/contexts/auth";
-import { useServerData } from "@/contexts/server-data";
+import { useServerPresence } from "@/contexts/server-data";
+import { SERVER_PRESENCE_STYLES } from "@/components/presence";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Carousel,
   CarouselContent,
@@ -19,8 +21,8 @@ import { HERO_IMAGES } from "@/features/home/data";
 
 export function HeroSection() {
   const { user } = useAuth();
-  const { servers } = useServerData();
-  const online = servers.find((s) => s.serverId === MAIN_SERVER_ID)?.online;
+  const { presence } = useServerPresence(MAIN_SERVER_ID);
+  const status = presence && SERVER_PRESENCE_STYLES[presence];
 
   const [autoplayPlugin] = useState(() =>
     Autoplay({ delay: 5000, stopOnInteraction: false }),
@@ -65,20 +67,24 @@ export function HeroSection() {
               className="h-16 w-auto md:h-20 lg:h-24 object-contain"
             />
 
-            <Badge
-              tone={online ? "success" : "danger"}
-              className="gap-2 bg-zinc-900/70 px-2 py-2 text-lg shadow-md sm:px-4"
-            >
-              <span
-                className={cn(
-                  "size-4 rounded-full bg-current",
-                  online && "animate-pulse",
-                )}
-              />
-              <span className="hidden sm:inline">
-                {online ? "Online" : "Offline"}
-              </span>
-            </Badge>
+            {status ? (
+              <Badge
+                variant="outline"
+                tone={status.tone}
+                className="gap-2 bg-zinc-900/70 px-2 py-2 text-lg shadow-md sm:px-4"
+              >
+                <span
+                  className={cn(
+                    "size-4 rounded-full",
+                    status.fill,
+                    presence === "online" && "animate-pulse",
+                  )}
+                />
+                <span className="hidden sm:inline">{status.label}</span>
+              </Badge>
+            ) : (
+              <Skeleton className="h-11 w-11 rounded-full sm:w-32" />
+            )}
           </div>
 
           <div className="flex-1 flex items-end min-h-148">

@@ -4,6 +4,7 @@ import type {
   ParsedAttachment,
   MinecraftMessageData,
   SystemMessageData,
+  WebMessageData,
 } from "@createrington/shared/socket";
 import { MessageSource } from "@createrington/shared/socket";
 
@@ -32,6 +33,7 @@ export type {
   ParsedAttachment,
   MinecraftMessageData,
   SystemMessageData,
+  WebMessageData,
 };
 
 export { MessageSource };

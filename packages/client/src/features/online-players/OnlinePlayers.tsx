@@ -2,11 +2,16 @@ import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { formatCompactDuration } from "@createrington/shared/format";
 import { usePlayerData, type OnlinePlayer } from "@/contexts/player-data";
-import { useServerData } from "@/contexts/server-data";
+import { useServerPresence } from "@/contexts/server-data";
 import { useAuth } from "@/contexts/auth";
 import { cn } from "@/lib/utils";
 import { MinecraftAvatar } from "@/components/minecraft-avatar";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  SERVER_PRESENCE_STYLES,
+  type ServerPresence,
+} from "@/components/presence";
 import { SearchInput } from "@/components/search-input";
 import { ErrorState, LoadingState } from "@/components/query-states";
 import {
@@ -17,11 +22,37 @@ import {
   Radio,
   Signal,
   WifiOff,
+  Wrench,
+  CircleHelp,
   type LucideIcon,
 } from "lucide-react";
 import { useNow } from "@/hooks/use-now";
 import { MAIN_SERVER_ID } from "@/lib/minecraft";
 import { plural, pluralize } from "@/lib/format";
+
+const SERVER_STATUS: Record<
+  Exclude<ServerPresence, "online">,
+  { icon: LucideIcon; label: string; description: string; empty: string }
+> = {
+  maintenance: {
+    icon: Wrench,
+    label: "Server in Maintenance",
+    description: "The server is under maintenance. Check back soon!",
+    empty: "Players appear here when maintenance is over.",
+  },
+  offline: {
+    icon: WifiOff,
+    label: "Server Offline",
+    description: "The server is currently offline. Check back soon!",
+    empty: "Players appear here when it's back up.",
+  },
+  unavailable: {
+    icon: CircleHelp,
+    label: "Status Unavailable",
+    description: "We couldn't reach the server status right now.",
+    empty: "Players appear here once the server status loads.",
+  },
+};
 
 function getSessionSeconds(player: OnlinePlayer, now: number): number {
   return Math.max(0, (now - player.sessionStart.getTime()) / 1000);
@@ -143,8 +174,7 @@ export function OnlinePlayers() {
     error: playersError,
     refresh,
   } = usePlayerData();
-  const { servers } = useServerData();
-  const server = servers.find((s) => s.serverId === MAIN_SERVER_ID);
+  const { server, presence } = useServerPresence(MAIN_SERVER_ID);
 
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -174,7 +204,9 @@ export function OnlinePlayers() {
       : serverPlayers.reduce((sum, p) => sum + getSessionSeconds(p, now), 0) /
         serverPlayers.length;
 
-  const isOnline = server?.online ?? false;
+  const isOnline = presence === "online";
+  const downStatus =
+    presence && presence !== "online" ? SERVER_STATUS[presence] : null;
   const serverName = server?.serverName ?? "Rails 'n Sails";
   const playerCount = serverPlayers.length;
   const maxPlayers = server?.maxPlayers ?? 0;
@@ -196,17 +228,22 @@ export function OnlinePlayers() {
 
         <div className="relative max-w-7xl mx-auto">
           <div className="flex items-center gap-3 mb-4">
-            <Badge
-              tone={isOnline ? "success" : "danger"}
-              className="gap-1.5 px-3 py-1 text-sm"
-            >
-              {isOnline ? (
-                <Signal className="size-3.5" />
-              ) : (
-                <WifiOff className="size-3.5" />
-              )}
-              {isOnline ? "Server Online" : "Server Offline"}
-            </Badge>
+            {presence === null ? (
+              <Skeleton className="h-7 w-32 rounded-full" />
+            ) : (
+              <Badge
+                variant="outline"
+                tone={SERVER_PRESENCE_STYLES[presence].tone}
+                className="gap-1.5 px-3 py-1 text-sm"
+              >
+                {downStatus ? (
+                  <downStatus.icon className="size-3.5" />
+                ) : (
+                  <Signal className="size-3.5" />
+                )}
+                {downStatus ? downStatus.label : "Server Online"}
+              </Badge>
+            )}
 
             {isOnline && maxPlayers > 0 && (
               <Badge variant="outline" className="gap-1.5 px-3 py-1 text-sm">
@@ -220,13 +257,17 @@ export function OnlinePlayers() {
             Online Players
           </h1>
 
-          <p className="mt-4 text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl">
-            {isOnline
-              ? playerCount > 0
-                ? `${pluralize(playerCount, "player")} currently exploring ${serverName}`
-                : "No one is online right now — be the first to join!"
-              : "The server is currently offline. Check back soon!"}
-          </p>
+          {presence === null ? (
+            <Skeleton className="mt-4 h-7 w-80 max-w-full" />
+          ) : (
+            <p className="mt-4 text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl">
+              {downStatus
+                ? downStatus.description
+                : playerCount > 0
+                  ? `${pluralize(playerCount, "player")} currently exploring ${serverName}`
+                  : "No one is online right now — be the first to join!"}
+            </p>
+          )}
         </div>
       </header>
 
@@ -259,7 +300,7 @@ export function OnlinePlayers() {
             />
           )}
 
-          {playersLoading ? (
+          {playersLoading || presence === null ? (
             <LoadingState text="Loading players..." className="py-16" />
           ) : playersError ? (
             <ErrorState
@@ -288,11 +329,11 @@ export function OnlinePlayers() {
               title="No players found"
               description={`No online player matches "${searchQuery}"`}
             />
-          ) : !isOnline ? (
+          ) : downStatus ? (
             <PlayersEmpty
-              icon={WifiOff}
-              title="Server Offline"
-              description="Players appear here when it's back up."
+              icon={downStatus.icon}
+              title={downStatus.label}
+              description={downStatus.empty}
             />
           ) : (
             <PlayersEmpty

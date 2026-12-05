@@ -274,9 +274,7 @@ async function execute(
   const rejected = [
     ...missing.map((label) => `${label} no longer exists`),
     ...panelRoles.flatMap((role) => {
-      const reason = getUnassignableReason(role, me, {
-        allowChannelOverwrites: Boolean(preset),
-      });
+      const reason = getUnassignableReason(role, me);
       return reason ? [`${role} ${reason}`] : [];
     }),
   ];

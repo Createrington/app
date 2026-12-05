@@ -1,6 +1,10 @@
 import type { CachedMessage } from "@createrington/shared/socket";
 import { MessageSource } from "@createrington/shared/socket";
 import { bluemapUrl } from "@/lib/minecraft";
+import {
+  DISCORD_TIMESTAMP_PATTERN_SOURCE,
+  formatDiscordTimestamp,
+} from "@/lib/discordTimestamp";
 import type { MessageGroup } from "./types";
 
 const XAERO_WAYPOINT_REGEX =
@@ -23,50 +27,11 @@ export function transformWaypoints(text: string): string {
 
 export function processDiscordTimestamps(text: string): string {
   return text.replace(
-    /<t:(\d+)(?::([tTdDfFR]))?>/g,
-    (_match, ts: string, style?: string) => {
+    new RegExp(DISCORD_TIMESTAMP_PATTERN_SOURCE, "g"),
+    (match, ts: string, style?: string) => {
       const date = new Date(Number(ts) * 1000);
-      if (Number.isNaN(date.getTime())) return _match;
-      switch (style) {
-        case "R": {
-          const diffSec = Math.round((Date.now() - date.getTime()) / 1000);
-          const abs = Math.abs(diffSec);
-          const suffix = diffSec >= 0 ? "ago" : "from now";
-          if (abs < 60) return `just now`;
-          if (abs < 3600) return `${Math.floor(abs / 60)}m ${suffix}`;
-          if (abs < 86400) return `${Math.floor(abs / 3600)}h ${suffix}`;
-          return `${Math.floor(abs / 86400)}d ${suffix}`;
-        }
-        case "t":
-          return date.toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          });
-        case "T":
-          return date.toLocaleTimeString();
-        case "d":
-          return date.toLocaleDateString();
-        case "D":
-          return date.toLocaleDateString([], {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          });
-        case "F":
-          return date.toLocaleDateString([], {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          });
-        case "f":
-        default:
-          return date.toLocaleDateString([], {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          });
-      }
+      if (Number.isNaN(date.getTime())) return match;
+      return formatDiscordTimestamp(date, style);
     },
   );
 }
@@ -90,7 +55,8 @@ export function groupMessages(messages: CachedMessage[]): MessageGroup[] {
 
   for (const msg of messages) {
     const { displayName, avatarUrl, source } = resolveAuthor(msg);
-    const groupKey = `${msg.authorUsername}::${source}`;
+    const author = msg.webData?.originalAuthor.username ?? msg.authorUsername;
+    const groupKey = `${author}::${source}`;
 
     const lastGroup = groups[groups.length - 1];
     if (lastGroup && lastGroup.key === groupKey) {

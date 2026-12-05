@@ -49,7 +49,11 @@ class FakeIoSocket extends Emitter {
   connected = false;
   active = false;
   io = new FakeManager();
-  options: { auth: (cb: (data: object) => void) => void } | null = null;
+  options: {
+    auth: (cb: (data: object) => void) => void;
+    transports?: string[];
+    tryAllTransports?: boolean;
+  } | null = null;
   answer: (event: string, payload: unknown, ack: Ack) => void = () => undefined;
   timedAnswer: (event: string, payload: unknown, ack: Ack) => void = () =>
     undefined;
@@ -159,6 +163,15 @@ describe("WebSocketProvider", () => {
     rerender(tree(authOf(null)));
 
     expect(socket.connect).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to long-polling when websockets cannot connect", () => {
+    const { socket } = renderSocket();
+
+    expect(socket.options).toMatchObject({
+      transports: ["websocket", "polling"],
+      tryAllTransports: true,
+    });
   });
 
   it("sends the current access token when it connects", () => {
