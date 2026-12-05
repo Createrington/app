@@ -4,7 +4,7 @@ import { MOD_ENVIRONMENT_LABELS } from "@createrington/shared/workshop";
 import type { ModEnvironment } from "@createrington/shared/db";
 import { trpc } from "@/lib/trpc";
 import { useMutationToast } from "@/hooks/use-mutation-toast";
-import type { EnvironmentDisplay } from "@/features/workshop/components/EnvironmentCell";
+import type { EnvironmentDisplay } from "@/features/workshop/components/environment-cell";
 import type { AttentionItem } from "@/features/admin/workshop/workshop-admin-detail/types";
 
 type LingeringItem = { item: AttentionItem; environment: ModEnvironment };

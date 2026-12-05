@@ -9,7 +9,7 @@ import {
   getAccessToken,
   retryAfterRefresh,
 } from "@/services/auth/token-manager";
-import { isUnauthorizedBatch } from "@/lib/trpcBatch";
+import { isUnauthorizedBatch } from "@/lib/trpc-batch";
 
 export type RouterInput = inferRouterInputs<AppRouter>;
 export type RouterOutput = inferRouterOutputs<AppRouter>;

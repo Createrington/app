@@ -4,7 +4,7 @@ import { bluemapUrl } from "@/lib/minecraft";
 import {
   DISCORD_TIMESTAMP_PATTERN_SOURCE,
   formatDiscordTimestamp,
-} from "@/lib/discordTimestamp";
+} from "@/lib/discord-timestamp";
 import type { MessageGroup } from "./types";
 
 const XAERO_WAYPOINT_REGEX =

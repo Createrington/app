@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Sparkles, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { insertAtCursor } from "@/lib/insertAtCursor";
+import { insertAtCursor } from "@/lib/insert-at-cursor";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -23,9 +23,9 @@ import {
 import { useMutationToast } from "@/hooks/use-mutation-toast";
 import { trpc } from "@/lib/trpc";
 import { cn, numberToHex } from "@/lib/utils";
-import { InsertMenu } from "@/features/admin/components/InsertMenu";
-import { CharCount } from "@/features/admin/components/CharCount";
-import { MentionAutocomplete } from "@/features/admin/components/discord/MentionAutocomplete";
+import { InsertMenu } from "@/features/admin/components/insert-menu";
+import { CharCount } from "@/features/admin/components/char-count";
+import { MentionAutocomplete } from "@/features/admin/components/discord/mention-autocomplete";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Textarea } from "@/components/ui/textarea";
 

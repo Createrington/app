@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { trpc, type RouterOutput } from "@/lib/trpc";
 import { ErrorState, LoadingState } from "@/components/query-states";
 import { NotFound } from "@/components/not-found";
-import { WorkshopDisabledState } from "@/features/workshop/components/WorkshopEmptyState";
+import { WorkshopDisabledState } from "@/features/workshop/components/workshop-empty-state";
 
 type WorkshopData = RouterOutput["user"]["workshops"]["get"];
 

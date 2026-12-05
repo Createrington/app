@@ -1,0 +1,471 @@
+import type React from "react";
+import { useState } from "react";
+import { formatDate } from "@createrington/shared/format";
+import { downloadBlob } from "@/lib/download";
+import { formatRelativeDate } from "@/lib/format";
+import { trpc, queryClient } from "@/lib/trpc";
+import { useAuth } from "@/contexts/auth";
+import { MinecraftAvatar } from "@/components/minecraft-avatar";
+import { Sensitive } from "./components/sensitive";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorState } from "@/components/query-states";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { useToastActions } from "@/hooks/use-toast";
+import { useMutationToast } from "@/hooks/use-mutation-toast";
+import {
+  Monitor,
+  Smartphone,
+  Globe,
+  LogOut,
+  Shield,
+  User,
+  Gamepad2,
+  Download,
+  Trash2,
+} from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+
+function osOf(ua: string): string {
+  const ios = ua.match(/(?:iPhone|iPad|CPU) OS ([\d_]+)/);
+  if (ios) return `iOS ${ios[1].replace(/_/g, ".")}`;
+  const android = ua.match(/Android [\d.]+/);
+  if (android) return android[0];
+  return ua.match(/(Windows|Mac OS X|Linux)[\s/]?[\d._]*/)?.[0].trim() ?? "";
+}
+
+function parseUserAgent(ua: string | null): {
+  label: string;
+  icon: typeof Monitor;
+} {
+  if (!ua) return { label: "Unknown device", icon: Globe };
+  const isMobile = /mobile|android|iphone|ipad/i.test(ua);
+  const browser =
+    ua.match(/(Chrome|Firefox|Safari|Edge|Opera)\/[\d.]+/)?.[0] ??
+    "Unknown browser";
+  const os = osOf(ua);
+  return {
+    label: `${browser}${os ? ` — ${os}` : ""}`,
+    icon: isMobile ? Smartphone : Monitor,
+  };
+}
+
+function AccountSection() {
+  const { data, isLoading, isError, refetch } = useQuery(
+    trpc.user.account.me.queryOptions(),
+  );
+
+  if (isError && !data) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Account</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ErrorState
+            compact
+            message="Couldn't load your account."
+            onRetry={() => void refetch()}
+          />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isLoading || !data) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Account</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-4">
+            <Skeleton className="size-12 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-5 w-36" />
+              <Skeleton className="h-4 w-28" />
+            </div>
+            <Skeleton className="ml-auto h-5 w-16 rounded-full" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <Skeleton className="h-14 rounded-lg" />
+            <Skeleton className="h-14 rounded-lg" />
+            <Skeleton className="h-14 rounded-lg" />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Account</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex items-center gap-4">
+          <MinecraftAvatar
+            username={data.minecraftUsername}
+            uuid={data.minecraftUuid}
+            size={48}
+          />
+          <div className="space-y-1">
+            <p className="text-lg font-semibold">{data.minecraftUsername}</p>
+            <p className="text-sm text-muted-foreground">
+              Discord: {data.discordUsername}
+            </p>
+          </div>
+          <Badge
+            variant={data.role === "admin" ? "default" : "secondary"}
+            className="ml-auto capitalize"
+          >
+            {data.role === "admin" && <Shield className="size-3" />}
+            {data.role === "admin" ? "Admin" : "Member"}
+          </Badge>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <InfoItem icon={User} label="Discord ID" value={data.discordId} />
+          <InfoItem
+            icon={Gamepad2}
+            label="Minecraft UUID"
+            value={data.minecraftUuid.slice(0, 8) + "..."}
+            title={data.minecraftUuid}
+          />
+          <InfoItem
+            icon={Globe}
+            label="Member since"
+            value={formatDate(data.createdAt)}
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function InfoItem({
+  icon: Icon,
+  label,
+  value,
+  title,
+}: {
+  icon: typeof User;
+  label: string;
+  value: string;
+  title?: string;
+}) {
+  return (
+    <div className="flex items-center gap-2 rounded-lg border bg-card/50 px-3 py-2.5">
+      <Icon className="size-4 text-muted-foreground shrink-0" />
+      <div className="min-w-0">
+        <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+          {label}
+        </p>
+        <p className="text-sm font-mono truncate" title={title}>
+          {value}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function SessionsSection() {
+  const {
+    data: sessions,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery(trpc.user.account.sessions.queryOptions());
+  const revokeMutation = useMutation(
+    trpc.user.account.revokeSession.mutationOptions({
+      onSuccess: () =>
+        queryClient.invalidateQueries(trpc.user.account.sessions.pathFilter()),
+    }),
+  );
+
+  if (isLoading) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Active Sessions</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {[1, 2].map((i) => (
+            <div
+              key={i}
+              className="flex items-center gap-3 rounded-lg border px-3 py-2.5"
+            >
+              <Skeleton className="size-5 rounded" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-4 w-48" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+              <Skeleton className="h-8 w-16 rounded-md" />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">
+          Active Sessions
+          {sessions && (
+            <span className="ml-2 text-sm font-normal text-muted-foreground">
+              ({sessions.length})
+            </span>
+          )}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {isError && !sessions ? (
+          <ErrorState
+            compact
+            message="Couldn't load your sessions."
+            onRetry={() => void refetch()}
+          />
+        ) : !sessions || sessions.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No active sessions</p>
+        ) : (
+          sessions.map((session) => {
+            const { label, icon: DeviceIcon } = parseUserAgent(
+              session.userAgent,
+            );
+
+            return (
+              <div
+                key={session.id}
+                className="flex items-center gap-3 rounded-lg border px-3 py-2.5"
+              >
+                <DeviceIcon className="size-5 text-muted-foreground shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{label}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {session.ipAddress && (
+                      <span className="mr-3">
+                        IP:{" "}
+                        <Sensitive
+                          value={session.ipAddress}
+                          label="IP address"
+                        />
+                      </span>
+                    )}
+                    Last active: {formatRelativeDate(session.lastUsedAt)}
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-destructive hover:text-destructive shrink-0"
+                  onClick={() => revokeMutation.mutate({ id: session.id })}
+                  disabled={revokeMutation.isPending}
+                >
+                  Revoke
+                </Button>
+              </div>
+            );
+          })
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function DangerZoneRow({
+  title,
+  description,
+  button,
+}: {
+  title: string;
+  description: string;
+  button: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <div>
+        <p className="text-sm font-medium">{title}</p>
+        <p className="text-xs text-muted-foreground">{description}</p>
+      </div>
+      {button}
+    </div>
+  );
+}
+
+function ExportDataButton() {
+  const toast = useToastActions();
+  const { isFetching, refetch } = useQuery(
+    trpc.user.account.exportData.queryOptions(undefined, { enabled: false }),
+  );
+
+  const handleExport = async () => {
+    const result = await refetch();
+    if (result.error) {
+      toast.error(result.error.message || "Failed to export your data");
+      return;
+    }
+    if (result.data) {
+      const blob = new Blob([JSON.stringify(result.data, null, 2)], {
+        type: "application/json",
+      });
+      downloadBlob(
+        blob,
+        `createrington-data-export-${new Date().toISOString().slice(0, 10)}.json`,
+      );
+    }
+  };
+
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      className="shrink-0"
+      onClick={handleExport}
+      loading={isFetching}
+    >
+      <Download className="size-4" />
+      Export
+    </Button>
+  );
+}
+
+function DeleteAccountButton() {
+  const { logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [confirmation, setConfirmation] = useState("");
+
+  const deleteMutation = useMutation(
+    trpc.user.account.deleteAccount.mutationOptions(
+      useMutationToast({
+        error: (err) => err.message || "Failed to delete account",
+        onSuccess: () => logout(),
+      }),
+    ),
+  );
+
+  const isValid = confirmation === "DELETE MY ACCOUNT";
+
+  return (
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        className="shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        onClick={() => setOpen(true)}
+      >
+        <Trash2 className="size-4" />
+        Delete
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={(v) => {
+          setOpen(v);
+          if (!v) setConfirmation("");
+        }}
+        title="Delete your account?"
+        description={
+          <span className="block space-y-2">
+            <span className="block">
+              This will permanently delete all your data including playtime,
+              economy, and moderation records. You will also be removed from the
+              Discord server.
+            </span>
+            <span className="block font-medium text-destructive">
+              This cannot be undone.
+            </span>
+            <span className="block pt-1">
+              Type{" "}
+              <span className="font-mono font-bold">DELETE MY ACCOUNT</span> to
+              confirm:
+            </span>
+          </span>
+        }
+        confirmLabel="Delete"
+        variant="destructive"
+        confirmDisabled={!isValid}
+        onConfirm={() => deleteMutation.mutateAsync({ confirmation })}
+      >
+        <Input
+          value={confirmation}
+          onChange={(e) => setConfirmation(e.target.value)}
+          placeholder="DELETE MY ACCOUNT"
+          className="font-mono"
+        />
+      </ConfirmDialog>
+    </>
+  );
+}
+
+function DangerZone() {
+  const { logoutAll } = useAuth();
+  const [logoutOpen, setLogoutOpen] = useState(false);
+
+  return (
+    <Card className="border-destructive/30">
+      <CardHeader>
+        <CardTitle className="text-base text-destructive">
+          Danger Zone
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <DangerZoneRow
+          title="Export my data"
+          description="Download all personal data we store about you"
+          button={<ExportDataButton />}
+        />
+
+        <DangerZoneRow
+          title="Delete account"
+          description="Permanently delete your account and all associated data"
+          button={<DeleteAccountButton />}
+        />
+
+        <DangerZoneRow
+          title="Log out everywhere"
+          description="Log out of every device, including this one"
+          button={
+            <>
+              <Button
+                variant="destructive"
+                size="sm"
+                className="shrink-0"
+                onClick={() => setLogoutOpen(true)}
+              >
+                <LogOut className="size-4" />
+                Log out
+              </Button>
+              <ConfirmDialog
+                open={logoutOpen}
+                onOpenChange={setLogoutOpen}
+                title="Log out of all sessions?"
+                description="Every device is logged out, including this one."
+                confirmLabel="Log out"
+                variant="destructive"
+                onConfirm={() => logoutAll()}
+              />
+            </>
+          }
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
+export function Settings() {
+  return (
+    <div className="flex flex-1 flex-col px-5 md:px-8 pt-5 pb-16">
+      <div className="max-w-3xl mx-auto w-full space-y-5">
+        <h1 className="text-xl font-bold tracking-tight">Account Settings</h1>
+
+        <AccountSection />
+        <SessionsSection />
+        <DangerZone />
+      </div>
+    </div>
+  );
+}

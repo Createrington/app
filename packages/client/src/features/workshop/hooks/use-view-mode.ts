@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { localStore } from "@/lib/storage";
-import type { ViewMode } from "@/features/workshop/components/ViewToggle";
+import type { ViewMode } from "@/features/workshop/components/view-toggle";
 
 export function useViewMode(storageKey: string) {
   const isMobile = useIsMobile();

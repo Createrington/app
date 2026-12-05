@@ -1,6 +1,6 @@
 import { FolderInput, TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { GuideImage } from "@/features/guides/components/GuideImage";
+import { GuideImage } from "@/features/guides/components/guide-image";
 import type { Guide } from "@/features/guides/types";
 
 export const importModpackGuide: Guide = {

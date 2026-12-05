@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { useEffect, useMemo } from "react";
 import { Users, X } from "lucide-react";
-import { playerAvatarUrl } from "@/lib/playerImages";
+import { playerAvatarUrl } from "@/lib/player-images";
 import { usePlayerData } from "@/contexts/player-data";
 import { useSidebar } from "@/components/ui/sidebar";
 import {

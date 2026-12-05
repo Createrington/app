@@ -1,0 +1,172 @@
+import { useState } from "react";
+import {
+  ChevronDown,
+  Copy,
+  Download,
+  FileUp,
+  RotateCcw,
+  SlidersHorizontal,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useClipboard } from "@/hooks/use-clipboard";
+import { useToastActions } from "@/hooks/use-toast";
+import { downloadBlob } from "@/lib/download";
+import type { Catalog } from "@/features/admin/tools/title-generator/engine/assets";
+import {
+  applyPreset,
+  createLayer,
+  exportPreset,
+  parsePreset,
+} from "@/features/admin/tools/title-generator/engine/settings";
+import type { TitleLayer } from "@/features/admin/tools/title-generator/engine/types";
+import type { LayerUpdate } from "@/features/admin/tools/title-generator/hooks/use-title-project";
+import { OverlayTab } from "./overlay-tab";
+import { PresetImportDialog } from "./preset-import-dialog";
+import { SettingsTab } from "./settings-tab";
+import { StyleTab } from "./style-tab";
+import { TextTab } from "./text-tab";
+import { TextureTab } from "./texture-tab";
+
+const TABS = [
+  { value: "text", label: "Text", Component: TextTab },
+  { value: "texture", label: "Texture", Component: TextureTab },
+  { value: "overlay", label: "Overlay", Component: OverlayTab },
+  { value: "style", label: "Style", Component: StyleTab },
+  { value: "settings", label: "Settings", Component: SettingsTab },
+] as const;
+
+function presetFileName(layer: TitleLayer) {
+  const name = layer.text
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_");
+  return `${name || "minecraft_title"}_preset.json`;
+}
+
+export function LayerEditor({
+  layer,
+  catalog,
+  onChange,
+}: {
+  layer: TitleLayer;
+  catalog: Catalog;
+  onChange: (update: LayerUpdate) => void;
+}) {
+  const toast = useToastActions();
+  const { copy } = useClipboard({ success: "Preset copied to clipboard" });
+  const [tab, setTab] = useState<string>("text");
+  const [importOpen, setImportOpen] = useState(false);
+
+  const presetJson = () => {
+    try {
+      return JSON.stringify(exportPreset(layer));
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Unable to export preset",
+      );
+      return null;
+    }
+  };
+
+  const copyPreset = () => {
+    const json = presetJson();
+    if (json) void copy(json);
+  };
+
+  const downloadPreset = () => {
+    const json = presetJson();
+    if (!json) return;
+    downloadBlob(
+      new Blob([json], { type: "application/json" }),
+      presetFileName(layer),
+    );
+  };
+
+  const importPreset = async (json: string) => {
+    const next = await applyPreset(layer, parsePreset(json), catalog);
+    onChange(() => next);
+    toast.success("Preset imported");
+  };
+
+  const resetLayer = () => {
+    onChange(() => createLayer({ id: layer.id, text: layer.text }));
+  };
+
+  return (
+    <Card className="gap-2">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+        <CardTitle className="flex min-w-0 items-center gap-2 text-base">
+          <SlidersHorizontal className="size-4 shrink-0 text-muted-foreground" />
+          <span className="truncate">
+            {layer.text.trim() || "Untitled text"}
+          </span>
+        </CardTitle>
+        <div className="flex gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm">
+                Presets
+                <ChevronDown className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={copyPreset}>
+                <Copy className="size-4" />
+                Copy
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={downloadPreset}>
+                <Download className="size-4" />
+                Download
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setImportOpen(true)}>
+                <FileUp className="size-4" />
+                Import...
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button variant="outline" size="sm" onClick={resetLayer}>
+            <RotateCcw className="size-4" />
+            Reset
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <Tabs value={tab} onValueChange={setTab} className="gap-4">
+          <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <TabsList>
+              {TABS.map((entry) => (
+                <TabsTrigger
+                  key={entry.value}
+                  value={entry.value}
+                  className="cursor-pointer text-foreground/80"
+                >
+                  {entry.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+          {TABS.map(({ value, Component }) => (
+            <TabsContent key={value} value={value} tabIndex={-1}>
+              <Component layer={layer} catalog={catalog} onChange={onChange} />
+            </TabsContent>
+          ))}
+        </Tabs>
+      </CardContent>
+      <PresetImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        onImport={importPreset}
+      />
+    </Card>
+  );
+}
