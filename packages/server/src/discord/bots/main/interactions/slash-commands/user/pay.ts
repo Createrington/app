@@ -1,10 +1,14 @@
 import { Q, balanceRepo } from "@/db";
 import { EmbedPresets } from "@/discord/embeds";
-import { replyError } from "@/discord/utils/interaction-reply";
+import {
+  replyError,
+  replyNotRegistered,
+} from "@/discord/utils/interaction-reply";
 import { CooldownType } from "@/discord/utils/cooldown";
 import { formatMoney } from "@createrington/shared/format";
 import {
   type ChatInputCommandInteraction,
+  escapeMarkdown,
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
@@ -81,11 +85,7 @@ async function execute(interaction: ChatInputCommandInteraction) {
   const recipientPlayer = await Q.player.find({ discordId: recipient.id });
 
   if (!recipientPlayer) {
-    await replyError(
-      interaction,
-      "Recipient Not Registered",
-      `${recipient.tag} is not registered in the system.`,
-    );
+    await replyNotRegistered(interaction, recipient);
     return;
   }
 
@@ -113,7 +113,7 @@ async function execute(interaction: ChatInputCommandInteraction) {
 
   const embed = EmbedPresets.success(
     "Transfer Complete",
-    `You sent **${formatMoney(amount)}** to ${recipient.tag}`,
+    `You sent **${formatMoney(amount)}** to ${escapeMarkdown(recipientPlayer.minecraftUsername)}`,
   ).field("Your New Balance", formatMoney(result.senderBalance), true);
 
   if (note) {
