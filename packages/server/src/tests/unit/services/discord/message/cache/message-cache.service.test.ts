@@ -1,6 +1,11 @@
 import { EventEmitter } from "node:events";
 import { describe, it, expect, vi } from "vitest";
-import { ChannelType, type Client } from "discord.js";
+import {
+  ChannelType,
+  type Client,
+  MessageFlags,
+  MessageFlagsBitField,
+} from "discord.js";
 import {
   MessageSource,
   type CachedMessage,
@@ -48,12 +53,13 @@ function fakeMessage(
   guild: FakeGuild,
   id: string,
   author: FakeAuthor,
-  extra: { webhookId?: string; content?: string } = {},
+  extra: { webhookId?: string; content?: string; flags?: MessageFlags } = {},
 ) {
   return {
     id,
     channelId: CHANNEL_ID,
     webhookId: extra.webhookId ?? null,
+    flags: new MessageFlagsBitField(extra.flags),
     author: {
       bot: false,
       tag: author.username,
@@ -273,5 +279,59 @@ describe("MessageCacheService web messages", () => {
     const [cached] = service.getMessages(SERVER_ID);
     expect(cached.content).toBe("Restarting soon");
     expect(cached.webData).toBeUndefined();
+  });
+});
+
+describe("MessageCacheService ephemeral replies", () => {
+  const BOT = {
+    id: "bot",
+    username: "Createrington",
+    displayName: "Createrington",
+    bot: true,
+  };
+
+  it("keeps a private reply to a command out of the cache and the broadcast", async () => {
+    const guild = fakeGuild();
+    const { bot, service } = await startService(guild);
+    const created = vi.fn();
+    service.on("messageCreate", created);
+
+    bot.emit(
+      "messageCreate",
+      fakeMessage(guild, "m1", BOT, {
+        content: "",
+        flags: MessageFlags.Ephemeral,
+      }),
+    );
+
+    expect(service.getMessages(SERVER_ID)).toEqual([]);
+    expect(created).not.toHaveBeenCalled();
+  });
+
+  it("ignores the later edit of a private reply", async () => {
+    const guild = fakeGuild();
+    const { bot, service } = await startService(guild);
+    const updated = vi.fn();
+    service.on("messageUpdate", updated);
+    const reply = (content: string) =>
+      fakeMessage(guild, "m1", BOT, { content, flags: MessageFlags.Ephemeral });
+
+    bot.emit("messageCreate", reply(""));
+    bot.emit("messageUpdate", reply(""), reply("Your vote link is ready"));
+
+    expect(service.getMessages(SERVER_ID)).toEqual([]);
+    expect(updated).not.toHaveBeenCalled();
+  });
+
+  it("still caches a public bot message in the same channel", async () => {
+    const guild = fakeGuild();
+    const { bot, service } = await startService(guild);
+
+    bot.emit(
+      "messageCreate",
+      fakeMessage(guild, "m1", BOT, { content: "Restarting soon" }),
+    );
+
+    expect(service.getMessages(SERVER_ID)).toHaveLength(1);
   });
 });

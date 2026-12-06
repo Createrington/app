@@ -11,7 +11,13 @@ import type {
   WebMessageData,
 } from "./types";
 import { MessageSource } from "./types";
-import type { Client, Embed, Message, PartialMessage } from "discord.js";
+import {
+  type Client,
+  type Embed,
+  type Message,
+  MessageFlags,
+  type PartialMessage,
+} from "discord.js";
 import {
   type GuildTextChannel,
   isGuildTextChannel,
@@ -44,7 +50,8 @@ export interface MessageCacheEvents {
  * the cache live via messageCreate/Update/Delete listeners on the supplied
  * Discord client. Each cached entry is classified by source (System, Discord,
  * Minecraft, Web) using the bot identity and embed shape, and mentions are
- * resolved against player/role/channel maps loaded once at init. Emits typed
+ * resolved against player/role/channel maps loaded once at init. Ephemeral
+ * messages (private replies to an interaction) are never cached. Emits typed
  * events (messageCreate/Update/Delete, cacheReady, serverStarted/Closed) for
  * downstream WebSocket fanout. The per-server buffer is bounded by
  * `maxMessages` (default 100) and trims oldest-first on overflow.
@@ -204,6 +211,10 @@ export class MessageCacheService extends typedEmitter<MessageCacheEvents>() {
   private handleMessageCreate(message: Message): void {
     const serverId = this.getServerIdForChannel(message.channelId);
     if (serverId === null) {
+      return;
+    }
+
+    if (message.flags.has(MessageFlags.Ephemeral)) {
       return;
     }
 

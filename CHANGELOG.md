@@ -1,3 +1,9 @@
+## v1.85.1 (2026-12-06)
+
+### @createrington/server (1.85.0 → 1.85.1)
+- [fix] Fix private bot replies to slash commands showing up in the website's server chat
+- [fix] Fix `/pay` naming the recipient by their Discord tag instead of their Minecraft username in the transfer confirmation
+
 ## v1.85.0 (2026-12-05)
 
 ### @createrington/server (1.84.3 → 1.85.0)
