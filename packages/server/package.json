@@ -44,6 +44,7 @@
     "util:render-og-gallery": "tsx src/scripts/render/render-og-gallery.ts",
     "util:render-og-team": "tsx src/scripts/render/render-og-team.ts",
     "util:render-readme-banner": "tsx src/scripts/render/render-readme-banner.ts",
+    "util:render-social-preview": "tsx src/scripts/render/render-social-preview.ts",
     "util:render-installer-assets": "tsx src/scripts/render/render-installer-assets.ts",
     "lint": "eslint .",
     "test": "vitest",
