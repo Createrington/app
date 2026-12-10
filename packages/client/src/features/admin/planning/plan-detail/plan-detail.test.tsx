@@ -93,7 +93,9 @@ describe("PlanDetail", () => {
     expect(screen.getByText(/Added by/).textContent).toMatch(
       /Added by Alex .*, last edited by Steve/,
     );
-    expect(screen.getAllByText("too high")).not.toHaveLength(0);
+    expect(screen.getAllByRole("strong").map((el) => el.textContent)).toContain(
+      "too high",
+    );
     expect(
       screen
         .getByRole("link", { name: "Captured from Discord" })
