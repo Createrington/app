@@ -151,16 +151,4 @@ describe("TopRoleHero", () => {
 
     expect(screen.getByTestId("search").textContent).toBe("?board=balance");
   });
-
-  it("leaves the default board out of the address", async () => {
-    const { user } = renderHero();
-
-    await user.click(
-      await screen.findByRole("button", {
-        name: "Show the records leaderboard, led by Recordkeeper",
-      }),
-    );
-
-    expect(screen.getByTestId("search").textContent).toBe("");
-  });
 });

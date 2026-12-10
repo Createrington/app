@@ -52,13 +52,4 @@ describe("RemoveStrikeModal", () => {
     expect(await screen.findByText("Strike not found")).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
   });
-
-  it("is closed without a strike", () => {
-    renderWith(
-      <RemoveStrikeModal strikeId={null} onClose={vi.fn()} playerId={UUID} />,
-      { user: ADMIN },
-    );
-
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
 });

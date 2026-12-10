@@ -1,23 +1,19 @@
 <div align="center">
 
-<img src="packages/client/public/assets/logo/logo.png" alt="Createrington" width="180">
+<img src="screenshots/readme/banner.png" alt="Createrington" width="100%">
 
-<h1>Createrington</h1>
+[![Website](https://img.shields.io/badge/Website-createrington.com-ffb900?style=for-the-badge&labelColor=17171d)](https://createrington.com)
+[![Discord](https://img.shields.io/badge/Discord-Join-ffb900?style=for-the-badge&labelColor=17171d&logo=discord&logoColor=white)](https://discord.gg/mtF6MDHj4Z)
+[![Modpack](https://img.shields.io/badge/Modpack-Rails_'n_Sails-ffb900?style=for-the-badge&labelColor=17171d&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/modpacks/createrington-rails-n-sails)
+![License](https://img.shields.io/badge/License-Proprietary-ffb900?style=for-the-badge&labelColor=17171d)
+
+![Node.js](https://img.shields.io/badge/Node.js-26-ffb900?style=for-the-badge&labelColor=17171d&logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-ffb900?style=for-the-badge&labelColor=17171d&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-19-ffb900?style=for-the-badge&labelColor=17171d&logo=react&logoColor=white)
+![tRPC](https://img.shields.io/badge/tRPC-11-ffb900?style=for-the-badge&labelColor=17171d&logo=trpc&logoColor=white)
+![NeoForge](https://img.shields.io/badge/NeoForge-1.21.1-ffb900?style=for-the-badge&labelColor=17171d)
 
 One portal for a modded Minecraft server, its Discord guild, and its players. A single TypeScript monorepo ties the game servers, the Discord bot, and the web app together, so a player registers once and their playtime, balance, roles, and chat follow them everywhere.
-
-### [**Visit createrington.com**](https://createrington.com)
-
-[![Website](https://img.shields.io/badge/Website-createrington.com-F5A524.svg)](https://createrington.com)
-[![Modpack](https://img.shields.io/badge/Modpack-Rails_'n_Sails-F16436.svg)](https://www.curseforge.com/minecraft/modpacks/createrington-rails-n-sails)
-![License](https://img.shields.io/badge/License-Proprietary-lightgrey.svg)
-![Node.js](https://img.shields.io/badge/Node.js-22+-5FA04E.svg)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6.svg)
-![React](https://img.shields.io/badge/React-19-61DAFB.svg)
-![tRPC](https://img.shields.io/badge/tRPC-11-2596BE.svg)
-![Minecraft](https://img.shields.io/badge/NeoForge-1.21.1-DF7F3E.svg)
-
-<img src="screenshots/readme/home.png" alt="Createrington home page" width="100%">
 
 </div>
 
@@ -44,6 +40,16 @@ One portal for a modded Minecraft server, its Discord guild, and its players. A 
 ## The portal
 
 <table>
+<tr>
+<td width="50%" valign="middle">
+<h3>The front door</h3>
+The home page pitches the current season with a live server status, then walks through the features, the curated mod list, the in-game economy, and the live player counts, ending with a way to apply.
+</td>
+<td width="50%">
+<img src="screenshots/readme/home.png" alt="Createrington home page" width="100%">
+</td>
+</tr>
+
 <tr>
 <td width="50%">
 <img src="screenshots/readme/apply.png" alt="Apply to Join page" width="100%">
@@ -320,7 +326,7 @@ import type { AppRouter } from "@createrington/server/trpc";
 
 | Layer     | Technology                                                |
 | --------- | --------------------------------------------------------- |
-| Runtime   | Node.js 22, pnpm workspaces, TypeScript 5                 |
+| Runtime   | Node.js 26, pnpm workspaces, TypeScript 5                 |
 | Backend   | Express 5, tRPC v11                                       |
 | Frontend  | React 19, Vite 7, Tailwind CSS v4, Shadcn/ui, Radix UI    |
 | Database  | PostgreSQL 15, Drizzle ORM                                |
@@ -340,7 +346,7 @@ import type { AppRouter } from "@createrington/server/trpc";
 
 ## Quick start
 
-Requires Node.js 22+, pnpm, Docker, and access to the Createrington project in
+Requires Node.js 26, pnpm, Docker, and access to the Createrington project in
 Infisical (`secrets.matejhoz.com`).
 
 ```bash

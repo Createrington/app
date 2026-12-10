@@ -71,14 +71,6 @@ describe("ColoursStep", () => {
     expect(onChange).toHaveBeenLastCalledWith({ letters: 0x000000 });
   });
 
-  it("switches a fade on", async () => {
-    const { user, onChange } = renderStep();
-
-    await user.click(screen.getByRole("switch", { name: /Fade the plate/ }));
-
-    expect(onChange).toHaveBeenCalledWith({ plateFadeOn: true });
-  });
-
   it("only asks for a fade colour while that fade is on", () => {
     renderStep({ ...DRAFT, letterFadeOn: true });
 

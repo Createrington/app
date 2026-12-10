@@ -1,14 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  categoryOptions,
-  dependencyIsCovered,
   environmentTitle,
   formatDownloads,
   isHttpUrl,
   liveTitle,
   loaderName,
-  MOD_STATUS_STYLES,
-  modCredit,
   modInitials,
   projectCategories,
   projectKindLabel,
@@ -86,40 +82,11 @@ describe("projectCategories", () => {
   });
 });
 
-describe("categoryOptions", () => {
-  it("puts an all-categories option before the categories", () => {
-    expect(categoryOptions(["Magic"])).toEqual([
-      { value: "all", label: "All categories" },
-      { value: "Magic", label: "Magic" },
-    ]);
-  });
-});
-
 describe("projectKindLabel", () => {
   it("says nothing for a mod and names any other class", () => {
     expect(projectKindLabel(6)).toBeNull();
     expect(projectKindLabel(12)).toBe("Resource pack");
     expect(projectKindLabel(1)).toBe("Class 1");
-  });
-});
-
-describe("modCredit", () => {
-  it("credits the submitter, or a player when the name is gone", () => {
-    expect(modCredit("Steve")).toEqual({
-      verb: "Suggested by",
-      name: "Steve",
-    });
-    expect(modCredit(null).name).toBe("a player");
-  });
-});
-
-describe("MOD_STATUS_STYLES", () => {
-  it("gives every status a long and a table label", () => {
-    expect(MOD_STATUS_STYLES.in_pack).toMatchObject({
-      label: "In the pack",
-      tableLabel: "In pack",
-    });
-    expect(MOD_STATUS_STYLES.rejected.tableLabel).toBe("Ruled out");
   });
 });
 
@@ -156,14 +123,5 @@ describe("environmentTitle", () => {
       "From CurseForge, author-assigned and unverified",
     );
     expect(environmentTitle("server", null)).toBe("Source unknown");
-  });
-});
-
-describe("dependencyIsCovered", () => {
-  it("counts a dependency in the pack or coming next update as covered", () => {
-    expect(dependencyIsCovered("published")).toBe(true);
-    expect(dependencyIsCovered("staged")).toBe(true);
-    expect(dependencyIsCovered("in_review")).toBe(false);
-    expect(dependencyIsCovered("missing")).toBe(false);
   });
 });

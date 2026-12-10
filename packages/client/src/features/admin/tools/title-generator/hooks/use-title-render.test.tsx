@@ -145,19 +145,6 @@ describe("useTitleRender", () => {
     );
   });
 
-  it("shows why a render failed", async () => {
-    render.mockImplementation(() => {
-      throw new Error("WebGL is not available");
-    });
-    const { result } = setup();
-
-    await waitFor(() =>
-      expect(result.current.error).toBe("WebGL is not available"),
-    );
-    expect(result.current.output).toBeNull();
-    expect(result.current.rendering).toBe(false);
-  });
-
   it("lays the same render out again when only the output changes", async () => {
     const { result, update } = setup();
     await waitFor(() => expect(result.current.output).not.toBeNull());

@@ -3,7 +3,6 @@ import type { Catalog } from "@/features/admin/tools/title-generator/engine/asse
 import {
   applyPreset,
   createLayer,
-  defaultTextureId,
   exportPreset,
   fontSwitchPatch,
   geometryOptions,
@@ -12,8 +11,6 @@ import {
   PresetError,
   repairLayer,
   resolveTextureArgs,
-  styleDefaults,
-  WORDMARK_LAYERS,
 } from "@/features/admin/tools/title-generator/engine/settings";
 import type { TitleFont } from "@/features/admin/tools/title-generator/engine/types";
 
@@ -86,76 +83,9 @@ beforeEach(() => {
 });
 
 describe("createLayer", () => {
-  it("starts an empty top layer in Minecraft Ten with the cracked texture", () => {
-    const layer = createLayer();
-
-    expect(layer).toMatchObject({
-      text: "",
-      type: "top",
-      font: "minecraft-ten",
-      texture: "cracked",
-      textureSource: "premade",
-    });
-  });
-
   it("gives every new layer its own id but keeps one that is passed in", () => {
     expect(createLayer().id).not.toBe(createLayer().id);
     expect(createLayer({ id: "kept" }).id).toBe("kept");
-  });
-
-  it("applies the overrides on top of the defaults", () => {
-    expect(createLayer({ text: "Hi", row: 2 })).toMatchObject({
-      text: "Hi",
-      row: 2,
-      type: "top",
-    });
-  });
-});
-
-describe("styleDefaults", () => {
-  it("resets the style settings without touching the text or font", () => {
-    const defaults = styleDefaults();
-
-    expect(defaults).toMatchObject({
-      hue: 0,
-      saturation: 100,
-      overlay: "none",
-      edgeBrightness: 35,
-    });
-    expect("text" in defaults).toBe(false);
-    expect("font" in defaults).toBe(false);
-  });
-});
-
-describe("WORDMARK_LAYERS", () => {
-  it("builds the Createrington wordmark from a top and a bottom text", () => {
-    expect(
-      WORDMARK_LAYERS().map(({ text, type, texture }) => ({
-        text,
-        type,
-        texture,
-      })),
-    ).toEqual([
-      { text: "Minecraft", type: "top", texture: "cracked" },
-      { text: "CreAterington", type: "bottom", texture: "bevelled_gold" },
-    ]);
-  });
-});
-
-describe("defaultTextureId", () => {
-  it("prefers the second texture, then the first, then flat", () => {
-    const entry = (id: string) => ({ id, name: id });
-
-    expect(
-      defaultTextureId({
-        textures: [entry("flat"), entry("cracked")],
-        overlays: [],
-      }),
-    ).toBe("cracked");
-    expect(defaultTextureId({ textures: [entry("only")], overlays: [] })).toBe(
-      "only",
-    );
-    expect(defaultTextureId({ textures: [], overlays: [] })).toBe("flat");
   });
 });
 

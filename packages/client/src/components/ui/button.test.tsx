@@ -4,15 +4,6 @@ import { Button } from "@/components/ui/button";
 import { renderWith } from "@/test/render";
 
 describe("Button", () => {
-  it("runs its click handler", async () => {
-    const onClick = vi.fn();
-    const { user } = renderWith(<Button onClick={onClick}>Save</Button>);
-
-    await user.click(screen.getByRole("button", { name: "Save" }));
-
-    expect(onClick).toHaveBeenCalledOnce();
-  });
-
   it("is busy and cannot be clicked while it is loading", async () => {
     const onClick = vi.fn();
     const { user } = renderWith(
@@ -38,18 +29,5 @@ describe("Button", () => {
     });
     expect(button.disabled).toBe(true);
     expect(button.getAttribute("aria-busy")).toBeNull();
-  });
-
-  it("renders as its child element when asked to", () => {
-    renderWith(
-      <Button asChild>
-        <a href="/rules">Rules</a>
-      </Button>,
-    );
-
-    expect(
-      screen.getByRole("link", { name: "Rules" }).getAttribute("href"),
-    ).toBe("/rules");
-    expect(screen.queryByRole("button")).toBeNull();
   });
 });

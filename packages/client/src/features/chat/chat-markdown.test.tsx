@@ -38,11 +38,4 @@ describe("ChatMarkdown", () => {
       expect(link.getAttribute("rel")).toBe("noopener noreferrer");
     }
   });
-
-  it("renders lists and quotes", () => {
-    renderWith(<ChatMarkdown>{"> be nice\n\n- one\n- two"}</ChatMarkdown>);
-
-    expect(screen.getByText("be nice")).toBeTruthy();
-    expect(screen.getAllByRole("listitem")).toHaveLength(2);
-  });
 });

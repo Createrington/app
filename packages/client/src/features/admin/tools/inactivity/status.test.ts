@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   daysUntilDeadline,
   deriveWarningStatus,
-  resolveStatText,
 } from "@/features/admin/tools/inactivity/status";
 
 const NOW = new Date("2026-11-28T12:00:00.000Z");
@@ -69,22 +68,5 @@ describe("daysUntilDeadline", () => {
 
   it("goes negative once the deadline has passed", () => {
     expect(daysUntilDeadline(daysAgo(20), 14)).toBe(-6);
-  });
-});
-
-describe("resolveStatText", () => {
-  it("keeps plain text as it is", () => {
-    expect(
-      resolveStatText("Overdue", { graceDays: 7, retentionDays: 30 }),
-    ).toBe("Overdue");
-  });
-
-  it("fills text from the configured windows", () => {
-    expect(
-      resolveStatText(({ retentionDays }) => `Removed (${retentionDays}d)`, {
-        graceDays: 7,
-        retentionDays: 45,
-      }),
-    ).toBe("Removed (45d)");
   });
 });

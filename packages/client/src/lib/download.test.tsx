@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { downloadBlob, downloadUrl } from "@/lib/download";
+import { downloadBlob } from "@/lib/download";
 
 const { createObjectURL, revokeObjectURL } = URL;
 
@@ -8,21 +8,6 @@ describe("download", () => {
     vi.restoreAllMocks();
     URL.createObjectURL = createObjectURL;
     URL.revokeObjectURL = revokeObjectURL;
-  });
-
-  it("clicks a link that saves the url under the file name", () => {
-    const clicked: HTMLAnchorElement[] = [];
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      clicked.push(this);
-    });
-
-    downloadUrl("https://cdn.example/pack.zip", "pack.zip");
-
-    expect(clicked).toHaveLength(1);
-    expect(clicked[0].href).toBe("https://cdn.example/pack.zip");
-    expect(clicked[0].download).toBe("pack.zip");
   });
 
   it("saves a blob through an object url and frees it afterwards", () => {

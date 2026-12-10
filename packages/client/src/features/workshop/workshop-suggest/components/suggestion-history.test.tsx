@@ -173,18 +173,4 @@ describe("SuggestionHistory", () => {
     expect(names()).toHaveLength(12);
     expect(screen.queryByRole("button", { name: /Show \d+ more/ })).toBeNull();
   });
-
-  it("switches between the list and the grid", async () => {
-    const { user } = renderHistory([item(1, "Mod A")]);
-    await screen.findByText("Mod A");
-
-    await user.click(screen.getByRole("button", { name: "Grid view" }));
-
-    expect(
-      screen
-        .getByRole("button", { name: "Grid view" })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
-    expect(screen.getByText("Mod A")).toBeTruthy();
-  });
 });

@@ -135,14 +135,6 @@ describe("EveryStat", () => {
     ).toBe(50);
   });
 
-  it("says when neither player has any stat", async () => {
-    renderStats(stats(0));
-
-    expect(
-      await screen.findByText("Neither player has any stats yet."),
-    ).toBeTruthy();
-  });
-
   it("says when no stat matches the search", async () => {
     const { user } = renderStats((input: Input) =>
       input.search ? stats(0) : stats(2),

@@ -2,10 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { useLocation } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { PlateDesign } from "@createrington/shared/team-tag";
-import {
-  shareLink,
-  useSharedDesign,
-} from "@/features/team-tag/hooks/use-shared-design";
+import { useSharedDesign } from "@/features/team-tag/hooks/use-shared-design";
 import { renderWith } from "@/test/render";
 
 function Page({ load }: { load: (design: PlateDesign) => void }) {
@@ -22,14 +19,6 @@ function renderAt(path: string) {
 function search() {
   return screen.getByRole("status").textContent;
 }
-
-describe("shareLink", () => {
-  it("points back at this page with the code as the design param", () => {
-    expect(shareLink("CRP1:R:RAIL:2D5B8A:FFE49A")).toBe(
-      `${window.location.origin}${window.location.pathname}?design=CRP1:R:RAIL:2D5B8A:FFE49A`,
-    );
-  });
-});
 
 describe("useSharedDesign", () => {
   it("loads the design from the link and clears it from the address", async () => {

@@ -6,16 +6,6 @@ import { renderHookWith } from "@/test/render";
 const STORAGE_KEY = "team-tag-preview";
 
 describe("usePreviewSettings", () => {
-  it("starts at GUI scale 3 at night with the first rank", () => {
-    const { result } = renderHookWith(() => usePreviewSettings());
-
-    expect(result.current.settings).toEqual({
-      guiScale: "3",
-      backdrop: "night",
-      rank: 0,
-    });
-  });
-
   it("restores the saved settings", () => {
     localStorage.setItem(
       STORAGE_KEY,

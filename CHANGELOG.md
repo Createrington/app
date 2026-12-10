@@ -1,3 +1,15 @@
+## v1.85.2 (2026-12-10)
+
+### @createrington/server (1.85.1 → 1.85.2)
+- [chore] Add `util:render-readme-banner` and `util:render-social-preview` scripts that render the README team banner and the repository social preview image
+
+### @createrington/client (0.2.108 → 0.2.109)
+- [chore] Remove low-value client unit tests, no behavior change
+
+### Root
+- [chore] Add a team banner to the README and a social preview image for the repository
+- [chore] Ignore two more `tar` advisories in `pnpm audit` that only reach the Infisical CLI installer
+
 ## v1.85.1 (2026-12-06)
 
 ### @createrington/server (1.85.0 → 1.85.1)

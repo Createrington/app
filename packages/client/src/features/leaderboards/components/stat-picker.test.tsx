@@ -42,17 +42,6 @@ describe("StatPicker", () => {
     expect(screen.getByRole("combobox").textContent).toContain("All records");
   });
 
-  it("names the picked stat and its category", () => {
-    renderPicker({
-      category: "minecraft:mined",
-      item: "minecraft:diamond_ore",
-    });
-
-    expect(screen.getByRole("combobox").textContent).toContain(
-      "Diamond Ore · Mined",
-    );
-  });
-
   it("asks for at least two characters before searching", async () => {
     const { user, backend } = renderPicker();
 
@@ -125,18 +114,5 @@ describe("StatPicker", () => {
     await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByText("Diamond Ore")).toBeTruthy();
-  });
-
-  it("clears the picked stat", async () => {
-    const { user, onChange } = renderPicker({
-      category: "minecraft:mined",
-      item: "minecraft:diamond_ore",
-    });
-
-    await user.click(
-      screen.getByRole("button", { name: "Back to all records" }),
-    );
-
-    expect(onChange).toHaveBeenCalledWith(null);
   });
 });

@@ -103,7 +103,7 @@ describe("PackSearchResults", () => {
       "_blank",
       "noopener,noreferrer",
     );
-    expect(screen.getByText("Offline").closest('[role="button"]')).toBeNull();
+    expect(screen.queryByRole("button", { name: /Offline/ })).toBeNull();
     open.mockRestore();
   });
 

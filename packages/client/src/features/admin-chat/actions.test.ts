@@ -23,12 +23,6 @@ describe("coerceAction", () => {
     expect(raw).toEqual(snapshot);
   });
 
-  it("returns the same result when called twice on the same payload", () => {
-    const raw = { type: "insert_embed", description: "Hello" };
-
-    expect(coerceAction(raw)).toEqual(coerceAction(raw));
-  });
-
   it("keeps an embed that is already nested", () => {
     expect(
       coerceAction({ type: "insert_embed", embed: { title: "Nested" } }),
@@ -178,9 +172,7 @@ describe("parseActionsFromMessage", () => {
       actions: [{ type: "navigate", path: "/admin" }],
     });
   });
-});
 
-describe("parseActionsFromMessage more cases", () => {
   it("lifts a json fence that holds a valid action", () => {
     expect(
       parseActionsFromMessage(

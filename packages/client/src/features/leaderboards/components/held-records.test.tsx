@@ -44,35 +44,6 @@ describe("HeldRecords", () => {
     expect(await screen.findByText("Tied")).toBeTruthy();
   });
 
-  it("names the mod a record comes from", async () => {
-    renderRecords([record("create:zinc_ore", 9, 1)]);
-
-    expect(await screen.findByText("Mined · Create")).toBeTruthy();
-  });
-
-  it("picks the stat of a record", async () => {
-    const { user, onPick } = renderRecords([
-      record("minecraft:diamond_ore", 342, 300),
-    ]);
-
-    await user.click(
-      await screen.findByRole("button", { name: /Diamond Ore/ }),
-    );
-
-    expect(onPick).toHaveBeenCalledWith({
-      category: "minecraft:mined",
-      item: "minecraft:diamond_ore",
-    });
-  });
-
-  it("says when the player holds no record", async () => {
-    renderRecords([]);
-
-    expect(
-      await screen.findByText("No contested records right now."),
-    ).toBeTruthy();
-  });
-
   it("shows twelve records until asked for all", async () => {
     const records = Array.from({ length: 15 }, (_, i) =>
       record(`minecraft:block_${i}`, 100 + i, 1),

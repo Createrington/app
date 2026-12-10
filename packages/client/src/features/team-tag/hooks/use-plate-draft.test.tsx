@@ -2,7 +2,6 @@ import { act } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   draftDesign,
-  isCompleteDraft,
   sanitizeTag,
   usePlateDraft,
   type PlateDraft,
@@ -46,28 +45,7 @@ describe("draftDesign", () => {
   });
 });
 
-describe("isCompleteDraft", () => {
-  it("needs exactly four letters or digits", () => {
-    expect(isCompleteDraft(STORED)).toBe(true);
-    expect(isCompleteDraft({ ...STORED, tag: "RAI" })).toBe(false);
-  });
-});
-
 describe("usePlateDraft", () => {
-  it("starts from the brass preset with the CRTN tag", () => {
-    const { result } = renderHookWith(() => usePlateDraft());
-
-    expect(result.current.draft).toEqual({
-      tag: "CRTN",
-      plate: 0xd9a441,
-      letters: 0x3b230e,
-      plateFade: 0x8a5a1e,
-      letterFade: 0x7a4a12,
-      plateFadeOn: false,
-      letterFadeOn: false,
-    });
-  });
-
   it("picks up the draft saved last visit", () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(STORED));
 

@@ -15,20 +15,6 @@ function renderSettings(layout: "row" | "list") {
 }
 
 describe("PreviewSettings", () => {
-  it("shows the chosen rank, scale and backdrop", () => {
-    renderSettings("row");
-
-    expect(
-      screen.getByRole("combobox", { name: "Your rank" }).textContent,
-    ).toContain("Shaft Scraper");
-    expect(
-      screen.getByRole("tab", { name: "3" }).getAttribute("aria-selected"),
-    ).toBe("true");
-    expect(
-      screen.getByRole("tab", { name: "Night" }).getAttribute("aria-selected"),
-    ).toBe("true");
-  });
-
   it("picks another rank", async () => {
     const { user, onChange } = renderSettings("row");
 

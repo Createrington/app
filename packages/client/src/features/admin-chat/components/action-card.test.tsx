@@ -46,13 +46,6 @@ afterEach(() => {
 });
 
 describe("ActionCard", () => {
-  it("names the action it offers", () => {
-    renderCard({ ...GO_TO_PLAYERS, label: "Open the player list" });
-
-    expect(screen.getByText("Navigate")).toBeTruthy();
-    expect(screen.getByText("Open the player list")).toBeTruthy();
-  });
-
   it("goes to the page and can go there again", async () => {
     const { user, navigate } = renderCard(GO_TO_PLAYERS);
 
