@@ -41,6 +41,7 @@ import { validate } from "@/app/middleware/validation.middleware";
 import { ServerStatusQuerySchema } from "@/app/features/servers/servers.schemas";
 import {
   ServersController,
+  type ServerStatusBadge,
   type ServerStatusResponse,
 } from "@/app/features/servers/servers.controller";
 import { ServerState } from "@/services/playtime/types";
@@ -55,6 +56,14 @@ import {
 function getStatus(req: Request, res: Response): Promise<void> {
   return runHandlers(
     [validate({ query: ServerStatusQuerySchema }), ServersController.getStatus],
+    req,
+    res,
+  );
+}
+
+function getBadge(req: Request, res: Response): Promise<void> {
+  return runHandlers(
+    [validate({ query: ServerStatusQuerySchema }), ServersController.getBadge],
     req,
     res,
   );
@@ -248,5 +257,79 @@ describe("ServersController.getStatus", () => {
       getStatus(makeReq({ server: "nope" }), fakeRes()),
     ).rejects.toBeInstanceOf(NotFoundError);
     expect(getServiceMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("ServersController.getBadge", () => {
+  async function badgeFor(query: Record<string, unknown> = {}) {
+    const res = fakeRes();
+    await getBadge(makeReq(query), res);
+    return res.json.mock.calls[0][0] as ServerStatusBadge;
+  }
+
+  it("shows a green online badge in the shields.io endpoint shape", async () => {
+    mockManager({ 1: makePlaytimeService(3), 2: makePlaytimeService(0) });
+
+    expect(await badgeFor()).toEqual({
+      schemaVersion: 1,
+      label: "Server",
+      message: "online",
+      color: "brightgreen",
+    });
+  });
+
+  it("shows maintenance in amber while a server is in maintenance", async () => {
+    mockManager({ 1: makePlaytimeService(1) });
+    isInMaintenanceMock.mockImplementation((id: number) => id === 1);
+
+    expect(await badgeFor({ server: "rails" })).toMatchObject({
+      message: "maintenance",
+      color: "ffb900",
+    });
+  });
+
+  it("shows a red offline badge when the server is down", async () => {
+    mockManager({ 1: makePlaytimeService(0, ServerState.OFFLINE) });
+
+    expect(await badgeFor({ server: "rails" })).toMatchObject({
+      message: "offline",
+      color: "red",
+    });
+  });
+
+  it("stays online while any one server is up", async () => {
+    mockManager({
+      1: makePlaytimeService(0, ServerState.OFFLINE),
+      2: makePlaytimeService(1),
+    });
+
+    expect(await badgeFor()).toMatchObject({ message: "online" });
+  });
+
+  it("prefers maintenance over offline across servers", async () => {
+    mockManager({
+      1: makePlaytimeService(0, ServerState.OFFLINE),
+      2: makePlaytimeService(0, ServerState.OFFLINE),
+    });
+    isInMaintenanceMock.mockImplementation((id: number) => id === 2);
+
+    expect(await badgeFor()).toMatchObject({ message: "maintenance" });
+  });
+
+  it("shows unknown in grey when the playtime manager is unavailable", async () => {
+    getServiceMock.mockRejectedValue(
+      new Error("No PlaytimeServices initialized"),
+    );
+
+    expect(await badgeFor()).toMatchObject({
+      message: "unknown",
+      color: "lightgrey",
+    });
+  });
+
+  it("returns 404 for an unknown server slug", async () => {
+    await expect(
+      getBadge(makeReq({ server: "nope" }), fakeRes()),
+    ).rejects.toBeInstanceOf(NotFoundError);
   });
 });

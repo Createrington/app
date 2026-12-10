@@ -14,4 +14,13 @@ router.get(
   ),
 );
 
+router.get(
+  "/status/badge",
+  ...route(
+    "public",
+    validate({ query: ServerStatusQuerySchema }),
+    ServersController.getBadge,
+  ),
+);
+
 export default router;
