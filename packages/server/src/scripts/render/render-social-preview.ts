@@ -37,19 +37,19 @@ const TEAM_RENDER = join(here, "assets", "team-art", "heroes-deep.png");
 
 const WINDOWS: readonly (BrowserFrame & { file: string })[] = [
   {
-    file: "blue-map.webp",
-    url: "createrington.com/blue-map",
-    centerX: 1110,
-    centerY: 170,
-    width: 400,
+    file: "web-chat.webp",
+    url: "createrington.com/chat",
+    centerX: 880,
+    centerY: 150,
+    width: 470,
     angle: -7,
   },
   {
-    file: "web-chat.webp",
-    url: "createrington.com/chat",
-    centerX: 800,
-    centerY: 150,
-    width: 380,
+    file: "blue-map.webp",
+    url: "createrington.com/blue-map",
+    centerX: 1100,
+    centerY: 250,
+    width: 520,
     angle: -7,
   },
 ];
