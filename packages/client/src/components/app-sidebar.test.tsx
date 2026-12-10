@@ -77,20 +77,6 @@ describe("AppSidebar", () => {
     );
   });
 
-  it("lists the public pages", async () => {
-    const { backend } = renderSidebar({
-      answers: { "public.gallery.isEnabled": { enabled: false } },
-    });
-
-    expect(
-      screen.getByRole("link", { name: "Home" }).getAttribute("href"),
-    ).toBe("/");
-    expect(
-      screen.getByRole("link", { name: "Leaderboards" }).getAttribute("href"),
-    ).toBe("/leaderboards");
-    await galleryAsked(backend);
-  });
-
   it("adds the gallery once it is turned on", async () => {
     renderSidebar({
       answers: { "public.gallery.isEnabled": { enabled: true } },

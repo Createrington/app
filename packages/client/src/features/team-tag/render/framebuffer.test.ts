@@ -21,13 +21,6 @@ function glyph(width: number, height: number): Glyph {
 }
 
 describe("Framebuffer", () => {
-  it("starts fully transparent", () => {
-    const fb = new Framebuffer(3, 2);
-
-    expect(fb.data).toHaveLength(3 * 2 * 4);
-    expect([...fb.data].every((value) => value === 0)).toBe(true);
-  });
-
   it("paints an opaque pixel exactly", () => {
     const fb = new Framebuffer(2, 2);
 

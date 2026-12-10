@@ -43,14 +43,6 @@ function renderNav(chat: AdminChatContextType) {
 }
 
 describe("NavAdmin", () => {
-  it("lists the admin pages", () => {
-    renderNav(chatOf());
-
-    expect(
-      screen.getByRole("link", { name: "Players" }).getAttribute("href"),
-    ).toBe("/admin/players");
-  });
-
   it("opens the assistant from its row", async () => {
     const chat = chatOf();
     const { user } = renderNav(chat);

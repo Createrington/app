@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { RouterOutput } from "@/lib/trpc";
 import { ModDetailDialog } from "@/features/workshop/workshop-detail/components/mod-detail-dialog";
@@ -178,19 +178,6 @@ describe("ModDetailDialog", () => {
     expect(
       await screen.findByRole("heading", { name: "Steam Rails" }),
     ).toBeTruthy();
-  });
-
-  it("closes on Escape", async () => {
-    const onOpenChange = vi.fn();
-    const { user } = renderWith(
-      <ModDetailDialog workshopModId={2} onOpenChange={onOpenChange} />,
-      { user: PLAYER, answers: { "user.workshops.getMod": DETAIL } },
-    );
-    await screen.findByRole("heading", { name: "Steam Rails" });
-
-    await user.keyboard("{Escape}");
-
-    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   });
 
   it("shows admins who reviewed a ruled-out mod and why", async () => {

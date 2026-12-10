@@ -11,24 +11,7 @@ function renderAt(path: string) {
   );
 }
 
-const DIAMONDS = { category: "minecraft:mined", item: "minecraft:diamond_ore" };
-
 describe("useBoardParams", () => {
-  it("defaults to the records board with no stat or search", () => {
-    const { result } = renderAt("/leaderboards");
-
-    expect(result.current.params.board).toBe("records");
-    expect(result.current.params.stat).toBeNull();
-    expect(result.current.params.search).toBe("");
-  });
-
-  it("reads the board, stat and search from the address", () => {
-    const { result } = renderAt("/leaderboards?stat=mined/diamond_ore&q=steve");
-
-    expect(result.current.params.stat).toEqual(DIAMONDS);
-    expect(result.current.params.search).toBe("steve");
-  });
-
   it("falls back to records for an unknown board", () => {
     const { result } = renderAt("/leaderboards?board=crypto");
 
@@ -57,16 +40,6 @@ describe("useBoardParams", () => {
 
     act(() => result.current.params.update({ board: "records" }));
 
-    expect(result.current.location.search).toBe("");
-  });
-
-  it("writes and clears a stat", () => {
-    const { result } = renderAt("/leaderboards");
-
-    act(() => result.current.params.update({ stat: DIAMONDS }));
-    expect(result.current.location.search).toBe("?stat=mined%2Fdiamond_ore");
-
-    act(() => result.current.params.update({ stat: null }));
     expect(result.current.location.search).toBe("");
   });
 

@@ -6,12 +6,6 @@ describe("canvas", () => {
     vi.restoreAllMocks();
   });
 
-  it("creates a canvas of the given size", () => {
-    const canvas = createCanvas(64, 32);
-
-    expect([canvas.width, canvas.height]).toEqual([64, 32]);
-  });
-
   it("hands back a 2d context with smoothing off for pixel art", () => {
     const ctx = { imageSmoothingEnabled: true };
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(

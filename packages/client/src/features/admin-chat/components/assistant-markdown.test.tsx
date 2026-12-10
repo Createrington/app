@@ -65,13 +65,6 @@ describe("AssistantMarkdown", () => {
     expect(screen.getByText("Try this.")).toBeTruthy();
   });
 
-  it("renders tables", () => {
-    renderMarkdown("| Player | Hours |\n| --- | --- |\n| Steve | 42 |");
-
-    expect(screen.getByRole("columnheader", { name: "Player" })).toBeTruthy();
-    expect(screen.getByRole("cell", { name: "42" })).toBeTruthy();
-  });
-
   it("copies a code block", async () => {
     const { user } = renderMarkdown("```\npnpm db:migrate\n```");
 

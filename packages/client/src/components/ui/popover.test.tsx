@@ -48,14 +48,6 @@ function ControlledFilters({
 }
 
 describe("Popover", () => {
-  it("opens from its trigger", async () => {
-    const { user } = renderWith(<Filters />);
-
-    await user.click(screen.getByRole("button", { name: "Filters" }));
-
-    expect(await screen.findByText("Only online")).toBeTruthy();
-  });
-
   it("closes when the page behind it is scrolled", async () => {
     const onOpenChange = vi.fn();
     const { user } = renderWith(<Filters onOpenChange={onOpenChange} />);

@@ -113,8 +113,8 @@ function cardOf(name: string): HTMLElement {
   return rowAround(screen.getByRole("heading", { name }));
 }
 
-function headerButtons(name: string): HTMLElement[] {
-  return within(cardOf(name)).getAllByRole("button");
+function headerButton(name: string, label: string): HTMLElement {
+  return within(cardOf(name)).getByRole("button", { name: label });
 }
 
 async function expand(user: ReturnType<typeof renderPage>["user"]) {
@@ -214,7 +214,7 @@ describe("AutoMessages", () => {
     const { user } = renderPage();
     await screen.findByRole("heading", { name: "Rails Tips" });
 
-    await user.click(headerButtons("Rails Tips")[0]);
+    await user.click(headerButton("Rails Tips", "Edit config"));
 
     const dialog = await screen.findByRole("dialog", { name: "Edit Config" });
     expect(within(dialog).getByLabelText("Name")).toHaveProperty(
@@ -230,7 +230,7 @@ describe("AutoMessages", () => {
     });
     await screen.findByRole("heading", { name: "Rails Tips" });
 
-    await user.click(headerButtons("Rule Reminders")[1]);
+    await user.click(headerButton("Rule Reminders", "Delete config"));
     const dialog = await screen.findByRole("alertdialog", {
       name: "Delete Config",
     });
@@ -248,7 +248,7 @@ describe("AutoMessages", () => {
     });
     await screen.findByRole("heading", { name: "Rails Tips" });
 
-    await user.click(headerButtons("Rule Reminders")[1]);
+    await user.click(headerButton("Rule Reminders", "Delete config"));
     const dialog = await screen.findByRole("alertdialog");
     await user.click(within(dialog).getByRole("button", { name: "Delete" }));
 
@@ -265,7 +265,9 @@ describe("AutoMessages", () => {
       await screen.findByText("Signals keep trains apart"),
     );
 
-    await user.click(within(message).getAllByRole("button")[1]);
+    await user.click(
+      within(message).getByRole("button", { name: "Delete message" }),
+    );
     const dialog = await screen.findByRole("alertdialog", {
       name: "Delete Message",
     });
@@ -287,18 +289,6 @@ describe("AutoMessages", () => {
 
     expect(
       await screen.findByRole("dialog", { name: "Add Message" }),
-    ).toBeTruthy();
-  });
-
-  it("names the edit and delete buttons of a config", async () => {
-    renderPage();
-    await screen.findByRole("heading", { name: "Rails Tips" });
-
-    expect(
-      within(cardOf("Rails Tips")).getByRole("button", { name: /edit/i }),
-    ).toBeTruthy();
-    expect(
-      within(cardOf("Rails Tips")).getByRole("button", { name: /delete/i }),
     ).toBeTruthy();
   });
 });

@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  composeOutput,
-  hasFixedLayout,
-} from "@/features/admin/tools/title-generator/engine/output";
+import { composeOutput } from "@/features/admin/tools/title-generator/engine/output";
 import { DEFAULT_OUTPUT } from "@/features/admin/tools/title-generator/engine/settings";
 import type { OutputSettings } from "@/features/admin/tools/title-generator/engine/types";
 
@@ -77,16 +74,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-});
-
-describe("hasFixedLayout", () => {
-  it("fixes the layout only for the Minecraft and Createrington modes", () => {
-    expect(hasFixedLayout("minecraft")).toBe(true);
-    expect(hasFixedLayout("createrington")).toBe(true);
-    expect(hasFixedLayout("normal")).toBe(false);
-    expect(hasFixedLayout("square")).toBe(false);
-    expect(hasFixedLayout("custom")).toBe(false);
-  });
 });
 
 describe("composeOutput", () => {

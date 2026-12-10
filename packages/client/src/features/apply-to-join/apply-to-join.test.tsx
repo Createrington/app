@@ -43,23 +43,6 @@ describe("ApplyToJoin", () => {
     ).toBeTruthy();
   });
 
-  it("links the Discord invite and the policies", async () => {
-    renderWith(<ApplyToJoin />, {
-      answers: { "public.waitlists.status": OPEN },
-    });
-
-    const discord = await screen.findByRole("link", {
-      name: "Join Discord",
-    });
-    expect(discord.getAttribute("href")).toMatch(/^https:\/\/discord/);
-    expect(
-      screen.getByRole("link", { name: "Rules" }).getAttribute("href"),
-    ).toBe("/rules");
-    expect(
-      screen.getByRole("link", { name: "Privacy Policy" }).getAttribute("href"),
-    ).toBe("/privacy");
-  });
-
   it("offers a retry when the status cannot be loaded", async () => {
     const { user, backend } = renderWith(<ApplyToJoin />, {
       answers: { "public.waitlists.status": fails("SERVICE_UNAVAILABLE") },

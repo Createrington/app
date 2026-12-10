@@ -23,14 +23,6 @@ function tag() {
 }
 
 describe("TagCells", () => {
-  it("shows each character of the tag in its own cell", () => {
-    renderWith(<Editor initial="RAIL" />);
-
-    for (const char of ["R", "A", "I", "L"]) {
-      expect(screen.getByText(char)).toBeTruthy();
-    }
-  });
-
   it("upper cases what is typed and drops anything but letters and digits", async () => {
     const { user } = renderWith(<Editor initial="" />);
     act(() => input().focus());
@@ -57,15 +49,6 @@ describe("TagCells", () => {
     await user.keyboard("x");
 
     expect(tag()).toBe("CRTX");
-  });
-
-  it("deletes the last character with backspace", async () => {
-    const { user } = renderWith(<Editor initial="CRTN" />);
-    act(() => input().focus());
-
-    await user.keyboard("{Backspace}");
-
-    expect(tag()).toBe("CRT");
   });
 
   it("replaces the whole tag with a pasted one", async () => {

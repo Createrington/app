@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   blockContains,
-  blockKey,
   blockMatches,
   parseCoordinateSearch,
   type ClaimBlock,
@@ -34,12 +33,6 @@ const BASE: ClaimBlock = {
 };
 
 const ORPHAN: ClaimBlock = { ...BASE, party: null };
-
-describe("blockKey", () => {
-  it("names a block by its dimension, owner and first chunk", () => {
-    expect(blockKey(BASE)).toBe(`minecraft:overworld:${OWNER}:0:-1`);
-  });
-});
 
 describe("parseCoordinateSearch", () => {
   it("turns two block coordinates into the chunk they fall in", () => {

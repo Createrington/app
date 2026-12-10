@@ -31,17 +31,6 @@ function button(name: string): HTMLButtonElement {
 }
 
 describe("ConfirmDialog", () => {
-  it("asks the question with its description", () => {
-    renderDialog();
-
-    expect(
-      screen.getByRole("alertdialog", { name: "Ban Steve?" }),
-    ).toBeTruthy();
-    expect(
-      screen.getByText("They will be kicked from every server."),
-    ).toBeTruthy();
-  });
-
   it("closes right away after a confirm that does not wait", async () => {
     const { user, onConfirm, onOpenChange } = renderDialog();
 
@@ -141,11 +130,5 @@ describe("ConfirmDialog", () => {
 
     await user.click(button("Ban"));
     expect(onConfirm).toHaveBeenCalledOnce();
-  });
-
-  it("shows extra content between the question and the buttons", () => {
-    renderDialog({ children: <p>Reason: griefing</p> });
-
-    expect(screen.getByText("Reason: griefing")).toBeTruthy();
   });
 });

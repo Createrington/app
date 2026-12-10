@@ -99,8 +99,8 @@ describe("PlanFormDialog", () => {
     expect(
       screen
         .getByRole("checkbox", { name: "Website" })
-        .getAttribute("data-state"),
-    ).toBe("checked");
+        .getAttribute("aria-checked"),
+    ).toBe("true");
     expect(
       await screen.findByRole("checkbox", { name: "Leaderboards" }),
     ).toBeTruthy();

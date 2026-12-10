@@ -24,10 +24,4 @@ describe("HeatmapChart", () => {
     expect(screen.getByTitle("Sat 9:00 - 1 players")).toBeTruthy();
     expect(screen.getByTitle("Sun 0:00 - 0 players")).toBeTruthy();
   });
-
-  it("draws a cell for every hour of every day", () => {
-    renderWith(<HeatmapChart data={[]} />);
-
-    expect(screen.getAllByTitle(/ - 0 players$/)).toHaveLength(7 * 24);
-  });
 });

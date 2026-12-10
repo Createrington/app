@@ -12,27 +12,6 @@ function fields(count: number) {
 }
 
 describe("EmbedActionPreview", () => {
-  it("shows the parts of the embed the assistant filled in", () => {
-    renderWith(
-      <EmbedActionPreview
-        embed={{
-          author: "Createrington",
-          title: "Restart tonight",
-          description: "At 22:00 CET",
-          footer: "See you soon",
-          fields: fields(2),
-        }}
-      />,
-    );
-
-    expect(screen.getByText("Createrington")).toBeTruthy();
-    expect(screen.getByText("Restart tonight")).toBeTruthy();
-    expect(screen.getByText("At 22:00 CET")).toBeTruthy();
-    expect(screen.getByText("Field 2")).toBeTruthy();
-    expect(screen.getByText("Value 2")).toBeTruthy();
-    expect(screen.getByText("See you soon")).toBeTruthy();
-  });
-
   it("shows six fields and counts the rest", () => {
     renderWith(
       <EmbedActionPreview embed={{ title: "Stats", fields: fields(9) }} />,

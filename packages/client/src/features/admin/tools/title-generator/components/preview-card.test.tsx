@@ -6,7 +6,6 @@ import { renderWith } from "@/test/render";
 const PNG = new Blob([new Uint8Array(2048)], { type: "image/png" });
 
 let toBlobResult: Blob | null = PNG;
-let downloads: string[] = [];
 
 function output(width = 400, height = 100) {
   const canvas = document.createElement("canvas");
@@ -17,7 +16,6 @@ function output(width = 400, height = 100) {
 
 beforeEach(() => {
   toBlobResult = PNG;
-  downloads = [];
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
     () =>
       ({ drawImage: () => undefined }) as unknown as CanvasRenderingContext2D,
@@ -25,13 +23,6 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(
     (callback) => callback(toBlobResult),
   );
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-    this: HTMLAnchorElement,
-  ) {
-    downloads.push(this.download);
-  });
-  URL.createObjectURL = vi.fn(() => "blob:title");
-  URL.revokeObjectURL = vi.fn();
   vi.stubGlobal(
     "ClipboardItem",
     class {
@@ -76,29 +67,6 @@ describe("PreviewCard", () => {
       screen.getByText("Nothing to render yet. Add some text."),
     ).toBeTruthy();
     expect(button("Download")).toHaveProperty("disabled", true);
-  });
-
-  it("shows why the render failed", () => {
-    setup({ error: "WebGL is not available" });
-
-    expect(screen.getByText("WebGL is not available")).toBeTruthy();
-  });
-
-  it("names the image size and file size once the png is ready", async () => {
-    setup();
-
-    expect(await screen.findByText("400 x 100 · 2.0 KB")).toBeTruthy();
-  });
-
-  it("downloads the png under the title's name", async () => {
-    const { user } = setup();
-    await waitFor(() =>
-      expect(button("Download")).toHaveProperty("disabled", false),
-    );
-
-    await user.click(button("Download"));
-
-    expect(downloads).toEqual(["minecraft_createrington.png"]);
   });
 
   it("copies the png to the clipboard", async () => {

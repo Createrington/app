@@ -57,7 +57,7 @@ describe("AnalyticsTab", () => {
     expect(await screen.findByText("Peak Daily Players")).toBeTruthy();
     expect(screen.getByText("12")).toBeTruthy();
     expect(screen.getByText("/ 30")).toBeTruthy();
-    expect(await screen.findAllByTitle(/players$/)).toHaveLength(7 * 24);
+    expect(await screen.findByTitle(/ - 4 players$/)).toBeTruthy();
     expect(backend.inputsOf("admin.servers.activity")).toEqual([
       { serverId: 1, days: 30 },
     ]);

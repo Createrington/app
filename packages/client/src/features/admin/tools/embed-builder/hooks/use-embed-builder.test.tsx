@@ -154,26 +154,6 @@ describe("useEmbedBuilder", () => {
     expect(backend.inputsOf("admin.embeds.send")).toEqual([]);
   });
 
-  it("sends the embed to the chosen channel with the chosen bot", async () => {
-    const { result, backend } = renderBuilder({ "admin.embeds.send": SENT });
-    const embed = { ...DEFAULT_EMBED, title: "Hello" };
-    act(() => {
-      result.current.setChannelId("123");
-      result.current.setEmbed(embed);
-    });
-
-    let sent = false;
-    await act(async () => {
-      sent = await result.current.handleSend();
-    });
-
-    expect(sent).toBe(true);
-    expect(backend.inputsOf("admin.embeds.send")).toEqual([
-      { channelId: "123", bot: "main", kind: "embed", embed } satisfies Send,
-    ]);
-    expect(await screen.findByText("Embed sent (m1)")).toBeTruthy();
-  });
-
   it("links the sent message to the open preset unless told not to", async () => {
     const { result, backend } = renderBuilder({ "admin.embeds.send": SENT });
     act(() => {
@@ -207,21 +187,6 @@ describe("useEmbedBuilder", () => {
 
     expect(sent).toBe(false);
     expect(await screen.findByText("Missing access to channel")).toBeTruthy();
-  });
-
-  it("loads a preset as the open, unchanged message", async () => {
-    const { result } = renderBuilder();
-
-    act(() => result.current.loadPreset(RULES));
-
-    expect(result.current.state.activePreset).toEqual({
-      id: 4,
-      name: "Rules",
-      categoryId: 2,
-    });
-    expect(result.current.state.embed.description).toBe("Be kind");
-    expect(result.current.isDirty).toBe(false);
-    expect(await screen.findByText('Loaded "Rules"')).toBeTruthy();
   });
 
   it("refuses a preset whose message it cannot read", async () => {

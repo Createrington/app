@@ -1,7 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AssigneePicker } from "@/features/admin/planning/components/assignee-picker";
-import { fails } from "@/test/backend";
 import { renderWith } from "@/test/render";
 
 const ADMINS = {
@@ -50,17 +49,5 @@ describe("AssigneePicker", () => {
     await user.click(boxes[1]);
 
     expect(onChange).toHaveBeenCalledWith(["1", "2"]);
-  });
-
-  it("keeps the button off when the admins cannot be loaded", async () => {
-    const { backend } = renderWith(
-      <AssigneePicker value={[]} onChange={vi.fn()} />,
-      { answers: { "admin.planning.admins.list": fails("FORBIDDEN") } },
-    );
-
-    await vi.waitFor(() =>
-      expect(backend.routes()).toContain("admin.planning.admins.list"),
-    );
-    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
   });
 });

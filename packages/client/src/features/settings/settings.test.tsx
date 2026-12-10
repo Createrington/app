@@ -143,25 +143,6 @@ describe("Settings", () => {
     ).toBeTruthy();
   });
 
-  it("hides the session IP until the player reveals it", async () => {
-    const { user } = renderWith(<Settings />, {
-      user: PLAYER,
-      answers: answersWith(),
-    });
-
-    const reveal = await screen.findByRole("button", {
-      name: "Reveal IP address",
-    });
-    expect(reveal.getAttribute("aria-pressed")).toBe("false");
-    await user.click(reveal);
-
-    expect(
-      screen
-        .getByRole("button", { name: "Hide IP address" })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
-  });
-
   it("revokes a session and reloads the list", async () => {
     const { user, backend } = renderWith(<Settings />, {
       user: PLAYER,

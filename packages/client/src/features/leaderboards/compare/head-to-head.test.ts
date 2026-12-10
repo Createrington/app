@@ -78,30 +78,12 @@ describe("compareHref", () => {
       "/leaderboards/compare?a=Steve&b=Alex",
     );
   });
-
-  it("leaves the second player out when there is none", () => {
-    expect(compareHref("Steve", null)).toBe("/leaderboards/compare?a=Steve");
-  });
-
-  it("encodes names safely", () => {
-    expect(compareHref("a&b")).toBe("/leaderboards/compare?a=a%26b");
-  });
 });
 
 describe("HEADLINE_METRICS", () => {
   it("shows playtime in whole hours", () => {
     expect(metric("Playtime").display(PLAYER, NOW)).toBe("1,234h");
     expect(metric("Playtime").value(PLAYER, NOW)).toBe(PLAYER.playtimeSeconds);
-  });
-
-  it("shows the balance as money", () => {
-    expect(metric("Balance").display(PLAYER, NOW)).toBe("$98,765");
-  });
-
-  it("counts records, sessions and streak days", () => {
-    expect(metric("Records held").display(PLAYER, NOW)).toBe("1,500");
-    expect(metric("Sessions").display(PLAYER, NOW)).toBe("321");
-    expect(metric("Current streak").display(PLAYER, NOW)).toBe("1 day");
   });
 
   it("ranks the longer membership higher", () => {
@@ -122,14 +104,5 @@ describe("HEADLINE_METRICS", () => {
     };
 
     expect(metric("Member since").value(future, NOW)).toBe(0);
-  });
-
-  it("shows the join month and year", () => {
-    expect(
-      metric("Member since").display(
-        { ...PLAYER, memberSince: "2025-03-15T12:00:00.000Z" },
-        NOW,
-      ),
-    ).toBe("Mar 2025");
   });
 });

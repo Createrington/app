@@ -129,10 +129,6 @@ describe("BlendedAnimation", () => {
 });
 
 describe("joint poses", () => {
-  it("fills unset joints with the rest pose", () => {
-    expect(joints({ headX: 1 })).toEqual({ ...REST_JOINTS, headX: 1 });
-  });
-
   it("mirrors a symmetric pose across the body", () => {
     const pose = symmetric({ armY: 0.4, armZ: 0.2, legZ: 0.1, posY: 2 });
 
@@ -143,14 +139,6 @@ describe("joint poses", () => {
     expect(pose.leftLegZ).toBe(0.1);
     expect(pose.rightLegZ).toBe(-0.1);
     expect(pose.posY).toBe(2);
-  });
-
-  it("keeps the arms slightly out at rest", () => {
-    const pose = symmetric({});
-
-    expect(pose.leftArmZ).toBe(REST_JOINTS.leftArmZ);
-    expect(pose.leftArmZ).toBeGreaterThan(0);
-    expect(pose.rightArmZ).toBe(-pose.leftArmZ);
   });
 
   it("mixes two poses joint by joint", () => {

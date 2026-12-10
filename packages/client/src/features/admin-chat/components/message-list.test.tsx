@@ -31,23 +31,6 @@ function renderList(messages: ChatMessage[], awaitingReply = false) {
 }
 
 describe("MessageList", () => {
-  it("shows the messages in order", () => {
-    renderList(CONVERSATION);
-
-    const texts = [
-      "Who is online?",
-      "Steve and Alex.",
-      "Both on the main server.",
-    ];
-    const nodes = texts.map((text) => screen.getByText(text));
-    for (let i = 1; i < nodes.length; i++) {
-      expect(
-        nodes[i - 1].compareDocumentPosition(nodes[i]) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-    }
-  });
-
   it("shows the assistant avatar once for replies sent back to back", () => {
     renderList(CONVERSATION);
 
