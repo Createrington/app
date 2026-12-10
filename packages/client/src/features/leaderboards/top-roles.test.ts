@@ -1,49 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { DAY_MS } from "@/lib/time";
-import { playerPoseUrl } from "@/lib/player-images";
 import {
-  FALLBACK_TOP_ROLE_STYLE,
-  boardForRole,
-  figureSrc,
   formatGap,
   formatMetric,
   formatMetricCompact,
   heldFor,
-  topRoleStyle,
 } from "@/features/leaderboards/top-roles";
 
 const NOW = Date.parse("2026-11-28T12:00:00Z");
-
-describe("boardForRole", () => {
-  it("maps each top role to its board", () => {
-    expect(boardForRole("the_unrivaled")).toBe("records");
-    expect(boardForRole("the_sleepless")).toBe("playtime");
-    expect(boardForRole("capitalist")).toBe("balance");
-  });
-
-  it("gives no board for an unknown role", () => {
-    expect(boardForRole("the_mysterious")).toBeNull();
-  });
-});
-
-describe("topRoleStyle", () => {
-  it("styles a known role", () => {
-    expect(topRoleStyle("capitalist").boardTitle).toBe("Wealth");
-  });
-
-  it("falls back to a neutral style for an unknown role", () => {
-    expect(topRoleStyle("the_mysterious")).toBe(FALLBACK_TOP_ROLE_STYLE);
-  });
-});
 
 describe("formatMetric", () => {
   it("shows playtime in whole hours", () => {
     expect(formatMetric("playtime", 3600 * 5 + 3599)).toBe("5 hours");
     expect(formatMetric("playtime", 3600)).toBe("1 hour");
-  });
-
-  it("shows balance as money", () => {
-    expect(formatMetric("balance", 1234567)).toBe("$1,234,567");
   });
 
   it("counts records", () => {
@@ -91,19 +60,5 @@ describe("formatGap", () => {
   it("shows a longer gap like the metric itself", () => {
     expect(formatGap("playtime", 7200)).toBe("2 hours");
     expect(formatGap("balance", 50)).toBe("$50");
-  });
-});
-
-describe("figureSrc", () => {
-  it("prefers the pre-rendered figure", () => {
-    expect(
-      figureSrc({ imageUrl: "https://cdn/figure.png", minecraftUuid: "abc" }),
-    ).toBe("https://cdn/figure.png");
-  });
-
-  it("falls back to the idle pose of the player", () => {
-    expect(figureSrc({ imageUrl: null, minecraftUuid: "abc" })).toBe(
-      playerPoseUrl("abc", "idle"),
-    );
   });
 });

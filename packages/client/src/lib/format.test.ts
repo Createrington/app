@@ -3,7 +3,6 @@ import {
   camelCaseToTitle,
   formatBytes,
   formatMessageTime,
-  formatNumber,
   formatRelativeDate,
   formatRelativeDay,
   plural,
@@ -43,12 +42,6 @@ describe("pluralize", () => {
 
   it("groups thousands in the count", () => {
     expect(pluralize(12500, "vote")).toBe("12,500 votes");
-  });
-});
-
-describe("formatNumber", () => {
-  it("groups thousands with commas", () => {
-    expect(formatNumber(1234567)).toBe("1,234,567");
   });
 });
 

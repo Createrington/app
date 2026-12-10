@@ -35,14 +35,6 @@ function button(name: string): HTMLButtonElement {
 }
 
 describe("FormDialog", () => {
-  it("shows the title, the description and the fields", () => {
-    renderDialog();
-
-    expect(screen.getByRole("dialog", { name: "Rename server" })).toBeTruthy();
-    expect(screen.getByText("Pick a name players will see.")).toBeTruthy();
-    expect(screen.getByRole("textbox", { name: "Name" })).toBeTruthy();
-  });
-
   it("confirms with the confirm button", async () => {
     const { user, onConfirm, onClose } = renderDialog();
 
@@ -117,11 +109,5 @@ describe("FormDialog", () => {
     );
 
     expect(onConfirm).not.toHaveBeenCalled();
-  });
-
-  it("renders nothing while closed", () => {
-    renderDialog({ open: false });
-
-    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

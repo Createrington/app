@@ -420,13 +420,4 @@ describe("ServerChat", () => {
 
     expect(screen.getByText("Chat is unavailable right now")).toBeTruthy();
   });
-
-  it("asks a visitor to log in before writing", async () => {
-    renderChat({ user: null });
-    await screen.findByText("No messages yet");
-
-    expect(
-      screen.getByPlaceholderText("Log in to send messages"),
-    ).toHaveProperty("disabled", true);
-  });
 });

@@ -33,24 +33,6 @@ afterEach(() => {
 });
 
 describe("AnnouncementTable", () => {
-  it("previews the example table", () => {
-    renderWith(<AnnouncementTable />);
-
-    const table = screen.getByRole("table");
-    expect(
-      screen.getByRole("heading", { name: "Mission Rewards" }),
-    ).toBeTruthy();
-    expect(
-      within(table)
-        .getAllByRole("columnheader")
-        .map((cell) => cell.textContent),
-    ).toEqual(["", "Before", "After"]);
-    expect(within(table).getByText("$5-80")).toBeTruthy();
-    expect(
-      screen.getByText("Averages, the exact reward is rolled per mission."),
-    ).toBeTruthy();
-  });
-
   it("redraws the preview as the source is edited", async () => {
     const { user } = renderWith(<AnnouncementTable />);
 

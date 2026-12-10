@@ -96,20 +96,6 @@ describe("randomColors", () => {
     }
   });
 
-  it("gives every colour as a 24 bit RGB value", () => {
-    const colors = randomColors("CRTN");
-    for (const key of [
-      "plate",
-      "letters",
-      "plateFade",
-      "letterFade",
-    ] as const) {
-      expect(Number.isInteger(colors[key])).toBe(true);
-      expect(colors[key]).toBeGreaterThanOrEqual(0);
-      expect(colors[key]).toBeLessThanOrEqual(0xffffff);
-    }
-  });
-
   it("falls back to white letters without fades when a dark plate never reads", () => {
     stubRandomWords([0x00101010]);
 

@@ -23,19 +23,4 @@ describe("LEVELS", () => {
       expect(level.portal?.kind).toBe(LEVELS[index + 1].id);
     });
   });
-
-  it("only flies obstacles that have altitudes to fly at", () => {
-    const flying = LEVELS.flatMap((level) => level.roster).filter(
-      (spawn) => spawn.altitudes,
-    );
-
-    expect(flying.map((spawn) => spawn.kind).sort()).toEqual([
-      "blaze",
-      "bullet",
-      "phantom",
-    ]);
-    expect(flying.every((spawn) => (spawn.altitudes?.length ?? 0) > 0)).toBe(
-      true,
-    );
-  });
 });

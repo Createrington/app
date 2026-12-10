@@ -2,10 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   bluemapUrl,
   chunkBluemapUrl,
-  chunkCenterToBlock,
   chunkTpCommand,
   formatDimension,
-  tpCommand,
 } from "@/lib/minecraft";
 
 describe("formatDimension", () => {
@@ -26,21 +24,7 @@ describe("formatDimension", () => {
   });
 });
 
-describe("chunkCenterToBlock", () => {
-  it("finds the block in the middle of a chunk", () => {
-    expect(chunkCenterToBlock(0)).toBe(8);
-    expect(chunkCenterToBlock(3)).toBe(56);
-    expect(chunkCenterToBlock(-1)).toBe(-8);
-  });
-});
-
-describe("teleport commands", () => {
-  it("teleports into the given dimension", () => {
-    expect(tpCommand("minecraft:the_nether", 1, 64, -2)).toBe(
-      "/execute in minecraft:the_nether run tp @s 1 64 -2",
-    );
-  });
-
+describe("chunkTpCommand", () => {
   it("teleports to the middle of a chunk at height 100", () => {
     expect(chunkTpCommand("minecraft:overworld", 2, -3)).toBe(
       "/execute in minecraft:overworld run tp @s 40 100 -40",

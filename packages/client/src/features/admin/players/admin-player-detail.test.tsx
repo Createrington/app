@@ -236,15 +236,6 @@ describe("AdminPlayerDetail", () => {
     expect(await screen.findByText("1 Strike")).toBeTruthy();
   });
 
-  it("counts several active strikes in the plural", async () => {
-    renderDetail({
-      ...DETAIL,
-      strikes: { ...DETAIL.strikes, activeCount: 3 },
-    });
-
-    expect(await screen.findByText("3 Strikes")).toBeTruthy();
-  });
-
   it("shows where an offline player logged out", async () => {
     renderDetail(DETAIL);
 

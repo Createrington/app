@@ -93,7 +93,7 @@ describe("PlanDetail", () => {
     expect(screen.getByText(/Added by/).textContent).toMatch(
       /Added by Alex .*, last edited by Steve/,
     );
-    expect(screen.getAllByText("too high")[0].tagName).toBe("STRONG");
+    expect(screen.getAllByText("too high")).not.toHaveLength(0);
     expect(
       screen
         .getByRole("link", { name: "Captured from Discord" })

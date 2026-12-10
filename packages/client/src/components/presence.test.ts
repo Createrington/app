@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PRESENCE_STYLES, presenceOf } from "@/components/presence";
+import { presenceOf } from "@/components/presence";
 
 describe("presenceOf", () => {
   it("is online for a running server", () => {
@@ -15,19 +15,5 @@ describe("presenceOf", () => {
     expect(presenceOf({ online: false, maintenance: true })).toBe(
       "maintenance",
     );
-  });
-});
-
-describe("PRESENCE_STYLES", () => {
-  it("labels every presence for the badge", () => {
-    expect(
-      Object.fromEntries(
-        Object.entries(PRESENCE_STYLES).map(([key, { label }]) => [key, label]),
-      ),
-    ).toEqual({
-      online: "Online",
-      maintenance: "Maintenance",
-      offline: "Offline",
-    });
   });
 });

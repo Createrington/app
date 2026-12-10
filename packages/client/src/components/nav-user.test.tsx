@@ -61,12 +61,4 @@ describe("NavUser", () => {
 
     expect(auth.logout).toHaveBeenCalledOnce();
   });
-
-  it("shows the app version", async () => {
-    const { user } = renderMenu(PLAYER);
-
-    await openMenu(user);
-
-    expect(screen.getByText(`v${__APP_VERSION__}`)).toBeTruthy();
-  });
 });

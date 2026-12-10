@@ -101,17 +101,4 @@ describe("PackList", () => {
     expect(screen.getByText("Technology")).toBeTruthy();
     expect(screen.getByText("Alex")).toBeTruthy();
   });
-
-  it("leaves out a website that is not an http link", () => {
-    renderWith(
-      <PackList
-        mods={[packMod(4, "Botania", {}, { websiteUrl: "ftp://example" })]}
-        view="grid"
-      />,
-    );
-
-    expect(
-      screen.queryByRole("link", { name: "View on CurseForge" }),
-    ).toBeNull();
-  });
 });

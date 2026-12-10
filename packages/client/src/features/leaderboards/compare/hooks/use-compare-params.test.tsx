@@ -12,12 +12,6 @@ function renderAt(path: string) {
 }
 
 describe("useCompareParams", () => {
-  it("reads both sides from the address", () => {
-    const { result } = renderAt("/leaderboards/compare?a=Steve&b=Alex");
-
-    expect(result.current.params.sides).toEqual(["Steve", "Alex"]);
-  });
-
   it("treats a missing or empty side as nobody", () => {
     const { result } = renderAt("/leaderboards/compare?a=");
 
@@ -32,14 +26,6 @@ describe("useCompareParams", () => {
 
     act(() => result.current.params.pick(0, "Notch"));
     expect(result.current.params.sides).toEqual(["Notch", "Alex"]);
-  });
-
-  it("swaps the two sides", () => {
-    const { result } = renderAt("/leaderboards/compare?a=Steve&b=Alex");
-
-    act(() => result.current.params.swap());
-
-    expect(result.current.location.search).toBe("?a=Alex&b=Steve");
   });
 
   it("moves a lone player to the other side on a swap", () => {

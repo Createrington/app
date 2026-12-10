@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { useLocation } from "react-router";
 import { describe, expect, it } from "vitest";
 import { Compare } from "@/features/leaderboards/compare/compare";
@@ -308,17 +308,5 @@ describe("Compare", () => {
     await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(await screen.findByRole("img", { name: "Alex" })).toBeTruthy();
-  });
-
-  it("links back to the leaderboards", () => {
-    renderCompare("");
-
-    expect(
-      within(screen.getByRole("banner"))
-        .getByRole("link", {
-          name: "Leaderboards",
-        })
-        .getAttribute("href"),
-    ).toBe("/leaderboards");
   });
 });

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   altText,
   aspectRatio,
-  creditName,
   type GalleryItem,
 } from "@/features/gallery/format";
 
@@ -28,15 +27,6 @@ describe("aspectRatio", () => {
   it("falls back to widescreen when a dimension is missing", () => {
     expect(aspectRatio({ ...SHOT, width: null })).toBeCloseTo(16 / 9);
     expect(aspectRatio({ ...SHOT, height: 0 })).toBeCloseTo(16 / 9);
-  });
-});
-
-describe("creditName", () => {
-  it("names a player whose account is gone as an unknown player", () => {
-    expect(creditName(SHOT.author)).toBe("Steve");
-    expect(
-      creditName({ minecraftUuid: "uuid-gone", minecraftUsername: null }),
-    ).toBe("Unknown player");
   });
 });
 

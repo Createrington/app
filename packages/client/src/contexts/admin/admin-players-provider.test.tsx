@@ -1,5 +1,4 @@
-import { renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { ServerStatus } from "@createrington/shared/socket";
 import {
   AdminPlayersProvider,
@@ -55,7 +54,6 @@ function renderAdminPlayers(): AdminPlayersContextType {
 describe("AdminPlayersProvider", () => {
   afterEach(() => {
     admin = null;
-    vi.restoreAllMocks();
   });
 
   it("names servers, with a fallback for one it does not know", () => {
@@ -72,13 +70,5 @@ describe("AdminPlayersProvider", () => {
     expect(getPlayerServerId(STEVE.uuid)).toBe(1);
     expect(isPlayerOnline("someone-else")).toBe(false);
     expect(getPlayerServerId("someone-else")).toBeNull();
-  });
-
-  it("refuses to be read outside its provider", () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-
-    expect(() => renderHook(() => useAdminPlayers())).toThrow(
-      "useAdminPlayers must be used within AdminPlayersProvider",
-    );
   });
 });

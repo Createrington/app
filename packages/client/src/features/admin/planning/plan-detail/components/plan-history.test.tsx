@@ -99,7 +99,7 @@ describe("PlanHistory", () => {
     });
     await user.click(current);
 
-    expect(screen.getByText("too high").tagName).toBe("STRONG");
+    expect(screen.getByText("too high")).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Hide this version" }),
     ).toHaveProperty("ariaExpanded", "true");

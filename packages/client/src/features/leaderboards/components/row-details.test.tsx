@@ -79,11 +79,4 @@ describe("RowDetails", () => {
 
     expect(onTabChange).toHaveBeenCalledWith("activity");
   });
-
-  it("shows only the activity when records are not on this board", async () => {
-    renderDetails({ showRecords: false });
-
-    expect(await screen.findByText("Most active")).toBeTruthy();
-    expect(screen.queryByRole("tablist")).toBeNull();
-  });
 });

@@ -1,24 +1,10 @@
 import { screen, waitFor } from "@testing-library/react";
 import { Route, Routes } from "react-router";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { GuideDetail } from "@/features/guides/guide-detail";
 import { renderWith } from "@/test/render";
 
 const PROGRESS_KEY = "guide-progress:update-modpack";
-
-function memoryStorage(): Storage {
-  const items = new Map<string, string>();
-  return {
-    get length() {
-      return items.size;
-    },
-    clear: () => items.clear(),
-    getItem: (key) => items.get(key) ?? null,
-    key: (index) => [...items.keys()][index] ?? null,
-    removeItem: (key) => void items.delete(key),
-    setItem: (key, value) => void items.set(key, value),
-  };
-}
 
 function renderGuide(slug: string) {
   return renderWith(
@@ -33,14 +19,6 @@ function renderGuide(slug: string) {
 function stepHeading() {
   return screen.getByRole("heading", { level: 2 }).textContent;
 }
-
-beforeEach(() => {
-  vi.stubGlobal("localStorage", memoryStorage());
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
 
 describe("GuideDetail", () => {
   it("opens a guide at its first step", () => {

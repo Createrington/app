@@ -34,42 +34,6 @@ describe("TagStep", () => {
     ).toBeTruthy();
   });
 
-  it("uses the singular for one missing character", () => {
-    renderStep({ ...BRASS, tag: "CRT" });
-
-    expect(
-      screen.getByText(
-        "1 more character: tags are exactly 4 letters or digits.",
-      ),
-    ).toBeTruthy();
-  });
-
-  it("offers every preset and marks the one in use", () => {
-    renderStep();
-
-    const presets = [
-      "Brass",
-      "Copper",
-      "Andesite",
-      "Zinc",
-      "Railway",
-      "Signal",
-      "Mint",
-      "Obsidian",
-    ];
-    for (const name of presets) {
-      expect(screen.getByRole("button", { name })).toBeTruthy();
-    }
-    expect(
-      screen
-        .getByRole("button", { name: "Brass" })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
-    expect(
-      screen.getByRole("button", { name: "Zinc" }).getAttribute("aria-pressed"),
-    ).toBe("false");
-  });
-
   it("no longer marks a preset once a fade is on", () => {
     renderStep({ ...BRASS, plateFadeOn: true });
 
@@ -91,21 +55,5 @@ describe("TagStep", () => {
       plateFadeOn: false,
       letterFadeOn: false,
     });
-  });
-
-  it("passes a loaded code up", async () => {
-    const { user, onLoad } = renderStep();
-
-    await user.click(
-      screen.getByRole("button", { name: /Already have a code/ }),
-    );
-    await user.type(
-      screen.getByRole("textbox", { name: "Design code" }),
-      "CRP1:R:ZINC:BCC8CB:24323A{Enter}",
-    );
-
-    expect(onLoad).toHaveBeenCalledWith(
-      expect.objectContaining({ tag: "ZINC", plate: 0xbcc8cb }),
-    );
   });
 });

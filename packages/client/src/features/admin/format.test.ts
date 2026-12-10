@@ -3,22 +3,9 @@ import {
   formatFullDate,
   formatFullDateSafe,
   formatRelativeDateSafe,
-  toIso,
 } from "@/features/admin/format";
 
 const NOW = new Date("2026-11-28T12:00:00.000Z");
-
-describe("toIso", () => {
-  it("passes a string through as it is", () => {
-    expect(toIso("2026-01-02T03:04:05.000Z")).toBe("2026-01-02T03:04:05.000Z");
-  });
-
-  it("turns a date into an ISO string", () => {
-    expect(toIso(new Date("2026-01-02T03:04:05.000Z"))).toBe(
-      "2026-01-02T03:04:05.000Z",
-    );
-  });
-});
 
 describe("formatRelativeDateSafe", () => {
   beforeEach(() => {

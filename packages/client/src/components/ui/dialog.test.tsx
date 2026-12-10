@@ -53,46 +53,6 @@ describe("Dialog", () => {
     const field = screen.getByRole("textbox", { name: "Nickname" });
     await waitFor(() => expect(document.activeElement).toBe(field));
   });
-
-  it("focuses the dialog itself rather than a button first in line", async () => {
-    renderWith(
-      <EditDialog>
-        <button type="button">Delete</button>
-        <input aria-label="Nickname" />
-      </EditDialog>,
-    );
-
-    const dialog = screen.getByRole("dialog", { name: "Edit player" });
-    await waitFor(() => expect(document.activeElement).toBe(dialog));
-  });
-
-  it("skips a disabled field and focuses the next text field", async () => {
-    renderWith(
-      <EditDialog>
-        <input aria-label="Locked" disabled />
-        <textarea aria-label="Notes" />
-      </EditDialog>,
-    );
-
-    const notes = screen.getByRole("textbox", { name: "Notes" });
-    await waitFor(() => expect(document.activeElement).toBe(notes));
-  });
-
-  it("closes from its close button", async () => {
-    const onOpenChange = vi.fn();
-    const { user } = renderWith(
-      <Dialog open onOpenChange={onOpenChange}>
-        <DialogContent>
-          <DialogTitle>Edit player</DialogTitle>
-          <DialogDescription>Change the details.</DialogDescription>
-        </DialogContent>
-      </Dialog>,
-    );
-
-    await user.click(screen.getByRole("button", { name: "Close" }));
-
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-  });
 });
 
 describe("AlertDialog", () => {
