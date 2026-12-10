@@ -281,6 +281,97 @@ export function paintFigure(
   ctx.restore();
 }
 
+export interface BrowserFrame {
+  url: string;
+  centerX: number;
+  centerY: number;
+  width: number;
+  angle: number;
+}
+
+export function paintBrowserFrame(
+  ctx: SKRSContext2D,
+  img: Image,
+  spec: BrowserFrame,
+): void {
+  const w = spec.width;
+  const chromeH = Math.round(w * 0.072);
+  const bodyH = Math.round(w * 0.5625);
+  const h = chromeH + bodyH;
+  const r = 15;
+
+  ctx.save();
+  ctx.translate(spec.centerX, spec.centerY);
+  ctx.rotate((spec.angle * Math.PI) / 180);
+  const x = -w / 2;
+  const y = -h / 2;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.55)";
+  ctx.shadowBlur = 44;
+  ctx.shadowOffsetY = 26;
+  roundRectPath(ctx, x, y, w, h, r);
+  ctx.fillStyle = "#000";
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.shadowColor = "rgba(255,185,0,0.45)";
+  ctx.shadowBlur = 32;
+  roundRectPath(ctx, x, y, w, h, r);
+  ctx.fillStyle = "#000";
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  roundRectPath(ctx, x, y, w, h, r);
+  ctx.clip();
+
+  ctx.fillStyle = CARD;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = "rgba(0,0,0,0.5)";
+  ctx.fillRect(x, y, w, chromeH);
+
+  const dotR = Math.max(3, chromeH * 0.15);
+  const dotY = y + chromeH / 2;
+  const dotX = x + chromeH * 0.62;
+  const dotGap = dotR * 3.1;
+  const dots = ["#ff5f57", "#febc2e", "#28c840"];
+  dots.forEach((c, i) => {
+    ctx.beginPath();
+    ctx.arc(dotX + i * dotGap, dotY, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = c;
+    ctx.fill();
+  });
+
+  const pillX = dotX + 3 * dotGap;
+  const pillH = chromeH * 0.56;
+  const pillY = y + (chromeH - pillH) / 2;
+  const pillW = Math.min(w - (pillX - x) - chromeH * 0.5, w * 0.62);
+  roundRectPath(ctx, pillX, pillY, pillW, pillH, pillH / 2);
+  ctx.fillStyle = "rgba(255,255,255,0.07)";
+  ctx.fill();
+  ctx.fillStyle = MUTED;
+  ctx.font = `500 ${Math.round(chromeH * 0.34)}px Outfit`;
+  ctx.textBaseline = "middle";
+  ctx.fillText(spec.url, pillX + pillH * 0.5, dotY + 1);
+
+  ctx.save();
+  roundRectPath(ctx, x, y + chromeH, w, bodyH, 0);
+  ctx.clip();
+  drawImageCover(ctx, img, x, y + chromeH, w, bodyH, "top-left");
+  ctx.restore();
+
+  ctx.restore();
+
+  roundRectPath(ctx, x + 0.75, y + 0.75, w - 1.5, h - 1.5, r - 1);
+  ctx.strokeStyle = "rgba(255,255,255,0.12)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 export async function renderCard(
   paint: (ctx: SKRSContext2D) => Promise<void>,
 ): Promise<Buffer> {
