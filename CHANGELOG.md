@@ -1,3 +1,9 @@
+## v1.87.0 (2026-12-11)
+
+### @createrington/server (1.86.1 → 1.87.0)
+- [add] Add `POST /api/internal/member-lookup`, which tells skin-api whether a Discord account belongs to a Createrington player, mounted only when `INTERNAL_API_SHARED_SECRET` is set
+- [fix] Fix outsiders being able to block Skin API sign-ins through Createrington by using up the rate limit shared with skin-api's internal calls
+
 ## v1.86.1 (2026-12-11)
 
 ### @createrington/server (1.86.0 → 1.86.1)
