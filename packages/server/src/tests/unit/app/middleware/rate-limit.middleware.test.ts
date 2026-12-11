@@ -161,7 +161,7 @@ describe("skinAvatarLimiter", () => {
 });
 
 describe("globalLimiter", () => {
-  it("caps proxied visitors at 600 requests per window and never limits the in-process render browser", async () => {
+  it("caps proxied visitors at 600 requests per window, the internal secret included outside the internal routes, and never limits the in-process render browser", async () => {
     const proxied = { "x-forwarded-for": "203.0.113.8" };
     for (let i = 0; i < 600; i++) {
       expect(
@@ -171,6 +171,13 @@ describe("globalLimiter", () => {
 
     expect(
       (await fetch(`${baseUrl}/render/profile`, { headers: proxied })).status,
+    ).toBe(429);
+    expect(
+      (
+        await fetch(`${baseUrl}/render/profile`, {
+          headers: { ...proxied, "x-internal-secret": INTERNAL_SECRET },
+        })
+      ).status,
     ).toBe(429);
     for (let i = 0; i < 5; i++) {
       expect((await fetch(`${baseUrl}/render/profile`)).status).toBe(200);

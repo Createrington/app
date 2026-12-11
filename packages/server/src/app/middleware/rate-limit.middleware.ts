@@ -6,6 +6,7 @@ import { isLoopbackRequest } from "./server-ip.middleware";
 
 const AVATAR_PATH = /^\/api\/skin\/[^/]+\/avatar$/;
 const AUTH_REFRESH_PATH = "/refresh";
+const INTERNAL_PATH_PREFIX = "/api/internal/";
 
 function rateLimitHandler(req: Request, res: Response) {
   logger.warn(`[RateLimit] IP ${req.ip} exceeded rate limit on ${req.path}`);
@@ -27,7 +28,7 @@ export const globalLimiter = rateLimit({
   handler: rateLimitHandler,
   skip: (req) =>
     isLoopbackRequest(req) ||
-    carriesInternalSecret(req) ||
+    (req.path.startsWith(INTERNAL_PATH_PREFIX) && carriesInternalSecret(req)) ||
     req.path === "/api/claude-chat/stream" ||
     req.path === "/api/health" ||
     req.path.startsWith("/api/modpacks/") ||
