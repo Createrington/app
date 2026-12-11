@@ -17,7 +17,7 @@ import {
   POSE_RENDER_STYLE,
 } from "@/services/skin-api/quality";
 import { mcHeadsBodyUrl } from "@/services/skin-api/urls";
-import { computeBBox, fitFontSize } from "@/utils/canvas";
+import { computeBBox, fitFontSize } from "@createrington/brand-canvas";
 
 const W = 1600;
 const H = 900;

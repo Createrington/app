@@ -13,7 +13,7 @@ vi.mock("@/services/discord/role/top-role-holder.service", () => ({
   topRoleHolderService: { list: mocks.list },
 }));
 
-vi.mock("@/utils/og-card", () => ({
+vi.mock("@createrington/brand-canvas", () => ({
   registerBrandFonts: vi.fn(),
   renderCard: mocks.renderCard,
 }));

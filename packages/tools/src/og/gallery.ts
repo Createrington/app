@@ -5,14 +5,13 @@
 // under assets/figures/ (shared with every other og card, keyed by username
 // and pose); to refresh one, delete it and re-run with SKIN_API_KEY set.
 //
-// Run: pnpm --filter @createrington/server util:render-og-gallery [outPath]
+// Run: pnpm --filter @createrington/tools render:og-gallery [outPath]
 
 import { join } from "node:path";
 
 import { loadImage, type SKRSContext2D } from "@napi-rs/canvas";
 import {
-  W,
-  H,
+  OG_CARD,
   BG_BOT,
   registerBrandFonts,
   roundRectPath,
@@ -20,14 +19,16 @@ import {
   paintEllipseGradient,
   paintHeadlineCopy,
   type HeadlineCopy,
-} from "@/utils/og-card";
+} from "@createrington/brand-canvas";
 import {
   ASSETS,
   TEAM,
   paintPosedFigure,
   writeCard,
   type PosedFigureSpec,
-} from "./og-shared";
+} from "../shared";
+
+const { width: W, height: H } = OG_CARD;
 
 const amber = (a: number) => `rgba(255,185,0,${a})`;
 

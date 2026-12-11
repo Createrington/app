@@ -3,35 +3,35 @@
 // hero tagline on the left, two site windows behind the Blender team render
 // from assets/team-art/ on the right.
 //
-// Run: pnpm --filter @createrington/server util:render-social-preview [outPath]
+// Run: pnpm --filter @createrington/tools render:social-preview [outPath]
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { createCanvas, loadImage, type SKRSContext2D } from "@napi-rs/canvas";
-import { fitFontSize } from "@/utils/canvas";
+import { loadImage, type SKRSContext2D } from "@napi-rs/canvas";
 import {
+  fitFontSize,
   BG_TOP,
   BG_BOT,
   AMBER,
   FOREGROUND,
   MUTED,
   registerBrandFonts,
+  loadWordmark,
   paintUrlChip,
   paintBrowserFrame,
+  renderCard,
   type BrowserFrame,
-} from "@/utils/og-card";
-import { ASSETS } from "./og-shared";
+} from "@createrington/brand-canvas";
 
 const W = 1280;
 const H = 640;
-const SUPERSAMPLE = 2;
 const TEXT_X = 56;
 const TEAM_HEIGHT = 400;
 
 const here = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = join(here, "..", "..", "..", "..", "..");
+const REPO_ROOT = join(here, "..", "..", "..");
 const SHOTS = join(REPO_ROOT, "screenshots");
 const TEAM_RENDER = join(here, "assets", "team-art", "heroes-deep.png");
 
@@ -95,7 +95,7 @@ async function paintTeam(ctx: SKRSContext2D): Promise<void> {
 }
 
 async function paintText(ctx: SKRSContext2D): Promise<void> {
-  const wordmark = await loadImage(join(ASSETS, "createrington-wordmark.png"));
+  const wordmark = await loadWordmark();
   const wordmarkW = 330;
   ctx.drawImage(
     wordmark,
@@ -145,23 +145,18 @@ async function main(): Promise<void> {
   const outPath = process.argv[2] ?? join(SHOTS, "social-preview.png");
 
   registerBrandFonts();
-  const canvas = createCanvas(W * SUPERSAMPLE, H * SUPERSAMPLE);
-  const ctx = canvas.getContext("2d");
-  ctx.scale(SUPERSAMPLE, SUPERSAMPLE);
-  ctx.imageSmoothingQuality = "high";
-
-  paintBackground(ctx);
-  await paintWindows(ctx);
-  await paintTeam(ctx);
-  await paintText(ctx);
-
-  const out = createCanvas(W, H);
-  const outCtx = out.getContext("2d");
-  outCtx.imageSmoothingQuality = "high";
-  outCtx.drawImage(canvas, 0, 0, W, H);
+  const png = await renderCard(
+    async (ctx) => {
+      paintBackground(ctx);
+      await paintWindows(ctx);
+      await paintTeam(ctx);
+      await paintText(ctx);
+    },
+    { size: { width: W, height: H } },
+  );
 
   await mkdir(dirname(outPath), { recursive: true });
-  await writeFile(outPath, out.toBuffer("image/png"));
+  await writeFile(outPath, png);
   console.log(`wrote ${outPath} (${W}x${H})`);
 }
 

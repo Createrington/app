@@ -4,32 +4,32 @@
 // The render is exported from minecraft-models/team-art (heroes layout, deep
 // lighting) and committed under assets/team-art/.
 //
-// Run: pnpm --filter @createrington/server util:render-readme-banner [outPath]
+// Run: pnpm --filter @createrington/tools render:readme-banner [outPath]
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { createCanvas, loadImage, type SKRSContext2D } from "@napi-rs/canvas";
-import { fitFontSize } from "@/utils/canvas";
+import { loadImage, type SKRSContext2D } from "@napi-rs/canvas";
 import {
+  fitFontSize,
   BG_TOP,
   BG_BOT,
   AMBER,
   FOREGROUND,
   MUTED,
   registerBrandFonts,
+  loadWordmark,
   paintUrlChip,
-} from "@/utils/og-card";
-import { ASSETS } from "./og-shared";
+  renderCard,
+} from "@createrington/brand-canvas";
 
 const W = 1280;
 const H = 400;
-const SCALE = 2;
 const TEXT_X = 56;
 
 const here = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = join(here, "..", "..", "..", "..", "..");
+const REPO_ROOT = join(here, "..", "..", "..");
 const TEAM_RENDER = join(here, "assets", "team-art", "heroes-deep.png");
 
 function paintBackground(ctx: SKRSContext2D): void {
@@ -66,7 +66,7 @@ async function paintTeam(ctx: SKRSContext2D): Promise<void> {
 }
 
 async function paintText(ctx: SKRSContext2D): Promise<void> {
-  const wordmark = await loadImage(join(ASSETS, "createrington-wordmark.png"));
+  const wordmark = await loadWordmark();
   const wordmarkW = 300;
   ctx.drawImage(
     wordmark,
@@ -123,19 +123,19 @@ async function main(): Promise<void> {
     process.argv[2] ?? join(REPO_ROOT, "screenshots", "readme", "banner.png");
 
   registerBrandFonts();
-  const canvas = createCanvas(W * SCALE, H * SCALE);
-  const ctx = canvas.getContext("2d");
-  ctx.scale(SCALE, SCALE);
-  ctx.imageSmoothingQuality = "high";
-
-  paintBackground(ctx);
-  await paintTeam(ctx);
-  await paintText(ctx);
-  paintBorder(ctx);
+  const png = await renderCard(
+    async (ctx) => {
+      paintBackground(ctx);
+      await paintTeam(ctx);
+      await paintText(ctx);
+      paintBorder(ctx);
+    },
+    { size: { width: W, height: H }, downscale: false },
+  );
 
   await mkdir(dirname(outPath), { recursive: true });
-  await writeFile(outPath, canvas.toBuffer("image/png"));
-  console.log(`wrote ${outPath} (${W * SCALE}x${H * SCALE})`);
+  await writeFile(outPath, png);
+  console.log(`wrote ${outPath} (${W * 2}x${H * 2})`);
 }
 
 void main().catch((err) => {

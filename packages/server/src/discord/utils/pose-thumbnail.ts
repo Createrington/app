@@ -1,5 +1,5 @@
 import { createCanvas, loadImage } from "@napi-rs/canvas";
-import { computeBBox } from "@/utils/canvas";
+import { computeBBox } from "@createrington/brand-canvas";
 
 const SIZE = 768;
 const INSET = 24;

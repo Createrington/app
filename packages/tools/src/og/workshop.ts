@@ -8,7 +8,7 @@
 // other card using it) and re-run with SKIN_API_KEY in the environment. Mod
 // logos are fetched from the CurseForge CDN at render time.
 //
-// Run: pnpm --filter @createrington/server util:render-og-workshop [outPath]
+// Run: pnpm --filter @createrington/tools render:og-workshop [outPath]
 
 import { join } from "node:path";
 
@@ -19,22 +19,23 @@ import {
   type SKRSContext2D,
 } from "@napi-rs/canvas";
 import {
-  W,
-  H,
+  OG_CARD,
   BG_BOT,
   AMBER,
   registerBrandFonts,
   paintEllipseGradient,
   paintHeadlineCopy,
   type HeadlineCopy,
-} from "@/utils/og-card";
+} from "@createrington/brand-canvas";
 import {
   ASSETS,
   TEAM,
   paintPosedFigure,
   writeCard,
   type PosedFigureSpec,
-} from "./og-shared";
+} from "../shared";
+
+const { width: W, height: H } = OG_CARD;
 
 // Upvote red from the workshop leaderboard heart (Tailwind red-400, OkLCH
 // converted to sRGB).
