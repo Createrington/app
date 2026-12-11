@@ -1,3 +1,15 @@
+## v1.86.1 (2026-12-11)
+
+### @createrington/server (1.86.0 → 1.86.1)
+- [refactor] Paint the leaderboard og card, Discord welcome cards and pose thumbnails through the shared `@createrington/brand-canvas` package, no behavior change
+- [chore] Move the `util:render-*` og card, README banner, social preview and installer asset scripts out of the server into `@createrington/tools`
+
+### @createrington/client (0.2.109 → 0.2.110)
+- [fix] Fix the "Get an API key" button on the skin API promo opening the retired invite request page instead of the skin API's register page
+
+### @createrington/tools (new: 1.0.0)
+- [add] Add a `tools` workspace for the og card, README banner, social preview and launcher installer asset renderers, run as `pnpm --filter @createrington/tools render:<name>`
+
 ## v1.86.0 (2026-12-11)
 
 ### @createrington/server (1.85.2 → 1.86.0)
