@@ -42,25 +42,51 @@ async function getPlaytimeManager(): Promise<
   }
 }
 
-export class ServersController {
-  static async getStatus(_req: Request, res: Response): Promise<void> {
-    const {
-      query: { server: slug },
-    } = getValidated<{ query: ServerStatusQuery }>(res);
+type BadgeState = "online" | "maintenance" | "offline" | "unknown";
 
-    const configs = SERVERS.filter((server) => !slug || server.slug === slug);
+const BADGE_COLORS: Record<BadgeState, string> = {
+  online: "brightgreen",
+  maintenance: "ffb900",
+  offline: "red",
+  unknown: "lightgrey",
+};
 
-    if (slug && configs.length === 0) {
-      throw new NotFoundError(`Server "${slug}" not found`);
-    }
+const BADGE_PRECEDENCE: readonly BadgeState[] = [
+  "online",
+  "maintenance",
+  "offline",
+  "unknown",
+];
 
-    const manager = await getPlaytimeManager();
+export interface ServerStatusBadge {
+  schemaVersion: 1;
+  label: string;
+  message: BadgeState;
+  color: string;
+}
 
-    const servers: ServerStatusEntry[] = buildServerStatuses(
-      manager,
-      buildServerStatusSummary,
-      configs,
-    ).map((summary) => ({
+function badgeState(server: ServerStatusEntry): BadgeState {
+  return server.maintenance ? "maintenance" : server.status;
+}
+
+function selectServers(slug: string | undefined) {
+  const configs = SERVERS.filter((server) => !slug || server.slug === slug);
+
+  if (slug && configs.length === 0) {
+    throw new NotFoundError(`Server "${slug}" not found`);
+  }
+
+  return configs;
+}
+
+async function listServerStatuses(
+  slug: string | undefined,
+): Promise<ServerStatusEntry[]> {
+  const configs = selectServers(slug);
+  const manager = await getPlaytimeManager();
+
+  return buildServerStatuses(manager, buildServerStatusSummary, configs).map(
+    (summary) => ({
       id: summary.serverId,
       slug: summary.serverSlug,
       name: summary.serverName,
@@ -68,7 +94,17 @@ export class ServersController {
       maintenance: summary.maintenance,
       playerCount: summary.playerCount,
       maxPlayers: summary.maxPlayers,
-    }));
+    }),
+  );
+}
+
+export class ServersController {
+  static async getStatus(_req: Request, res: Response): Promise<void> {
+    const {
+      query: { server: slug },
+    } = getValidated<{ query: ServerStatusQuery }>(res);
+
+    const servers = await listServerStatuses(slug);
 
     const body: ServerStatusResponse = {
       servers,
@@ -77,6 +113,26 @@ export class ServersController {
         0,
       ),
       generatedAt: new Date().toISOString(),
+    };
+
+    res.setHeader("Cache-Control", CACHE_CONTROL);
+    res.json(body);
+  }
+
+  static async getBadge(_req: Request, res: Response): Promise<void> {
+    const {
+      query: { server: slug },
+    } = getValidated<{ query: ServerStatusQuery }>(res);
+
+    const states = new Set((await listServerStatuses(slug)).map(badgeState));
+    const state =
+      BADGE_PRECEDENCE.find((candidate) => states.has(candidate)) ?? "unknown";
+
+    const body: ServerStatusBadge = {
+      schemaVersion: 1,
+      label: "Server",
+      message: state,
+      color: BADGE_COLORS[state],
     };
 
     res.setHeader("Cache-Control", CACHE_CONTROL);
