@@ -6,15 +6,14 @@
 // keyed by username and pose); to refresh one, delete it and re-run with
 // SKIN_API_KEY set.
 //
-// Run: pnpm --filter @createrington/server util:render-og-team [outPath]
+// Run: pnpm --filter @createrington/tools render:og-team [outPath]
 
 import { join } from "node:path";
 
 import { loadImage, type SKRSContext2D } from "@napi-rs/canvas";
-import { computeBBox } from "@/utils/canvas";
 import {
-  W,
-  H,
+  computeBBox,
+  OG_CARD,
   BG_BOT,
   registerBrandFonts,
   drawImageCover,
@@ -22,14 +21,16 @@ import {
   paintFigure,
   paintHeadlineCopy,
   type HeadlineCopy,
-} from "@/utils/og-card";
+} from "@createrington/brand-canvas";
 import {
   ASSETS,
   TEAM,
   getPoseFigure,
   writeCard,
   type PoseFigureRequest,
-} from "./og-shared";
+} from "../shared";
+
+const { width: W, height: H } = OG_CARD;
 
 const amber = (a: number) => `rgba(255,185,0,${a})`;
 

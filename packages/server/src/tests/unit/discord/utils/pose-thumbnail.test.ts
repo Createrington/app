@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { squarePoseThumbnail } from "@/discord/utils/pose-thumbnail";
-import { computeBBox } from "@/utils/canvas";
+import { computeBBox } from "@createrington/brand-canvas";
 
 function poseRender(
   figure: { x: number; y: number; width: number; height: number } | null,

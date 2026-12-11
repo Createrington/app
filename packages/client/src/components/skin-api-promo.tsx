@@ -1,10 +1,7 @@
 import { KNOWN_POSES } from "createrington-skin-api";
 import { ArrowUpRight, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  SKIN_API_DOCS_URL,
-  SKIN_API_REQUEST_INVITE_URL,
-} from "@/lib/external-urls";
+import { SKIN_API_DOCS_URL, SKIN_API_REGISTER_URL } from "@/lib/external-urls";
 import { cn } from "@/lib/utils";
 
 const FIGURES = [
@@ -74,7 +71,7 @@ export function SkinApiPromo() {
         <div className="flex flex-wrap justify-center gap-3 @xl:col-start-2 @xl:justify-start @5xl:col-start-3 @5xl:row-start-1">
           <Button asChild>
             <a
-              href={SKIN_API_REQUEST_INVITE_URL}
+              href={SKIN_API_REGISTER_URL}
               target="_blank"
               rel="noopener noreferrer"
             >

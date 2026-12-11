@@ -1,7 +1,6 @@
 // Script-only plumbing for the og card renderers: client asset paths, the
 // committed posed-figure cache, and the render-to-file wrapper. The canvas
-// primitives and brand tokens live in @/utils/og-card so the server can paint
-// live cards with the same look.
+// primitives and brand tokens come from @createrington/brand-canvas.
 
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -10,23 +9,19 @@ import { fileURLToPath } from "node:url";
 
 import { loadImage, type Image, type SKRSContext2D } from "@napi-rs/canvas";
 import {
+  OG_CARD,
   paintFigure,
   renderCard,
-  W,
-  H,
   type FigurePlacement,
   type FigureStyle,
-} from "@/utils/og-card";
-
-// Deep import on purpose: the @/services/skin-api barrel pulls in @/config,
-// whose env validation these standalone scripts cannot satisfy.
-import { MAX_QUALITY_RENDER } from "@/services/skin-api/quality";
+} from "@createrington/brand-canvas";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const PUBLIC = join(here, "..", "..", "..", "..", "client", "public");
+const PUBLIC = join(here, "..", "..", "client", "public");
 export const ASSETS = join(PUBLIC, "assets");
 // One cache for every card's posed figures, keyed by username and pose.
 const FIGURES = join(here, "assets", "figures");
+const FIGURE_RENDER_SIZE = { width: 1366, height: 2048 } as const;
 
 export const TEAM = {
   saunhardy: {
@@ -88,12 +83,12 @@ export async function getPoseFigure(req: PoseFigureRequest): Promise<Image> {
     (style === "default" ? "" : `-${style}`) + (outline ? "" : "-plain");
   const file = join(FIGURES, `${req.username}-${req.pose}${variant}.png`);
   if (!existsSync(file)) {
-    const { width, height } = MAX_QUALITY_RENDER;
+    const { width, height } = FIGURE_RENDER_SIZE;
     const apiKey = process.env.SKIN_API_KEY;
     if (!apiKey) {
       throw new Error(
         `Missing cached figure (${file}) and SKIN_API_KEY is not set. ` +
-          `Re-run this card's util:render-og-* script once with the ` +
+          `Re-run this card's render:og-* script once with the ` +
           `skin-api key in the environment to populate the cache, e.g. ` +
           `via infisical run --env=dev`,
       );
@@ -148,5 +143,5 @@ export async function writeCard(
   const png = await renderCard(paint);
   await mkdir(dirname(outPath), { recursive: true });
   await writeFile(outPath, png);
-  console.log(`wrote ${outPath} (${W}x${H})`);
+  console.log(`wrote ${outPath} (${OG_CARD.width}x${OG_CARD.height})`);
 }
