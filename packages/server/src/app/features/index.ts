@@ -14,6 +14,7 @@ import renderRoutes from "./render/render.routes";
 import ogRoutes from "./og/og.routes";
 import trainRoutes from "./mod/trains/trains.routes";
 import internalPresenceRoutes from "./internal/presence/presence.routes";
+import internalMemberLookupRoutes from "./internal/member-lookup/member-lookup.routes";
 import internalSsoExchangeRoutes from "./internal/sso-exchange/sso-exchange.routes";
 import adminChatRoutes from "./admin-chat/admin-chat.routes";
 import { registerLauncherRoutes } from "./launcher";
@@ -42,6 +43,7 @@ export function registerRoutes(app: Express): void {
 
   if (config.internal.secret) {
     app.use(`${API_PREFIX}/internal/sso-exchange`, internalSsoExchangeRoutes);
+    app.use(`${API_PREFIX}/internal/member-lookup`, internalMemberLookupRoutes);
     logger.info("Internal skin-api routes registered");
   }
 
