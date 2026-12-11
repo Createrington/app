@@ -1,10 +1,17 @@
 import { describe, it, expect, vi } from "vitest";
 
-vi.mock("@/config", () => ({
-  default: { sync: { secret: null }, internal: { secret: null } },
+const { internal } = vi.hoisted(() => ({
+  internal: { secret: null as string | null },
 }));
 
-import { requireHeaderSecret } from "@/app/middleware/header-secret.middleware";
+vi.mock("@/config", () => ({
+  default: { sync: { secret: null }, internal },
+}));
+
+import {
+  carriesInternalSecret,
+  requireHeaderSecret,
+} from "@/app/middleware/header-secret.middleware";
 import { UnauthorizedError } from "@/errors";
 import { fakeReq, fakeRes } from "@/tests/helpers/http";
 
@@ -49,5 +56,24 @@ describe("requireHeaderSecret", () => {
     expect(check({ "x-test-secret": "" }, null)[0]).toBeInstanceOf(
       UnauthorizedError,
     );
+  });
+});
+
+describe("carriesInternalSecret", () => {
+  function carries(headers: Record<string, unknown>): boolean {
+    return carriesInternalSecret(fakeReq({ headers }));
+  }
+
+  it("recognises nobody while the secret is unset", () => {
+    expect(carries({ "x-internal-secret": "" })).toBe(false);
+  });
+
+  it("recognises only the configured internal secret", () => {
+    internal.secret = SECRET;
+
+    expect(carries({ "x-internal-secret": SECRET })).toBe(true);
+    expect(carries({ "x-internal-secret": "nope" })).toBe(false);
+    expect(carries({ "x-sync-secret": SECRET })).toBe(false);
+    expect(carries({})).toBe(false);
   });
 });
