@@ -27,6 +27,7 @@ import {
 
 const W = 1280;
 const H = 640;
+const SUPERSAMPLE = 2;
 const TEXT_X = 56;
 const TEAM_HEIGHT = 400;
 
@@ -152,7 +153,7 @@ async function main(): Promise<void> {
       await paintTeam(ctx);
       await paintText(ctx);
     },
-    { size: { width: W, height: H } },
+    { size: { width: W, height: H }, supersample: SUPERSAMPLE },
   );
 
   await mkdir(dirname(outPath), { recursive: true });

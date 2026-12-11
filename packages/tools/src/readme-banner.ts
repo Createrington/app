@@ -26,6 +26,7 @@ import {
 
 const W = 1280;
 const H = 400;
+const SCALE = 2;
 const TEXT_X = 56;
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -130,12 +131,12 @@ async function main(): Promise<void> {
       await paintText(ctx);
       paintBorder(ctx);
     },
-    { size: { width: W, height: H }, downscale: false },
+    { size: { width: W, height: H }, supersample: SCALE, downscale: false },
   );
 
   await mkdir(dirname(outPath), { recursive: true });
   await writeFile(outPath, png);
-  console.log(`wrote ${outPath} (${W * 2}x${H * 2})`);
+  console.log(`wrote ${outPath} (${W * SCALE}x${H * SCALE})`);
 }
 
 void main().catch((err) => {
