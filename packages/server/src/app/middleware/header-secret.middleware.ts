@@ -1,7 +1,20 @@
 import config from "@/config";
-import type { RequestHandler } from "express";
+import type { Request, RequestHandler } from "express";
 import { UnauthorizedError } from "@/errors";
 import { timingSafeEqualStrings } from "@/utils/timing-safe-equal";
+
+function carriesSecret(
+  req: Request,
+  header: string,
+  expected: string | null | undefined,
+): boolean {
+  const provided = req.headers[header];
+  return (
+    typeof provided === "string" &&
+    !!expected &&
+    timingSafeEqualStrings(provided, expected)
+  );
+}
 
 export function requireHeaderSecret(
   header: string,
@@ -9,19 +22,19 @@ export function requireHeaderSecret(
   label: string,
 ): RequestHandler {
   return (req, _res, next) => {
-    const provided = req.headers[header];
-    const expected = secret();
-    if (
-      typeof provided !== "string" ||
-      !expected ||
-      !timingSafeEqualStrings(provided, expected)
-    ) {
+    if (!carriesSecret(req, header, secret())) {
       logger.warn(`Invalid ${label} received on ${req.baseUrl}${req.path}`);
       next(new UnauthorizedError(`Invalid ${label}`));
       return;
     }
     next();
   };
+}
+
+const INTERNAL_SECRET_HEADER = "x-internal-secret";
+
+export function carriesInternalSecret(req: Request): boolean {
+  return carriesSecret(req, INTERNAL_SECRET_HEADER, config.internal.secret);
 }
 
 export const verifySyncSecret = requireHeaderSecret(
@@ -31,7 +44,7 @@ export const verifySyncSecret = requireHeaderSecret(
 );
 
 export const verifyInternalSecret = requireHeaderSecret(
-  "x-internal-secret",
+  INTERNAL_SECRET_HEADER,
   () => config.internal.secret,
   "internal secret",
 );

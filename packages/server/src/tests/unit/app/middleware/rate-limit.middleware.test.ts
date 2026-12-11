@@ -7,10 +7,12 @@ vi.mock("@/services/redis", () => ({
 }));
 
 import express from "express";
+import config from "@/config";
 import {
   authLimiter,
   authRefreshLimiter,
   globalLimiter,
+  internalSsoLimiter,
   launcherPackLimiter,
   messageSendLimiter,
   skinAvatarLimiter,
@@ -22,12 +24,23 @@ const packStandIn = vi.fn((_req, res) => res.status(200).end());
 const poseStandIn = vi.fn((_req, res) => res.status(200).end());
 const avatarStandIn = vi.fn((_req, res) => res.status(200).end());
 const pageStandIn = vi.fn((_req, res) => res.status(200).end());
+const internalStandIn = vi.fn((_req, res) => res.status(200).end());
+
+const INTERNAL_SECRET = "s".repeat(32);
 
 let server: Server;
 let baseUrl: string;
 
 beforeAll(async () => {
+  (config.internal as { secret: string }).secret = INTERNAL_SECRET;
   const app = express();
+  app.post(
+    "/api/internal/member-lookup",
+    globalLimiter,
+    internalSsoLimiter,
+    internalStandIn,
+  );
+  app.post("/api/internal/sso-exchange", internalSsoLimiter, internalStandIn);
   app.post(
     "/api/messages",
     (req, _res, next) => {
@@ -148,7 +161,7 @@ describe("skinAvatarLimiter", () => {
 });
 
 describe("globalLimiter", () => {
-  it("caps proxied visitors at 600 requests per window and never limits the in-process render browser", async () => {
+  it("caps proxied visitors at 600 requests per window, the internal secret included outside the internal routes, and never limits the in-process render browser", async () => {
     const proxied = { "x-forwarded-for": "203.0.113.8" };
     for (let i = 0; i < 600; i++) {
       expect(
@@ -159,10 +172,55 @@ describe("globalLimiter", () => {
     expect(
       (await fetch(`${baseUrl}/render/profile`, { headers: proxied })).status,
     ).toBe(429);
+    expect(
+      (
+        await fetch(`${baseUrl}/render/profile`, {
+          headers: { ...proxied, "x-internal-secret": INTERNAL_SECRET },
+        })
+      ).status,
+    ).toBe(429);
     for (let i = 0; i < 5; i++) {
       expect((await fetch(`${baseUrl}/render/profile`)).status).toBe(200);
     }
     expect(pageStandIn).toHaveBeenCalledTimes(605);
+  });
+});
+
+describe("internalSsoLimiter", () => {
+  function askInternal(
+    route: "member-lookup" | "sso-exchange",
+    secret?: string,
+  ): Promise<Response> {
+    return fetch(`${baseUrl}/api/internal/${route}`, {
+      method: "POST",
+      headers: {
+        "x-forwarded-for": "203.0.113.11",
+        ...(secret ? { "x-internal-secret": secret } : {}),
+      },
+    });
+  }
+
+  it("never limits a caller that carries the internal secret, on its own budget or the global one", async () => {
+    for (let i = 0; i < 601; i++) {
+      expect((await askInternal("member-lookup", INTERNAL_SECRET)).status).toBe(
+        200,
+      );
+    }
+    expect(internalStandIn).toHaveBeenCalledTimes(601);
+  });
+
+  it("caps callers without the secret at 60 a minute, without spending the budget of the one that has it", async () => {
+    internalStandIn.mockClear();
+    for (let i = 0; i < 60; i++) {
+      expect((await askInternal("sso-exchange", "wrong")).status).toBe(200);
+    }
+
+    expect((await askInternal("sso-exchange", "wrong")).status).toBe(429);
+    expect((await askInternal("sso-exchange")).status).toBe(429);
+    expect((await askInternal("sso-exchange", INTERNAL_SECRET)).status).toBe(
+      200,
+    );
+    expect(internalStandIn).toHaveBeenCalledTimes(61);
   });
 });
 

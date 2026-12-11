@@ -1,10 +1,12 @@
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import type { Request, Response } from "express";
 import { createRateLimitStore } from "@/services/rate-limit";
+import { carriesInternalSecret } from "./header-secret.middleware";
 import { isLoopbackRequest } from "./server-ip.middleware";
 
 const AVATAR_PATH = /^\/api\/skin\/[^/]+\/avatar$/;
 const AUTH_REFRESH_PATH = "/refresh";
+const INTERNAL_PATH_PREFIX = "/api/internal/";
 
 function rateLimitHandler(req: Request, res: Response) {
   logger.warn(`[RateLimit] IP ${req.ip} exceeded rate limit on ${req.path}`);
@@ -26,6 +28,7 @@ export const globalLimiter = rateLimit({
   handler: rateLimitHandler,
   skip: (req) =>
     isLoopbackRequest(req) ||
+    (req.path.startsWith(INTERNAL_PATH_PREFIX) && carriesInternalSecret(req)) ||
     req.path === "/api/claude-chat/stream" ||
     req.path === "/api/health" ||
     req.path.startsWith("/api/modpacks/") ||
@@ -137,6 +140,7 @@ export const internalSsoLimiter = rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
   handler: rateLimitHandler,
+  skip: carriesInternalSecret,
   store: createRateLimitStore("internal-sso"),
 });
 
