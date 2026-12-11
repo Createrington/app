@@ -1,3 +1,8 @@
+## v1.86.0 (2026-12-11)
+
+### @createrington/server (1.85.2 → 1.86.0)
+- [add] Add `GET /api/servers/status/badge`, a shields.io endpoint badge that shows the server as online, maintenance or offline (red when down), with an optional `server` slug filter
+
 ## v1.85.2 (2026-12-10)
 
 ### @createrington/server (1.85.1 → 1.85.2)
