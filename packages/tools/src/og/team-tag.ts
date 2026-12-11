@@ -4,7 +4,7 @@
 // plate textures the game uses. The editor's starting plate (CRTN, brass) lies
 // on top of the pile.
 //
-// Run: pnpm --filter @createrington/server util:render-og-team-tag [outPath]
+// Run: pnpm --filter @createrington/tools render:og-team-tag [outPath]
 
 import { join } from "node:path";
 
@@ -24,16 +24,17 @@ import {
   type PlateDesign,
 } from "@createrington/shared/team-tag";
 import {
-  W,
-  H,
+  OG_CARD,
   BG_BOT,
   registerBrandFonts,
   drawImageCover,
   paintEllipseGradient,
   paintHeadlineCopy,
   type HeadlineCopy,
-} from "@/utils/og-card";
-import { ASSETS, writeCard } from "./og-shared";
+} from "@createrington/brand-canvas";
+import { ASSETS, writeCard } from "../shared";
+
+const { width: W, height: H } = OG_CARD;
 
 const TEAM_TAG_ASSETS = join(ASSETS, "team-tag");
 const PLATE_LETTER_ROWS = ["ABCDEFGHIJKLMNOPQR", "STUVWXYZ0123456789"];

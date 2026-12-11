@@ -1,20 +1,21 @@
-import type { Image, SKRSContext2D } from "@napi-rs/canvas";
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadImage, type Image, type SKRSContext2D } from "@napi-rs/canvas";
 import { formatCompactMoney } from "@createrington/shared/format";
-import { fitFontSize } from "@/utils/canvas";
 import {
   BG_BOT,
   drawImageCover,
+  fitFontSize,
   FOREGROUND,
-  H,
-  loadServerAsset,
   MUTED,
+  OG_CARD,
   paintEllipseGradient,
   paintFigure,
   roundRectPath,
-  W,
   paintHeadlineCopy,
   type HeadlineCopy,
-} from "@/utils/og-card";
+} from "@createrington/brand-canvas";
 import type { TopRoleMetric } from "@/services/discord/role/top-role-holder.service";
 
 export interface CardSlot {
@@ -32,6 +33,17 @@ const ROLE_RGB: Record<string, string> = {
   capitalist: "245,166,35",
 };
 const FALLBACK_RGB = "161,161,170";
+
+const { width: W, height: H } = OG_CARD;
+
+const BACKDROP = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+  "assets",
+  "og",
+  "dark-warehouse.webp",
+);
 
 const GROUND_Y = 452;
 
@@ -95,7 +107,7 @@ async function paintBackdrop(ctx: SKRSContext2D): Promise<void> {
   ctx.fillStyle = BG_BOT;
   ctx.fillRect(0, 0, W, H);
 
-  const hero = await loadServerAsset("og", "dark-warehouse.webp");
+  const hero = await loadImage(await readFile(BACKDROP));
   ctx.save();
   ctx.filter = "grayscale(0.4) brightness(0.72) blur(3px)";
   drawImageCover(ctx, hero, 0, 0, W, H, "center");

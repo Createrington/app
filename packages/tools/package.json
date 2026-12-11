@@ -1,0 +1,36 @@
+{
+  "name": "@createrington/tools",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "render:og-card": "tsx src/og/card.ts",
+    "render:og-gallery": "tsx src/og/gallery.ts",
+    "render:og-structure-packs": "tsx src/og/structure-packs.ts",
+    "render:og-team": "tsx src/og/team.ts",
+    "render:og-team-tag": "tsx src/og/team-tag.ts",
+    "render:og-workshop": "tsx src/og/workshop.ts",
+    "render:readme-banner": "tsx src/readme-banner.ts",
+    "render:social-preview": "tsx src/social-preview.ts",
+    "render:installer-assets": "tsx src/installer-assets.ts"
+  },
+  "dependencies": {
+    "@createrington/brand-canvas": "0.1.0",
+    "@createrington/shared": "workspace:*",
+    "@napi-rs/canvas": "^0.1.100"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^26.6.11",
+    "eslint": "^9.39.2",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "globals": "^16.5.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.56.1"
+  }
+}

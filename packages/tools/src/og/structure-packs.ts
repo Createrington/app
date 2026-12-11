@@ -7,7 +7,7 @@
 // relevant assets/figures/<username>-<pose>.png (which re-renders it for any
 // other card using it) and re-run with SKIN_API_KEY in the environment.
 //
-// Run: pnpm --filter @createrington/server util:render-og-structure-packs [outPath]
+// Run: pnpm --filter @createrington/tools render:og-structure-packs [outPath]
 
 import { join } from "node:path";
 
@@ -18,22 +18,23 @@ import {
   type SKRSContext2D,
 } from "@napi-rs/canvas";
 import {
-  W,
-  H,
+  OG_CARD,
   BG_BOT,
   registerBrandFonts,
   drawImageCover,
   paintEllipseGradient,
   paintHeadlineCopy,
   type HeadlineCopy,
-} from "@/utils/og-card";
+} from "@createrington/brand-canvas";
 import {
   ASSETS,
   TEAM,
   paintPosedFigure,
   writeCard,
   type PosedFigureSpec,
-} from "./og-shared";
+} from "../shared";
+
+const { width: W, height: H } = OG_CARD;
 
 // Portal palette from the packs hero CSS (OkLCH converted to sRGB).
 const blue = (a: number) => `rgba(29,132,245,${a})`;

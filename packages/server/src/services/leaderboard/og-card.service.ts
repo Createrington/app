@@ -3,7 +3,7 @@ import {
   topRoleHolderService,
   type TopRoleView,
 } from "@/services/discord/role/top-role-holder.service";
-import { registerBrandFonts, renderCard } from "@/utils/og-card";
+import { registerBrandFonts, renderCard } from "@createrington/brand-canvas";
 import {
   paintLeaderboardsCard,
   SLOT_ORDER,

@@ -32,6 +32,9 @@
       "entry": ["src/db/**/*.ts"],
       "project": ["src/**/*.ts"]
     },
+    "packages/tools": {
+      "project": ["src/**/*.ts"]
+    },
     "packages/api-types": {
       "project": ["src/**/*.ts"],
       "ignoreDependencies": ["@trpc/server"]

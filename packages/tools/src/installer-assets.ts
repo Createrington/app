@@ -3,9 +3,9 @@
 // installer-header.bmp, plus a high-res PNG master of each under masters/.
 //
 // The sidebar figures come from the shared posed-figure cache (see
-// og-shared.ts); a missing entry needs SKIN_API_KEY in the environment once.
+// shared.ts); a missing entry needs SKIN_API_KEY in the environment once.
 //
-// Run: pnpm --filter @createrington/server util:render-installer-assets [outDir]
+// Run: pnpm --filter @createrington/tools render:installer-assets [outDir]
 // (outDir defaults to tmp/launcher-installer at the repo root)
 
 import { mkdir, writeFile } from "node:fs/promises";
@@ -19,12 +19,11 @@ import {
   type Image,
   type SKRSContext2D,
 } from "@napi-rs/canvas";
-import { computeBBox } from "@/utils/canvas";
-import { drawImageCover } from "@/utils/og-card";
-import { ASSETS, TEAM, getPoseFigure } from "./og-shared";
+import { computeBBox, drawImageCover } from "@createrington/brand-canvas";
+import { ASSETS, TEAM, getPoseFigure } from "./shared";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = join(here, "..", "..", "..", "..", "..");
+const REPO_ROOT = join(here, "..", "..", "..");
 
 const SUPERSAMPLE = 4;
 const MASTER_SCALE = 4;

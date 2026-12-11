@@ -9,34 +9,36 @@
 // deleting an entry re-renders it for whichever cards use it. To refresh after
 // a skin change, delete the relevant assets/figures/<username>-<pose>.png and
 // re-run with the skin-api key in the environment:
-//   infisical run --env=dev -- pnpm --filter @createrington/server util:render-og-card
+//   infisical run --env=dev -- pnpm --filter @createrington/tools render:og-card
 //
-// Run: pnpm --filter @createrington/server util:render-og-card [outPath]
+// Run: pnpm --filter @createrington/tools render:og-card [outPath]
 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { loadImage, type Image, type SKRSContext2D } from "@napi-rs/canvas";
-import { computeBBox, fitFontSize } from "@/utils/canvas";
 import {
-  W,
-  H,
+  computeBBox,
+  fitFontSize,
+  OG_CARD,
   BG_TOP,
   BG_BOT,
   AMBER,
   FOREGROUND,
   MUTED,
-  TEXT_X,
+  OG_TEXT_X,
   registerBrandFonts,
   paintUrlChip,
   paintWordmark,
   paintBrowserFrame,
   type BrowserFrame,
-} from "@/utils/og-card";
-import { ASSETS, TEAM, getPoseFigure, writeCard } from "./og-shared";
+} from "@createrington/brand-canvas";
+import { ASSETS, TEAM, getPoseFigure, writeCard } from "../shared";
+
+const { width: W, height: H } = OG_CARD;
 
 const here = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = join(here, "..", "..", "..", "..", "..");
+const REPO_ROOT = join(here, "..", "..", "..", "..");
 const SHOTS = join(REPO_ROOT, "screenshots");
 
 interface FrameSpec extends BrowserFrame {
@@ -170,24 +172,24 @@ async function paintText(ctx: SKRSContext2D): Promise<void> {
 
   ctx.font = tagFont(tagSize);
   ctx.fillStyle = FOREGROUND;
-  ctx.fillText("Build ", TEXT_X, line1Y);
+  ctx.fillText("Build ", OG_TEXT_X, line1Y);
   const buildW = ctx.measureText("Build ").width;
   ctx.fillStyle = AMBER;
-  ctx.fillText("Big.", TEXT_X + buildW, line1Y);
+  ctx.fillText("Big.", OG_TEXT_X + buildW, line1Y);
 
   ctx.fillStyle = FOREGROUND;
-  ctx.fillText("Automate ", TEXT_X, line2Y);
+  ctx.fillText("Automate ", OG_TEXT_X, line2Y);
   const autoW = ctx.measureText("Automate ").width;
   ctx.fillStyle = AMBER;
-  ctx.fillText("Everything.", TEXT_X + autoW, line2Y);
+  ctx.fillText("Everything.", OG_TEXT_X + autoW, line2Y);
 
   // Subtitle.
   const subY = line2Y + 42;
   ctx.font = `400 21px Outfit`;
   ctx.fillStyle = MUTED;
-  ctx.fillText("A Create-powered Minecraft server.", TEXT_X, subY);
+  ctx.fillText("A Create-powered Minecraft server.", OG_TEXT_X, subY);
 
-  paintUrlChip(ctx, "createrington.com", TEXT_X, subY + 22);
+  paintUrlChip(ctx, "createrington.com", OG_TEXT_X, subY + 22);
 }
 
 // Draws the team lineup under the link. Bottom-aligns each posed figure to a
@@ -213,7 +215,7 @@ async function paintTeam(ctx: SKRSContext2D): Promise<void> {
   const refHeight = Math.max(...loaded.map((f) => f.bbox.height));
   const scale = figH / refHeight;
 
-  let x = TEXT_X;
+  let x = OG_TEXT_X;
   for (const { img, bbox } of loaded) {
     const drawW = bbox.width * scale;
     const drawH = bbox.height * scale;
