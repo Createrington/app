@@ -1,3 +1,8 @@
+## v1.87.1 (2026-12-12)
+
+### @createrington/client (0.2.110 → 0.2.111)
+- [add] Add a GitHub link to the Createrington organization in the site footer, next to the Discord and CurseForge links
+
 ## v1.87.0 (2026-12-11)
 
 ### @createrington/server (1.86.1 → 1.87.0)
