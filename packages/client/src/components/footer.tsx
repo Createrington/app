@@ -3,10 +3,12 @@ import { ExternalLink, Mail } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { DiscordIcon } from "@/components/icons/discord";
 import { CurseForgeIcon } from "@/components/icons/curseforge";
+import { GitHubIcon } from "@/components/icons/github";
 import {
   CONTACT_EMAIL,
   CURSEFORGE_MODPACK_URL,
   DISCORD_INVITE_URL,
+  GITHUB_ORG_URL,
   SKIN_API_URL,
 } from "@/lib/external-urls";
 import { useQuery } from "@tanstack/react-query";
@@ -22,6 +24,12 @@ const SOCIAL_LINKS = [
     label: "CurseForge modpack",
     href: CURSEFORGE_MODPACK_URL,
     Icon: CurseForgeIcon,
+    external: true,
+  },
+  {
+    label: "GitHub",
+    href: GITHUB_ORG_URL,
+    Icon: GitHubIcon,
     external: true,
   },
   {
