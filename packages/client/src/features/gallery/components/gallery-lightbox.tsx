@@ -60,7 +60,7 @@ export function GalleryLightbox({
       <DialogContent
         onKeyDown={handleKeyDown}
         showCloseButton={false}
-        className="top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 bg-transparent p-0 shadow-none sm:max-w-none"
+        className="top-0 left-0 flex h-dvh max-h-none max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-0 bg-transparent p-0 shadow-none sm:max-w-none"
       >
         <DialogTitle className="sr-only">{altText(item)}</DialogTitle>
         <DialogDescription className="sr-only">

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -41,7 +42,7 @@ export function FormDialog({
   contentClassName,
   asForm = false,
 }: FormDialogProps) {
-  const fields = <div className="space-y-4">{children}</div>;
+  const fields = <DialogBody className="space-y-4">{children}</DialogBody>;
   const footer = (
     <DialogFooter>
       <Button
@@ -86,7 +87,7 @@ export function FormDialog({
         </DialogHeader>
         {asForm ? (
           <form
-            className="grid gap-4"
+            className="flex min-h-0 flex-col gap-4"
             onSubmit={(e) => {
               e.preventDefault();
               if (!disabled && !loading) onConfirm();
