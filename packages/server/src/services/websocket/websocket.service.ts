@@ -31,6 +31,7 @@ import type { CachedMessage } from "@/services/discord/message/cache";
 import type { SessionEndEvent, SessionStartEvent } from "@/services/playtime";
 import { jwtService } from "@/services/auth/jwt";
 import type { JWTPayload } from "@createrington/shared/auth";
+import { hasAmbiguousPath } from "@/utils/request-path";
 
 type SocketData = { user?: JWTPayload };
 type SocketServer = SocketIOServer<
@@ -99,6 +100,8 @@ export class WebSocketService {
         credentials: true,
       },
       path: config.path || "/socket.io",
+      allowRequest: (req, callback) =>
+        callback(null, !hasAmbiguousPath(req.url ?? "")),
     });
 
     this.startTime = new Date();

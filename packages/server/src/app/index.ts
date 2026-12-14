@@ -11,6 +11,7 @@ import {
   authLimiter,
   authRefreshLimiter,
   modpacksLimiter,
+  rejectAmbiguousPath,
   requestLogger,
 } from "./middleware";
 import { appRouter } from "@/trpc/router";
@@ -61,6 +62,8 @@ export function createApp(): Express {
   if (config.envMode.isProd) {
     app.set("trust proxy", 1);
   }
+
+  app.use(rejectAmbiguousPath);
 
   app.use("/api/donations/webhook", express.raw({ type: "application/json" }));
 
