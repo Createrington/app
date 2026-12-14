@@ -1,5 +1,4 @@
 import { trpc, type RouterOutput } from "@/lib/trpc";
-import { cn } from "@/lib/utils";
 import { formatMoney } from "@createrington/shared/format";
 import { Badge } from "@/components/ui/badge";
 import { CellDate, CellText } from "@/components/cell-text";
@@ -8,6 +7,7 @@ import {
   type DataTableColumn,
 } from "@/components/data-table";
 import { PagedTable } from "@/components/paged-table";
+import { SignedMoney } from "@/components/signed-money";
 import { usePagedQuery } from "@/hooks/use-paged-query";
 import { ArrowLeftRight } from "lucide-react";
 import { TabSectionHeader } from "@/features/admin/players/components/tab-section-header";
@@ -49,21 +49,7 @@ export function TransactionsTab({ playerId }: TransactionsTabProps) {
       header: "Amount",
       width: 130,
       align: "right",
-      render: (tx) => {
-        const isPositive = tx.amount >= 0;
-        return (
-          <span
-            {...mask}
-            className={cn(
-              "font-mono text-sm font-medium tabular-nums",
-              isPositive ? "text-emerald-400" : "text-destructive",
-            )}
-          >
-            {isPositive ? "+" : "-"}
-            {formatMoney(Math.abs(tx.amount))}
-          </span>
-        );
-      },
+      render: (tx) => <SignedMoney amount={tx.amount} />,
     },
     {
       key: "before",
