@@ -23,7 +23,7 @@ const OPERATION_FIELDS: FieldSpec[] = [
     name: "operationId",
     type: "string",
     description:
-      "Random UUID generated once per confirmed action and persisted before sending. Resend the same request with the same id after a timeout or restart: the stored answer comes back and nothing changes twice. The same id with a different request is rejected with 409 OPERATION_MISMATCH. A rejection is stored as the answer too, so trying again after one needs a new id.",
+      "Random UUID generated once per confirmed action and persisted before sending. Resend the same request with the same id after a timeout or restart: the stored answer comes back and nothing changes twice. The same id with a different team, player, block or body is rejected with 409 OPERATION_MISMATCH and changes nothing; a block that moved since it sent the request reads the receipt instead. The team name and the rank may differ on a resend. A rejection is stored as the answer too, so trying again after one needs a new id.",
   },
   TEAM_ID,
   {

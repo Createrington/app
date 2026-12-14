@@ -243,6 +243,24 @@ describe("TreasuryRepository (integration)", () => {
       ).toBeNull();
     });
 
+    it("still finds the stored answer when the team was renamed or the rank changed since", async () => {
+      const operation = playerRequest(member);
+      const first = await treasuryRepo.contribute(operation, 100);
+
+      const second = await treasuryRepo.contribute(
+        {
+          ...operation,
+          teamName: "Brass Foundry",
+          actor: { uuid: MEMBER, rank: "officer" },
+        },
+        100,
+      );
+
+      expect(second.replayed).toBe(true);
+      expect(second.result).toEqual(first.result);
+      expect(await balanceRepo.getAmount(MEMBER)).toBe(200);
+    });
+
     it("stores a rejection for too little money, so the same id stays rejected and a new id succeeds", async () => {
       const operation = playerRequest(member);
 
@@ -324,6 +342,47 @@ describe("TreasuryRepository (integration)", () => {
         blockY: BLOCK.y,
         blockZ: BLOCK.z,
       });
+    });
+
+    it.each([
+      [
+        "another block instance",
+        { ...BLOCK, id: "7b000000-0000-4000-8000-000000000002" },
+      ],
+      ["a block at other coordinates", { ...BLOCK, x: BLOCK.x + 1 }],
+      [
+        "a block in another dimension",
+        { ...BLOCK, dimension: "minecraft:the_nether" },
+      ],
+    ])(
+      "rejects an operation id reused by %s and credits nothing",
+      async (_label, otherBlock) => {
+        const operation = { ...request(), block: BLOCK };
+        await treasuryRepo.depositCash(operation, 20);
+
+        await expect(
+          treasuryRepo.depositCash({ ...operation, block: otherBlock }, 20),
+        ).rejects.toMatchObject({
+          statusCode: 409,
+          code: TREASURY_ERROR_CODES.operationMismatch,
+        });
+        expect((await treasuryRepo.get(serverId, teamId)).balance).toBe(20);
+      },
+    );
+
+    it("rejects a conveyor deposit that reuses the operation id of a player's deposit", async () => {
+      const operation = playerRequest(member);
+      await treasuryRepo.depositCash(operation, 20);
+
+      await expect(
+        treasuryRepo.depositCash(
+          { ...request({ operationId: operation.operationId }), block: BLOCK },
+          20,
+        ),
+      ).rejects.toMatchObject({
+        code: TREASURY_ERROR_CODES.operationMismatch,
+      });
+      expect((await treasuryRepo.get(serverId, teamId)).balance).toBe(20);
     });
   });
 

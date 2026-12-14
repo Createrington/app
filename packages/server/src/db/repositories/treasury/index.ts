@@ -168,16 +168,23 @@ function toState(treasury: ServerPartyTreasury): TreasuryState {
 
 function hashRequest(
   kind: TreasuryOperationKind,
+  source: TreasurySource,
   request: TreasuryRequest,
   payload: Record<string, unknown>,
 ): string {
+  const { block } = request;
+
   return createHash("sha256")
     .update(
       JSON.stringify({
         kind,
+        source,
         serverId: request.serverId,
         teamId: request.teamId,
         actorUuid: request.actor?.uuid ?? null,
+        block: block
+          ? [block.id, block.dimension, block.x, block.y, block.z]
+          : null,
         payload,
       }),
     )
@@ -223,7 +230,9 @@ function requireRoom(treasury: ServerPartyTreasury, amount: number): void {
  * operation: the account row is locked (and created on first use), the caller's
  * operation id is claimed, and the balances, ledger rows and stored answer
  * commit together. Repeating an operation id returns the stored answer without
- * changing anything; the same id with a different request is rejected. A
+ * changing anything; the same id with a different request, or from a different
+ * block, is rejected. The team name and the actor's rank are not part of that
+ * comparison, so a retry after a rename or a rank change still finds its answer. A
  * rejection the caller caused (not enough money, closed account) is stored as
  * the operation's answer too, so a retry of it needs a new id. Team id, team
  * name and the actor's rank are taken as the game server asserts them. Amounts
@@ -310,7 +319,7 @@ export class TreasuryRepository {
     payload: Record<string, unknown>,
     work: Work<T>,
   ): Promise<TreasuryOutcome<T>> {
-    const requestHash = hashRequest(kind, request, payload);
+    const requestHash = hashRequest(kind, source, request, payload);
 
     return db.inTransaction(async (tx) => {
       const treasury = await tx.server.party.treasury.lock({
