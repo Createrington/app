@@ -28,3 +28,8 @@ export type TreasuryTransactionType =
 export const TREASURY_SOURCES = ["block", "automation", "system"] as const;
 
 export type TreasurySource = (typeof TREASURY_SOURCES)[number];
+
+export const TREASURY_OPERATION_OUTCOMES = ["applied", "rejected"] as const;
+
+export type TreasuryOperationOutcome =
+  (typeof TREASURY_OPERATION_OUTCOMES)[number];
