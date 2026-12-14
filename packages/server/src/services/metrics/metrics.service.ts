@@ -35,14 +35,15 @@ export class MetricsService {
     };
   }
 
-  /** Total balance in circulation, holder count, and the average balance per holder. */
+  /** Money in circulation (players plus team treasuries), the part treasuries hold, the holder count, and the average of the players' own balances. */
   async getEconomyOverview() {
-    const { totalBalance, playerCount } =
+    const { totalBalance, personalBalance, treasuryBalance, playerCount } =
       await Q.player.balance.getTotalInCirculation();
     return {
       totalBalance,
+      treasuryBalance,
       playerCount,
-      averageBalance: playerCount > 0 ? totalBalance / playerCount : 0,
+      averageBalance: playerCount > 0 ? personalBalance / playerCount : 0,
     };
   }
 

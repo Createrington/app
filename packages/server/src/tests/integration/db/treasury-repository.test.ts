@@ -8,6 +8,7 @@ import {
   type TreasuryOutcome,
   type TreasuryRequest,
 } from "@/db/repositories/treasury";
+import { metricsService } from "@/services/metrics";
 import { cleanupTestPool, getTestPool } from "@/tests/helpers/db";
 
 const SERVER_IDENTIFIER = "treasury-repository-test";
@@ -58,15 +59,6 @@ function dataOf<T>(outcome: TreasuryOutcome<T>): T {
 function codeOf<T>(outcome: TreasuryOutcome<T>): string | undefined {
   if (outcome.result.success) throw new Error("Expected a rejection");
   return outcome.result.code;
-}
-
-async function circulation(): Promise<number> {
-  const [first, second, treasury] = await Promise.all([
-    balanceRepo.getAmount(OWNER),
-    balanceRepo.getAmount(MEMBER),
-    treasuryRepo.get(serverId, teamId),
-  ]);
-  return first + second + treasury.balance;
 }
 
 async function clearTreasuries(): Promise<void> {
@@ -142,7 +134,6 @@ describe("TreasuryRepository (integration)", () => {
 
   describe("contribute", () => {
     it("moves money from the player to the team and writes both ledgers", async () => {
-      const before = await circulation();
       const operation = playerRequest(member);
 
       const outcome = await treasuryRepo.contribute(operation, 100);
@@ -161,7 +152,6 @@ describe("TreasuryRepository (integration)", () => {
         },
       });
       expect(await balanceRepo.getAmount(MEMBER)).toBe(200);
-      expect(await circulation()).toBe(before);
 
       const [personal] = await balanceRepo.getHistory(MEMBER, 1);
       expect(personal.transactionType).toBe("treasury_contribution");
@@ -574,6 +564,68 @@ describe("TreasuryRepository (integration)", () => {
 
       expect(codeOf(late)).toBe(TREASURY_ERROR_CODES.archived);
       expect(await storedName()).toBe("Before");
+    });
+  });
+
+  describe("economy overview", () => {
+    it("keeps the total in circulation when a member contributes, and counts the money once", async () => {
+      const before = await metricsService.getEconomyOverview();
+
+      await treasuryRepo.contribute(playerRequest(member), 100);
+
+      const after = await metricsService.getEconomyOverview();
+      expect(after.totalBalance).toBeCloseTo(before.totalBalance, 3);
+      expect(after.treasuryBalance).toBeCloseTo(
+        before.treasuryBalance + 100,
+        3,
+      );
+      expect(after.playerCount).toBe(before.playerCount);
+      expect(after.averageBalance).toBeCloseTo(
+        before.averageBalance - 100 / before.playerCount,
+        3,
+      );
+    });
+
+    it("adds deposited bills to the total without touching any player figure", async () => {
+      const before = await metricsService.getEconomyOverview();
+      const [topBefore, distributionBefore] = await Promise.all([
+        Q.player.balance.getTop(100),
+        Q.player.balance.getDistribution(),
+      ]);
+
+      await treasuryRepo.depositCash({ ...request(), block: BLOCK }, 40);
+
+      const after = await metricsService.getEconomyOverview();
+      expect(after.totalBalance).toBeCloseTo(before.totalBalance + 40, 3);
+      expect(after.treasuryBalance).toBeCloseTo(before.treasuryBalance + 40, 3);
+      expect(after.averageBalance).toBeCloseTo(before.averageBalance, 3);
+      expect(after.playerCount).toBe(before.playerCount);
+      expect(await Q.player.balance.getTop(100)).toEqual(topBefore);
+      expect(await Q.player.balance.getDistribution()).toEqual(
+        distributionBefore,
+      );
+    });
+
+    it("takes forfeited money out of circulation", async () => {
+      const before = await metricsService.getEconomyOverview();
+      await treasuryRepo.contribute(playerRequest(member), 100);
+
+      await treasuryRepo.dissolve(request());
+
+      const after = await metricsService.getEconomyOverview();
+      expect(after.totalBalance).toBeCloseTo(before.totalBalance - 100, 3);
+      expect(after.treasuryBalance).toBeCloseTo(before.treasuryBalance, 3);
+    });
+
+    it("still counts the money of an account that is closing", async () => {
+      await treasuryRepo.contribute(playerRequest(member), 100);
+      const before = await metricsService.getEconomyOverview();
+
+      await treasuryRepo.beginDissolution(request());
+
+      const after = await metricsService.getEconomyOverview();
+      expect(after.totalBalance).toBeCloseTo(before.totalBalance, 3);
+      expect(after.treasuryBalance).toBeCloseTo(before.treasuryBalance, 3);
     });
   });
 
