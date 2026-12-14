@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { Search, UserMinus, Users } from "lucide-react";
+import { Landmark, Search, UserMinus, Users } from "lucide-react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import {
   EmptyState,
@@ -30,6 +30,7 @@ import {
   type PartySort,
   type PartySortKey,
 } from "./components/parties-table";
+import { TreasuryDialog, type Treasury } from "./components/treasury-dialog";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { MAIN_SERVER_ID } from "@/lib/minecraft";
 import { plural } from "@/lib/format";
@@ -42,6 +43,10 @@ const PAGE_COPY = {
   table: "Click a party to see its members and allies.",
   empty: "No party has been synced from the server yet.",
   noMatch: "No party matches the search.",
+} as const;
+
+const TREASURY_COPY = {
+  button: "Treasuries",
 } as const;
 
 const PURGE_COPY = {
@@ -66,6 +71,7 @@ function purgeMessage({ removed, failed }: PurgeResult): string {
 
 const DEFAULT_SORT: PartySort = { key: "name", dir: "asc" };
 const NO_PARTIES: PartyRow[] = [];
+const NO_TREASURIES: Treasury[] = [];
 
 function compareParties(a: PartyRow, b: PartyRow, sort: PartySort): number {
   const direction = sort.dir === "asc" ? 1 : -1;
@@ -107,6 +113,9 @@ export function AdminParties() {
   const [claimsDialog, setClaimsDialog] = useState<{
     partyId: number | null;
   } | null>(null);
+  const [treasuryDialog, setTreasuryDialog] = useState<{
+    teamId: string | null;
+  } | null>(null);
   const [purgeOpen, setPurgeOpen] = useState(false);
   const needle = useDebouncedValue(search).trim().toLowerCase();
 
@@ -127,6 +136,21 @@ export function AdminParties() {
     trpc.admin.parties.list.queryOptions({ serverId: MAIN_SERVER_ID }),
   );
   const parties = listQuery.data ?? NO_PARTIES;
+  const treasuryQuery = useQuery(
+    trpc.admin.parties.treasury.list.queryOptions({ serverId: MAIN_SERVER_ID }),
+  );
+  const treasuryList = treasuryQuery.data ?? NO_TREASURIES;
+  const treasuries = useMemo(
+    () => new Map(treasuryList.map((treasury) => [treasury.teamId, treasury])),
+    [treasuryList],
+  );
+  const syncedTeamIds = useMemo(
+    () =>
+      listQuery.data
+        ? new Set(listQuery.data.map((party) => party.teamId))
+        : null,
+    [listQuery.data],
+  );
 
   const shown = useMemo(
     () =>
@@ -157,10 +181,19 @@ export function AdminParties() {
       <AdminPageTitle
         title={PAGE_COPY.title}
         actions={
-          <Button variant="outline" onClick={() => setPurgeOpen(true)}>
-            <UserMinus className="size-4" />
-            {PURGE_COPY.button}
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              onClick={() => setTreasuryDialog({ teamId: null })}
+            >
+              <Landmark className="size-4" />
+              {TREASURY_COPY.button}
+            </Button>
+            <Button variant="outline" onClick={() => setPurgeOpen(true)}>
+              <UserMinus className="size-4" />
+              {PURGE_COPY.button}
+            </Button>
+          </>
         }
         description={
           <>
@@ -239,6 +272,8 @@ export function AdminParties() {
                 setExpandedId((prev) => (prev === id ? null : id))
               }
               onShowClaims={(partyId) => setClaimsDialog({ partyId })}
+              treasuries={treasuries}
+              onShowTreasury={(teamId) => setTreasuryDialog({ teamId })}
             />
           )}
         </CardContent>
@@ -251,6 +286,16 @@ export function AdminParties() {
         }}
         serverId={MAIN_SERVER_ID}
         initialPartyId={claimsDialog?.partyId ?? null}
+      />
+
+      <TreasuryDialog
+        open={treasuryDialog !== null}
+        onOpenChange={(open) => {
+          if (!open) setTreasuryDialog(null);
+        }}
+        serverId={MAIN_SERVER_ID}
+        initialTeamId={treasuryDialog?.teamId ?? null}
+        syncedTeamIds={syncedTeamIds}
       />
 
       <ConfirmDialog

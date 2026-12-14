@@ -5,6 +5,10 @@ import { formatDimension } from "@/lib/minecraft";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { PartyRankBadge } from "./party-rank-badge";
+import type { Treasury } from "./treasury-dialog";
+import { TreasuryStatusBadge } from "./treasury-status-badge";
+import { formatMoney } from "@createrington/shared/format";
+import { useOverlayMask } from "@/hooks/use-admin-overlay";
 import { useQuery } from "@tanstack/react-query";
 import { pluralize } from "@/lib/format";
 
@@ -14,12 +18,66 @@ const SECTION_LABEL =
 const LIST_CLASS =
   "divide-y divide-border rounded-md border border-border bg-card";
 
+const GRID_COLUMNS = [
+  "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
+  "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)]",
+  "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)_minmax(0,2fr)]",
+];
+
+const TREASURY_ROW = "flex items-center justify-between gap-3 px-3 py-2";
+
+function TreasurySection({
+  treasury,
+  onShowLedger,
+}: {
+  treasury: Treasury;
+  onShowLedger?: () => void;
+}) {
+  const mask = useOverlayMask();
+
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <h4 className={SECTION_LABEL}>
+          Treasury · <span {...mask}>{formatMoney(treasury.balance)}</span>
+        </h4>
+        {onShowLedger && (
+          <Button
+            size="sm"
+            variant="link"
+            className="h-auto p-0 text-xs"
+            onClick={onShowLedger}
+          >
+            View ledger
+          </Button>
+        )}
+      </div>
+      <ul className={LIST_CLASS}>
+        <li className={TREASURY_ROW}>
+          <p className="text-sm font-medium">Status</p>
+          <TreasuryStatusBadge status={treasury.status} />
+        </li>
+        <li className={TREASURY_ROW}>
+          <p className="text-sm font-medium">Officer spending</p>
+          <span className="text-sm text-muted-foreground">
+            {treasury.officerSpending ? "On" : "Off"}
+          </span>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
 export function PartyMembersPanel({
   partyId,
+  treasury,
   onShowClaims,
+  onShowTreasury,
 }: {
   partyId: number;
+  treasury?: Treasury;
   onShowClaims?: () => void;
+  onShowTreasury?: () => void;
 }) {
   const query = useQuery(trpc.admin.parties.members.queryOptions({ partyId }));
   const claimsQuery = useQuery(
@@ -49,9 +107,7 @@ export function PartyMembersPanel({
     <div
       className={cn(
         "grid gap-4",
-        claims
-          ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_minmax(0,2fr)]"
-          : "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
+        GRID_COLUMNS[Number(Boolean(claims)) + Number(Boolean(treasury))],
       )}
     >
       <section className="flex flex-col gap-2">
@@ -143,6 +199,10 @@ export function PartyMembersPanel({
             </ul>
           )}
         </section>
+      )}
+
+      {treasury && (
+        <TreasurySection treasury={treasury} onShowLedger={onShowTreasury} />
       )}
     </div>
   );
