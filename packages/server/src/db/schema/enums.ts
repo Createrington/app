@@ -20,6 +20,12 @@ import {
 } from "@createrington/shared/planning";
 import { PLAYER_PROMPT_ENTRY_MODES } from "@createrington/shared/player-prompt";
 import {
+  TREASURY_OPERATION_KINDS,
+  TREASURY_SOURCES,
+  TREASURY_STATUSES,
+  TREASURY_TRANSACTION_TYPES,
+} from "@createrington/shared/treasury";
+import {
   MOD_ENVIRONMENTS,
   MOD_ENVIRONMENT_SOURCES,
   WORKSHOP_MOD_EVENT_TYPES,
@@ -185,6 +191,32 @@ export const donationStatusEnum = pgEnum("donation_status", DONATION_STATUSES);
 export const serverMaintenanceScheduleStatusEnum = pgEnum(
   "server_maintenance_schedule_status",
   MAINTENANCE_SCHEDULE_STATUSES,
+);
+
+// active: open for every operation. closing: the owner confirmed a disband and
+// the team is not deleted yet, nothing new is accepted. archived: closed for
+// good with a zero balance
+export const serverPartyTreasuryStatusEnum = pgEnum(
+  "server_party_treasury_status",
+  TREASURY_STATUSES,
+);
+
+export const serverPartyTreasuryOperationKindEnum = pgEnum(
+  "server_party_treasury_operation_kind",
+  TREASURY_OPERATION_KINDS,
+);
+
+export const serverPartyTreasuryTransactionTypeEnum = pgEnum(
+  "server_party_treasury_transaction_type",
+  TREASURY_TRANSACTION_TYPES,
+);
+
+// block: a player at a Treasury block, always with the acting player.
+// automation: bills arriving on a conveyor, never with a player. system: core
+// acting on its own, with the player whose action it relays when there is one
+export const serverPartyTreasurySourceEnum = pgEnum(
+  "server_party_treasury_source",
+  TREASURY_SOURCES,
 );
 
 export const ticketActionTypeEnum = pgEnum(
