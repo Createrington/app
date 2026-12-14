@@ -131,6 +131,12 @@ function dissolutionRequest(name: string): RecordSpec {
   return { name, fields: DISSOLUTION_REQUEST_FIELDS };
 }
 
+const PLAYER_AUTH =
+  "Server IP + Mod JWT signed for the acting player (uuid claim)";
+
+const SERVER_AUTH =
+  "Server IP + Mod JWT signed without a player; a token that carries a uuid claim is rejected with 403";
+
 const REJECTIONS =
   "Rejected with 409 TREASURY_CLOSING while a disband is pending and 409 TREASURY_ARCHIVED once the account is closed.";
 
@@ -138,7 +144,7 @@ export default defineApiSpec({
   name: "Treasury",
   prefix: "/api/treasury",
   description:
-    "Team Treasury: the shared money account of an FTB Teams party. Accounts are keyed by server and party UUID and created on first use. Team id, team name and the actor's rank are taken as the game server sends them, so every request must be built from the live team manager. Errors carry a machine-readable code next to the message.",
+    "Team Treasury: the shared money account of an FTB Teams party. Accounts are keyed by server and party UUID and created on first use. Team id, team name and the actor's rank are taken as the game server sends them, so every request must be built from the live team manager. Reads take either kind of token; each write names the one it needs. Errors carry a machine-readable code next to the message.",
   auth: "Server IP + Mod JWT",
   mod: true,
   enveloped: true,
@@ -330,6 +336,7 @@ export default defineApiSpec({
       method: "GET",
       path: "/accounts",
       name: "TreasuryAccounts",
+      auth: SERVER_AUTH,
       description:
         "Every account of the server that is not archived. Core compares it with the live team manager after a restart and completes the dissolution of accounts whose party no longer exists. An account is never closed because a party is missing from a sync.",
       query: [SERVER_ID],
@@ -350,6 +357,7 @@ export default defineApiSpec({
       method: "POST",
       path: "/contribute",
       name: "TreasuryContribute",
+      auth: PLAYER_AUTH,
       description: `Moves money from the authenticated player's own balance into the team's account. Both balances and both ledgers change in one transaction. Rejected with 400 INSUFFICIENT_FUNDS when the player cannot cover the amount and 400 TREASURY_FULL when the account cannot hold it. ${REJECTIONS}`,
       request: {
         name: "TreasuryContributeRequest",
@@ -372,6 +380,7 @@ export default defineApiSpec({
       method: "POST",
       path: "/deposit-cash",
       name: "TreasuryDepositCash",
+      auth: PLAYER_AUTH,
       description: `Credits physical bills the authenticated player put into a Treasury block. Persist the accepted bills and the operation id before sending, and settle an uncertain outcome by resending or by the receipt before returning or keeping the bills. Rejected with 400 TREASURY_FULL when the account cannot hold the amount. ${REJECTIONS}`,
       request: {
         name: "TreasuryDepositCashRequest",
@@ -389,7 +398,8 @@ export default defineApiSpec({
       method: "POST",
       path: "/deposit-automated",
       name: "TreasuryDepositAutomated",
-      description: `Credits a batch of bills that reached a Treasury block from a hopper, chute or funnel. No player is recorded: the block is the source. Send with the server token and batch bills instead of calling per item. Rejected with 400 TREASURY_FULL when the account cannot hold the amount. ${REJECTIONS}`,
+      auth: SERVER_AUTH,
+      description: `Credits a batch of bills that reached a Treasury block from a hopper, chute or funnel. No player is recorded: the block is the source. Batch bills instead of calling per item. Rejected with 400 TREASURY_FULL when the account cannot hold the amount. ${REJECTIONS}`,
       request: {
         name: "TreasuryDepositAutomatedRequest",
         fields: [...OPERATION_FIELDS, BLOCK, AMOUNT],
@@ -406,6 +416,7 @@ export default defineApiSpec({
       method: "POST",
       path: "/officer-spending",
       name: "TreasuryOfficerSpending",
+      auth: PLAYER_AUTH,
       description: `Turns officer buying on or off. Rejected with 403 TREASURY_OWNER_ONLY unless rank is "owner". A real change is written to the history and moves the revision; sending the current value changes nothing. ${REJECTIONS}`,
       request: {
         name: "TreasuryOfficerSpendingRequest",
@@ -429,6 +440,7 @@ export default defineApiSpec({
       method: "POST",
       path: "/dissolution/begin",
       name: "TreasuryDissolutionBegin",
+      auth: SERVER_AUTH,
       description:
         "Marks an active account as closing once the owner has confirmed a disband and before the party is deleted. From then on contributions, deposits and permission changes are rejected with 409 TREASURY_CLOSING. Rejected with 409 TREASURY_CLOSING when the account is already closing and 409 TREASURY_ARCHIVED when it is closed.",
       request: dissolutionRequest("TreasuryDissolutionBeginRequest"),
@@ -441,6 +453,7 @@ export default defineApiSpec({
       method: "POST",
       path: "/dissolution/cancel",
       name: "TreasuryDissolutionCancel",
+      auth: SERVER_AUTH,
       description:
         "Returns a closing account to active when the disband did not go through. Rejected with 409 TREASURY_NOT_CLOSING in any other state.",
       request: dissolutionRequest("TreasuryDissolutionCancelRequest"),
@@ -453,6 +466,7 @@ export default defineApiSpec({
       method: "POST",
       path: "/dissolution/complete",
       name: "TreasuryDissolutionComplete",
+      auth: SERVER_AUTH,
       description:
         "Archives the account of a deleted party for good, from the closing state or straight from active (a disband core only learns about after a restart). Whatever the account still holds is forfeited: it is written to the history and leaves circulation, nobody is paid out. Every later write is rejected with 409 TREASURY_ARCHIVED.",
       request: dissolutionRequest("TreasuryDissolutionCompleteRequest"),

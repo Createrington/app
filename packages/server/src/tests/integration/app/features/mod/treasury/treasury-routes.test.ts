@@ -128,6 +128,30 @@ describe("treasury routes", () => {
     expect(await balanceRepo.getAmount(PLAYER)).toBe(300);
   });
 
+  it("refuses a player's token on the operations only the server may send", async () => {
+    const { rank: _rank, ...deposit } = contribution(25);
+    const lifecycle = {
+      operationId: randomUUID(),
+      serverId: SERVER_ID,
+      teamId,
+      teamName: "Route Works",
+    };
+
+    const attempts = await Promise.all([
+      call("POST", "/deposit-automated", playerToken, deposit),
+      call("POST", "/dissolution/begin", playerToken, lifecycle),
+      call("POST", "/dissolution/cancel", playerToken, lifecycle),
+      call("POST", "/dissolution/complete", playerToken, lifecycle),
+      call("GET", `/accounts?serverId=${SERVER_ID}`, playerToken),
+    ]);
+
+    expect(attempts.map((attempt) => attempt.status)).toEqual([
+      403, 403, 403, 403, 403,
+    ]);
+    const state = await call("GET", `/?teamId=${teamId}`, playerToken);
+    expect(state.body.data).toMatchObject({ balance: 0, status: "active" });
+  });
+
   it("contributes, repeats the stored answer and serves state, history and the receipt", async () => {
     const body = contribution(100);
 

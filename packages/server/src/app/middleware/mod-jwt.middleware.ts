@@ -1,6 +1,6 @@
 import config from "@/config";
 import { Q } from "@/db";
-import { UnauthorizedError } from "@/errors";
+import { ForbiddenError, UnauthorizedError } from "@/errors";
 import { extractBearerToken } from "@/app/utils/bearer-token";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { errors, jwtVerify } from "jose";
@@ -105,6 +105,22 @@ export const requireKnownPlayer: RequestHandler = async (
     throw new UnauthorizedError("Unknown player");
   }
   rememberPlayer(uuid);
+  next();
+};
+
+export const requireServerToken: RequestHandler = (
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+) => {
+  if (!req.modAuth) {
+    throw new UnauthorizedError("Mod authentication required");
+  }
+  if (req.modAuth.uuid) {
+    throw new ForbiddenError(
+      "This endpoint takes the server's own token, not a player's",
+    );
+  }
   next();
 };
 

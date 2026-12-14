@@ -117,7 +117,7 @@ describe("TreasuryController.contribute", () => {
 });
 
 describe("TreasuryController.depositAutomated", () => {
-  it("records no player even when the token carries one", async () => {
+  it("records the block and no player", async () => {
     repo.depositCash.mockResolvedValue({
       statusCode: 200,
       replayed: false,
@@ -125,9 +125,18 @@ describe("TreasuryController.depositAutomated", () => {
     });
     const { rank: _rank, ...body } = contribution;
 
-    await TreasuryController.depositAutomated(playerReq, validated({ body }));
+    await TreasuryController.depositAutomated(fakeReq(), validated({ body }));
 
-    expect(repo.depositCash.mock.calls[0][0]).not.toHaveProperty("actor");
+    expect(repo.depositCash).toHaveBeenCalledWith(
+      {
+        operationId: OPERATION,
+        serverId: 1,
+        teamId: TEAM,
+        teamName: "Brass Works",
+        block: { ...BLOCK, id: null },
+      },
+      100,
+    );
   });
 });
 
