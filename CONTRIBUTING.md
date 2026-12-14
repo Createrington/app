@@ -185,9 +185,9 @@ type-safe.
 ## Mod-Facing API (Spec Files)
 
 Endpoints consumed by the Minecraft mods (under `/api/currency`, `/api/parties`,
-`/api/presence`, `/api/trains`) are documented via structured **spec files** next
-to each controller (`*.api-spec.ts`). These specs drive the generated Java client
-library (`mod-api/`).
+`/api/presence`, `/api/trains`, `/api/treasury`) are documented via structured
+**spec files** next to each controller (`*.api-spec.ts`). These specs drive the
+generated Java client library (`mod-api/`).
 
 When adding or changing a mod-facing endpoint: update the spec file and bump the
 version in `mod-api/gradle.properties`. CI handles generation and publishing.

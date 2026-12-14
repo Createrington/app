@@ -56,6 +56,17 @@ client.post(Endpoints.CURRENCY_PAY, gson.toJson(req), PayResponse.class, playerU
 | `PRESENCE` | `/api/presence` |
 | `PRESENCE_HEARTBEAT` | `/api/presence/heartbeat` |
 | `TRAINS_CRASH` | `/api/trains/crash` |
+| `TREASURY` | `/api/treasury` |
+| `TREASURY_HISTORY` | `/api/treasury/history` |
+| `TREASURY_OPERATION` | `/api/treasury/operation` |
+| `TREASURY_ACCOUNTS` | `/api/treasury/accounts` |
+| `TREASURY_CONTRIBUTE` | `/api/treasury/contribute` |
+| `TREASURY_DEPOSIT_CASH` | `/api/treasury/deposit-cash` |
+| `TREASURY_DEPOSIT_AUTOMATED` | `/api/treasury/deposit-automated` |
+| `TREASURY_OFFICER_SPENDING` | `/api/treasury/officer-spending` |
+| `TREASURY_DISSOLUTION_BEGIN` | `/api/treasury/dissolution/begin` |
+| `TREASURY_DISSOLUTION_CANCEL` | `/api/treasury/dissolution/cancel` |
+| `TREASURY_DISSOLUTION_COMPLETE` | `/api/treasury/dissolution/complete` |
 
 **Currency** - `com.saunhardy.createrington.api.currency.*`
 
@@ -108,6 +119,33 @@ client.post(Endpoints.CURRENCY_PAY, gson.toJson(req), PayResponse.class, playerU
 | `CrashRequest` | `String trainId`, `String trainName`, `@Nullable Double speed`, `@Nullable Integer carriageCount`, `@Nullable Position position`, `@Nullable String dimension`, `@Nullable Long timestamp`, `@Nullable String owner`, `@Nullable String driverUuid`, `@Nullable List<CrashPassenger> passengers`, `@Nullable BackwardsDriver backwardsDriver` |
 | `Position` | `double x`, `double y`, `double z` |
 
+**Treasury** - `com.saunhardy.createrington.api.treasury.*`
+
+| Record | Fields |
+|--------|--------|
+| `TreasuryAccount` | `String teamId`, `double balance`, `boolean officerSpending`, `String status`, `int revision`, `String name` |
+| `TreasuryBlockData` | `@Nullable String id`, `String dimension`, `int x`, `int y`, `int z` |
+| `TreasuryContributeRequest` | `String operationId`, `String teamId`, `String teamName`, `@Nullable Integer serverId`, `String rank`, `TreasuryBlockData block`, `double amount` |
+| `TreasuryContributeResponse` | `double amount`, `double playerBalance`, `TreasuryStateData treasury` |
+| `TreasuryDepositAutomatedRequest` | `String operationId`, `String teamId`, `String teamName`, `@Nullable Integer serverId`, `TreasuryBlockData block`, `double amount` |
+| `TreasuryDepositAutomatedResponse` | `double amount`, `TreasuryStateData treasury` |
+| `TreasuryDepositCashRequest` | `String operationId`, `String teamId`, `String teamName`, `@Nullable Integer serverId`, `String rank`, `TreasuryBlockData block`, `double amount` |
+| `TreasuryDepositCashResponse` | `double amount`, `TreasuryStateData treasury` |
+| `TreasuryDissolutionBeginRequest` | `String operationId`, `String teamId`, `String teamName`, `@Nullable Integer serverId`, `@Nullable String actorUuid`, `@Nullable String actorRank` |
+| `TreasuryDissolutionBeginResponse` | `TreasuryStateData treasury` |
+| `TreasuryDissolutionCancelRequest` | `String operationId`, `String teamId`, `String teamName`, `@Nullable Integer serverId`, `@Nullable String actorUuid`, `@Nullable String actorRank` |
+| `TreasuryDissolutionCancelResponse` | `TreasuryStateData treasury` |
+| `TreasuryDissolutionCompleteRequest` | `String operationId`, `String teamId`, `String teamName`, `@Nullable Integer serverId`, `@Nullable String actorUuid`, `@Nullable String actorRank` |
+| `TreasuryDissolutionCompleteResponse` | `double forfeited`, `TreasuryStateData treasury` |
+| `TreasuryHistoryEntry` | `int id`, `String operationId`, `String type`, `double amount`, `double balanceBefore`, `double balanceAfter`, `@Nullable String purpose`, `@Nullable Boolean officerSpending`, `String source`, `@Nullable String actorUuid`, `@Nullable String actorName`, `@Nullable String actorRank`, `String createdAt` |
+| `TreasuryHistoryResponse` | `List<TreasuryHistoryEntry> entries`, `boolean hasMore`, `@Nullable Integer nextBeforeId` |
+| `TreasuryOfficerSpendingRequest` | `String operationId`, `String teamId`, `String teamName`, `@Nullable Integer serverId`, `String rank`, `TreasuryBlockData block`, `boolean enabled` |
+| `TreasuryOfficerSpendingResponse` | `TreasuryStateData treasury` |
+| `TreasuryOperationEntry` | `String type`, `double amount`, `double balanceAfter` |
+| `TreasuryOperationResponse` | `String operationId`, `String kind`, `boolean succeeded`, `int statusCode`, `@Nullable String code`, `@Nullable String failureMessage`, `@Nullable String failurePlayerMessage`, `List<TreasuryOperationEntry> entries`, `String createdAt` |
+| `TreasuryResponse` | `String teamId`, `double balance`, `boolean officerSpending`, `String status`, `int revision` |
+| `TreasuryStateData` | `String teamId`, `double balance`, `boolean officerSpending`, `String status`, `int revision` |
+
 ## For maintainers
 
 ### How it works
@@ -120,6 +158,7 @@ packages/server/src/app/features/mod/
   parties/parties.api-spec.ts      → parties/*.java
   presence/presence.api-spec.ts    → presence/*.java
   trains/trains.api-spec.ts        → trains/*.java
+  treasury/treasury.api-spec.ts    → treasury/*.java
 ```
 
 The generator script (`packages/server/src/scripts/api/generate-mod-api.ts`) reads these specs and writes Java records to `mod-api/src/` (gitignored - regenerated on every deploy).

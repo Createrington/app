@@ -10,7 +10,7 @@ export type BalanceLeaderboardEntry = {
 /**
  * Custom queries for player_balance table
  *
- * - Aggregate statistics (total in circulation, distribution, median)
+ * - Aggregate statistics (total in circulation including team treasuries, distribution, median)
  * - Leaderboard (top N by balance, joined with player usernames)
  *
  * NOTE: All balance values are stored as bigint with 3-decimal precision (see BalanceUtils)
@@ -21,30 +21,43 @@ export class PlayerBalanceQueries extends PlayerBalanceBaseQueries {
   }
 
   /**
-   * Get total balance in circulation across all players
+   * Get the money in circulation: every player's own balance plus what team
+   * treasuries hold
    *
-   * Sums all balances and counts players with a balance record.
-   * Balances are converted from storage format via BalanceUtils.
+   * Both sums come from one statement, so a contribution moving money from a
+   * player to a treasury is never seen half done. Archived treasuries hold
+   * nothing. Balances are converted from storage format via BalanceUtils.
    *
-   * @returns Total balance (user-facing decimal) and number of players
+   * @returns Total in circulation, its personal and treasury parts (user-facing decimals) and the number of players with a balance record
    */
   async getTotalInCirculation(): Promise<{
     totalBalance: number;
+    personalBalance: number;
+    treasuryBalance: number;
     playerCount: number;
   }> {
     const query = `
       SELECT
-        COALESCE(SUM(balance), 0)::bigint AS total_balance,
-        COUNT(*)::int AS player_count
-      FROM ${this.table}`;
+        (SELECT COALESCE(SUM(balance), 0) FROM ${this.table})::bigint AS personal_balance,
+        (SELECT COUNT(*) FROM ${this.table})::int AS player_count,
+        (
+          SELECT COALESCE(SUM(balance), 0)
+          FROM server_party_treasury
+          WHERE status <> 'archived'
+        )::bigint AS treasury_balance`;
 
     const result = await this.runQuery<{
-      total_balance: bigint;
+      personal_balance: bigint;
       player_count: number;
+      treasury_balance: bigint;
     }>("get total in circulation", query);
     const row = result.rows[0];
     return {
-      totalBalance: BalanceUtils.fromStorage(row.total_balance),
+      totalBalance: BalanceUtils.fromStorage(
+        row.personal_balance + row.treasury_balance,
+      ),
+      personalBalance: BalanceUtils.fromStorage(row.personal_balance),
+      treasuryBalance: BalanceUtils.fromStorage(row.treasury_balance),
       playerCount: row.player_count,
     };
   }

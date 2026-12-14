@@ -2,18 +2,27 @@ import {
   pgTable,
   serial,
   integer,
+  bigint,
   text,
   boolean,
   varchar,
   timestamp,
   uuid,
+  jsonb,
   index,
   uniqueIndex,
+  unique,
+  check,
+  foreignKey,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import {
   partyMemberRankEnum,
   serverMaintenanceScheduleStatusEnum,
+  serverPartyTreasuryOperationKindEnum,
+  serverPartyTreasurySourceEnum,
+  serverPartyTreasuryStatusEnum,
+  serverPartyTreasuryTransactionTypeEnum,
 } from "./enums";
 
 // --- server (referenced by many tables) ---
@@ -269,5 +278,193 @@ export const serverPartyClaimSync = pgTable(
   },
   (table) => [
     uniqueIndex("idx_server_party_claim_sync_server").on(table.serverId),
+  ],
+);
+
+// --- server_party_treasury ---
+// Shared money account of an FTB Teams party, keyed by (server, team_id) and
+// created on first use. Deliberately not tied to server_party: that row is
+// rewritten by every sync and deleted when a snapshot omits the party, and
+// neither may touch money. FTB Teams gives every party a random UUID, so a
+// party recreated under the same name or owner gets a fresh account. balance
+// follows player_balance (bigint, 3 implicit decimals). revision moves on every
+// permission or lifecycle change, so a confirmation made against an older state
+// is rejected. name is the last name core reported, kept so an archived account
+// stays readable. A party that disbands during a season keeps its archived
+// account and receipts. Accounts belong to their server row and are never
+// carried into another season: retiring a season's server removes its accounts
+// in an explicit cleanup, so there is no season column.
+
+export const serverPartyTreasury = pgTable(
+  "server_party_treasury",
+  {
+    id: serial("id").primaryKey(),
+    serverId: integer("server_id")
+      .notNull()
+      .references(() => server.id),
+    teamId: uuid("team_id").notNull(),
+    name: varchar("name", { length: 255 }).notNull(),
+    balance: bigint("balance", { mode: "bigint" })
+      .notNull()
+      .default(sql`0`),
+    // Officers may buy only while the owner has turned this on
+    officerSpending: boolean("officer_spending").notNull().default(false),
+    status: serverPartyTreasuryStatusEnum("status").notNull().default("active"),
+    revision: integer("revision").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+  },
+  (table) => [
+    unique("uq_server_party_treasury_team").on(table.serverId, table.teamId),
+    check("chk_server_party_treasury_balance", sql`${table.balance} >= 0`),
+    check("chk_server_party_treasury_revision", sql`${table.revision} >= 0`),
+    check(
+      "chk_server_party_treasury_archived",
+      sql`(${table.status}::text = 'archived') = (${table.archivedAt} IS NOT NULL)
+        AND (${table.status}::text <> 'archived' OR ${table.balance} = 0)`,
+    ),
+  ],
+);
+
+// --- server_party_treasury_operation ---
+// One row per request that can change a treasury, keyed by the UUID the caller
+// generates before sending. Claimed at the start of the request transaction and
+// filled with the final status and response before commit, so a repeat returns
+// the stored answer and a lost reply can be fetched by id. Rows never expire:
+// this is the receipt. request_hash covers the team, the actor and the body; a
+// repeat with a different hash is rejected. The row owns the audit context of
+// every ledger entry it writes: the acting player with the FTB Teams rank the
+// game server asserted, and the Treasury block the request came through.
+// block_id is the placed block instance and never an authorization.
+
+export const serverPartyTreasuryOperation = pgTable(
+  "server_party_treasury_operation",
+  {
+    id: uuid("id").primaryKey(),
+    treasuryId: integer("treasury_id").notNull(),
+    kind: serverPartyTreasuryOperationKindEnum("kind").notNull(),
+    requestHash: text("request_hash").notNull(),
+    actorUuid: uuid("actor_uuid"),
+    actorRank: partyMemberRankEnum("actor_rank"),
+    source: serverPartyTreasurySourceEnum("source").notNull(),
+    blockId: uuid("block_id"),
+    blockDimension: varchar("block_dimension", { length: 255 }),
+    blockX: integer("block_x"),
+    blockY: integer("block_y"),
+    blockZ: integer("block_z"),
+    // NULL only while the claiming transaction is still open
+    statusCode: integer("status_code"),
+    response: jsonb("response"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: "fk_server_party_treasury_operation_treasury",
+      columns: [table.treasuryId],
+      foreignColumns: [serverPartyTreasury.id],
+    }),
+    // Target of the ledger's composite foreign key
+    unique("uq_server_party_treasury_operation_treasury").on(
+      table.treasuryId,
+      table.id,
+    ),
+    index("idx_server_party_treasury_operation_history").on(
+      table.treasuryId,
+      table.createdAt.desc().nullsFirst(),
+    ),
+    index("idx_server_party_treasury_operation_actor")
+      .on(table.actorUuid)
+      .where(sql`actor_uuid IS NOT NULL`),
+    check(
+      "chk_server_party_treasury_operation_result",
+      sql`(${table.statusCode} IS NULL AND ${table.response} IS NULL)
+        OR (
+          ${table.statusCode} IS NOT NULL
+          AND (${table.statusCode} BETWEEN 200 AND 299 OR ${table.statusCode} BETWEEN 400 AND 499)
+          AND ${table.response} IS NOT NULL
+          AND jsonb_typeof(${table.response}) = 'object'
+        )`,
+    ),
+    check(
+      "chk_server_party_treasury_operation_actor",
+      sql`(${table.actorUuid} IS NULL) = (${table.actorRank} IS NULL)
+        AND (${table.source}::text <> 'block' OR ${table.actorUuid} IS NOT NULL)
+        AND (${table.source}::text <> 'automation' OR ${table.actorUuid} IS NULL)`,
+    ),
+    check(
+      "chk_server_party_treasury_operation_block",
+      sql`num_nulls(${table.blockDimension}, ${table.blockX}, ${table.blockY}, ${table.blockZ}) IN (0, 4)`,
+    ),
+  ],
+);
+
+// --- server_party_treasury_transaction ---
+// Append-only history of a treasury, written in posting order from the locked
+// account balance. Money rows carry a signed amount and the balance on both
+// sides; permission_change rows carry 0 and describe the change in metadata.
+// One operation writes at most one row of each type: a purchase covered partly
+// from the buyer's own balance is a contribution_bank row followed by a
+// purchase row. Actor, rank, source and block are read from the operation. The
+// checks compare the enum as text so a later migration can add a value and
+// extend them in one transaction.
+
+export const serverPartyTreasuryTransaction = pgTable(
+  "server_party_treasury_transaction",
+  {
+    id: serial("id").primaryKey(),
+    treasuryId: integer("treasury_id").notNull(),
+    operationId: uuid("operation_id").notNull(),
+    type: serverPartyTreasuryTransactionTypeEnum("type").notNull(),
+    amount: bigint("amount", { mode: "bigint" }).notNull(),
+    balanceBefore: bigint("balance_before", { mode: "bigint" }).notNull(),
+    balanceAfter: bigint("balance_after", { mode: "bigint" }).notNull(),
+    // What a purchase bought
+    purpose: text("purpose"),
+    metadata: jsonb("metadata").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: "fk_server_party_treasury_transaction_operation",
+      columns: [table.treasuryId, table.operationId],
+      foreignColumns: [
+        serverPartyTreasuryOperation.treasuryId,
+        serverPartyTreasuryOperation.id,
+      ],
+    }),
+    unique("uq_server_party_treasury_transaction_type").on(
+      table.operationId,
+      table.type,
+    ),
+    index("idx_server_party_treasury_transaction_history").on(
+      table.treasuryId,
+      table.id.desc().nullsFirst(),
+    ),
+    check(
+      "chk_server_party_treasury_transaction_balance",
+      sql`${table.balanceBefore} >= 0
+        AND ${table.balanceAfter} >= 0
+        AND ${table.balanceBefore} + ${table.amount} = ${table.balanceAfter}`,
+    ),
+    check(
+      "chk_server_party_treasury_transaction_amount",
+      sql`CASE ${table.type}::text
+          WHEN 'contribution_bank' THEN ${table.amount} > 0
+          WHEN 'contribution_cash' THEN ${table.amount} > 0
+          WHEN 'purchase' THEN ${table.amount} < 0 AND NULLIF(btrim(${table.purpose}), '') IS NOT NULL
+          WHEN 'permission_change' THEN ${table.amount} = 0
+          WHEN 'forfeit' THEN ${table.amount} < 0 AND ${table.balanceAfter} = 0
+          ELSE false
+        END`,
+    ),
   ],
 );

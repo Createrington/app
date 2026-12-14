@@ -9,6 +9,8 @@ export const playtimeRepo = new repositories.PlaytimeRepository();
 
 export const balanceRepo = new repositories.BalanceRepository();
 
+export const treasuryRepo = new repositories.TreasuryRepository(balanceRepo);
+
 export const ticketRepo = new repositories.TicketRepository();
 
 export const planningRepo = new repositories.PlanningRepository();
