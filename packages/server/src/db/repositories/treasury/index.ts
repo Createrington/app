@@ -235,7 +235,9 @@ function requireRoom(treasury: ServerPartyTreasury, amount: number): void {
  * comparison, so a retry after a rename or a rank change still finds its answer. A
  * rejection the caller caused (not enough money, closed account) is stored as
  * the operation's answer too, so a retry of it needs a new id. Team id, team
- * name and the actor's rank are taken as the game server asserts them. Amounts
+ * name and the actor's rank are taken as the game server asserts them; the
+ * stored name follows only operations that go through, never a repeat or a
+ * rejection, and an archived account keeps its last one. Amounts
  * are decimals in and out; storage follows BalanceUtils.
  */
 export class TreasuryRepository {
@@ -352,7 +354,9 @@ export class TreasuryRepository {
         );
       }
 
-      const outcome = await this.capture(tx, () => work(tx, treasury));
+      const outcome = await this.capture(tx, async () =>
+        work(tx, await this.rename(tx, treasury, request.teamName)),
+      );
 
       await tx.server.party.treasury.operation.update(
         { id: request.operationId },
@@ -365,6 +369,20 @@ export class TreasuryRepository {
 
       return outcome;
     });
+  }
+
+  private async rename(
+    tx: DatabaseQueries,
+    treasury: ServerPartyTreasury,
+    name: string,
+  ): Promise<ServerPartyTreasury> {
+    if (treasury.name === name || treasury.status === "archived") {
+      return treasury;
+    }
+    return tx.server.party.treasury.updateAndReturn(
+      { id: treasury.id },
+      { name },
+    );
   }
 
   private async post(

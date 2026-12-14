@@ -528,6 +528,55 @@ describe("TreasuryRepository (integration)", () => {
     });
   });
 
+  describe("team name", () => {
+    async function storedName(): Promise<string> {
+      const treasury = await Q.server.party.treasury.get({ serverId, teamId });
+      return treasury.name;
+    }
+
+    it("follows an operation that goes through and is not put back by a repeat of an older one", async () => {
+      const original = playerRequest(member, { teamName: "Before" });
+      await treasuryRepo.contribute(original, 100);
+      await treasuryRepo.depositCash(
+        playerRequest(member, { teamName: "After" }),
+        5,
+      );
+      expect(await storedName()).toBe("After");
+
+      const repeated = await treasuryRepo.contribute(original, 100);
+
+      expect(repeated.replayed).toBe(true);
+      expect(await storedName()).toBe("After");
+    });
+
+    it("is left alone by a rejected operation", async () => {
+      await treasuryRepo.contribute(
+        playerRequest(member, { teamName: "Before" }),
+        100,
+      );
+
+      const rejected = await treasuryRepo.contribute(
+        playerRequest(member, { teamName: "After" }),
+        5_000,
+      );
+
+      expect(codeOf(rejected)).toBe(TREASURY_ERROR_CODES.insufficientFunds);
+      expect(await storedName()).toBe("Before");
+    });
+
+    it("is kept by an archived account when a late write names the team differently", async () => {
+      await treasuryRepo.dissolve(request({ teamName: "Before" }));
+
+      const late = await treasuryRepo.depositCash(
+        { ...request({ teamName: "After" }), block: BLOCK },
+        5,
+      );
+
+      expect(codeOf(late)).toBe(TREASURY_ERROR_CODES.archived);
+      expect(await storedName()).toBe("Before");
+    });
+  });
+
   describe("listOpen", () => {
     it("lists active and closing accounts with their names", async () => {
       await treasuryRepo.contribute(playerRequest(member), 100);
