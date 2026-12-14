@@ -1,3 +1,8 @@
+## v1.87.2 (2026-12-14)
+
+### @createrington/client (0.2.111 → 0.2.112)
+- [fix] Fix tall dialogs running off small screens, so their title and buttons stay visible while the content in between scrolls
+
 ## v1.87.1 (2026-12-12)
 
 ### @createrington/client (0.2.110 → 0.2.111)
