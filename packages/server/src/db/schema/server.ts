@@ -290,8 +290,10 @@ export const serverPartyClaimSync = pgTable(
 // follows player_balance (bigint, 3 implicit decimals). revision moves on every
 // permission or lifecycle change, so a confirmation made against an older state
 // is rejected. name is the last name core reported, kept so an archived account
-// stays readable. The live server keeps its id across seasons: a season reset
-// archives these accounts or moves them to the retired season's server row.
+// stays readable. A party that disbands during a season keeps its archived
+// account and receipts. Accounts belong to their server row and are never
+// carried into another season: retiring a season's server removes its accounts
+// in an explicit cleanup, so there is no season column.
 
 export const serverPartyTreasury = pgTable(
   "server_party_treasury",
