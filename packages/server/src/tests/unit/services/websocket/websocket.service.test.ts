@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { createServer } from "node:http";
+import { createServer, request } from "node:http";
+import type { AddressInfo } from "node:net";
 import { EventEmitter } from "node:events";
 
 vi.mock("@/services/auth/jwt", () => ({ jwtService: { verify: vi.fn() } }));
@@ -447,5 +448,49 @@ describe("WebSocketService per-IP connection cap", () => {
     open[0].conn.emit("close");
 
     expect(await handshake(gate).result).toBeUndefined();
+  });
+});
+
+describe("WebSocketService handshake path", () => {
+  let httpServer: ReturnType<typeof createServer>;
+  let service: WebSocketService;
+  let port: number;
+
+  beforeEach(async () => {
+    httpServer = createServer();
+    service = new WebSocketService(
+      httpServer,
+      {} as MessageCacheService,
+      {} as PlaytimeManagerService,
+    );
+    httpServer.listen(0, "127.0.0.1");
+    await new Promise<void>((resolve) => httpServer.once("listening", resolve));
+    port = (httpServer.address() as AddressInfo).port;
+  });
+
+  afterEach(async () => {
+    await service.shutdown();
+  });
+
+  function rawGet(path: string): Promise<number> {
+    return new Promise((resolve, reject) => {
+      const req = request({ host: "127.0.0.1", port, path }, (res) => {
+        res.resume();
+        res.on("end", () => resolve(res.statusCode ?? 0));
+      });
+      req.on("error", reject);
+      req.end();
+    });
+  }
+
+  it("opens a polling session on the plain path", async () => {
+    expect(await rawGet("/socket.io/?EIO=4&transport=polling")).toBe(200);
+  });
+
+  it.each([
+    "/socket.io/../api/launcher/auth/?EIO=4&transport=polling",
+    "/socket.io/%2e%2e/api/launcher/auth/?EIO=4&transport=polling",
+  ])("refuses a handshake on %s", async (path) => {
+    expect(await rawGet(path)).not.toBe(200);
   });
 });
