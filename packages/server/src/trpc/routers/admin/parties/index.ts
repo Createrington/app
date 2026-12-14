@@ -5,6 +5,7 @@ import { isPartyPurgeAllowed, partyPurgeService } from "@/services/party";
 import { adminProcedure, router } from "@/trpc/trpc";
 import { findOrThrow, id, trpcError } from "@/trpc/utils";
 import { mcUuid } from "@/utils/zod-schemas";
+import { adminPartiesTreasuryRouter } from "./treasury";
 
 export const adminPartiesRouter = router({
   stats: adminProcedure
@@ -120,4 +121,6 @@ export const adminPartiesRouter = router({
         username: ctx.user.minecraftUsername,
       });
     }),
+
+  treasury: adminPartiesTreasuryRouter,
 });

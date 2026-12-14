@@ -9,6 +9,9 @@ type Party = RouterOutput["admin"]["parties"]["list"][number];
 type Stats = RouterOutput["admin"]["parties"]["stats"];
 type Members = RouterOutput["admin"]["parties"]["members"];
 type Purge = RouterOutput["admin"]["parties"]["purge"];
+type Treasury = RouterOutput["admin"]["parties"]["treasury"]["list"][number];
+type Operations =
+  RouterOutput["admin"]["parties"]["treasury"]["operations"]["list"];
 
 const BRASS: Party = {
   id: 1,
@@ -75,6 +78,23 @@ const MEMBERS: Members = {
   allies: [],
 };
 
+const BRASS_TREASURY: Treasury = {
+  id: 7,
+  teamId: BRASS.teamId,
+  name: "Brass Works",
+  balance: 350,
+  officerSpending: true,
+  status: "active",
+  revision: 2,
+  createdAt: "2026-12-01T00:00:00.000Z",
+  archivedAt: null,
+};
+
+const NO_OPERATIONS: Operations = {
+  items: [],
+  pagination: { page: 0, limit: 20, total: 0, totalPages: 0 },
+};
+
 function renderPage(answers: Answers = {}, path = "/admin/tools/parties") {
   return renderWith(<AdminParties />, {
     user: ADMIN,
@@ -82,6 +102,7 @@ function renderPage(answers: Answers = {}, path = "/admin/tools/parties") {
     answers: {
       "admin.parties.stats": STATS,
       "admin.parties.list": [BRASS, ANDESITE],
+      "admin.parties.treasury.list": [],
       ...answers,
     },
   });
@@ -205,6 +226,48 @@ describe("AdminParties", () => {
     expect(backend.inputsOf("admin.parties.members")).toEqual([
       { partyId: 1 },
     ] satisfies RouterInput["admin"]["parties"]["members"][]);
+  });
+
+  it("shows the treasury of a party that has one and opens its ledger", async () => {
+    const { user, backend } = renderPage({
+      "admin.overlay.get": null,
+      "admin.parties.members": MEMBERS,
+      "admin.parties.claims": null,
+      "admin.parties.treasury.list": [BRASS_TREASURY],
+      "admin.parties.treasury.operations.list": NO_OPERATIONS,
+    });
+    await screen.findByText("Parties (2)");
+
+    await user.click(screen.getAllByText("Brass Works")[0]);
+
+    expect(
+      await screen.findByRole("heading", { name: "Treasury · $350" }),
+    ).toBeTruthy();
+    expect(screen.getByText("Active")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "View ledger" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Treasuries" });
+    expect(
+      await within(dialog).findByText(
+        "The game server has not sent this Treasury a request yet.",
+      ),
+    ).toBeTruthy();
+    expect(backend.inputsOf("admin.parties.treasury.operations.list")).toEqual([
+      { treasuryId: 7, page: 0, limit: 20 },
+    ] satisfies RouterInput["admin"]["parties"]["treasury"]["operations"]["list"][]);
+  });
+
+  it("opens every treasury from the header", async () => {
+    const { user } = renderPage({ "admin.overlay.get": null });
+    await screen.findByText("Parties (2)");
+
+    await user.click(screen.getByRole("button", { name: "Treasuries" }));
+
+    expect(
+      await within(
+        await screen.findByRole("dialog", { name: "Treasuries" }),
+      ).findByText("No party has used its Treasury yet."),
+    ).toBeTruthy();
   });
 
   it("opens the party named in the address", async () => {
