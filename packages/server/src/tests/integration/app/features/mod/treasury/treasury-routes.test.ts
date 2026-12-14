@@ -23,6 +23,7 @@ let baseUrl: string;
 let playerToken: string;
 let serverToken: string;
 let teamId: string;
+let createdServer = false;
 const teamIds: string[] = [];
 
 async function call(
@@ -75,6 +76,14 @@ async function clearTreasuries(): Promise<void> {
 }
 
 beforeAll(async () => {
+  const inserted = await getTestPool().query(
+    `INSERT INTO server (id, name, identifier)
+    VALUES ($1, 'Treasury route test', 'treasury-route-test')
+    ON CONFLICT (id) DO NOTHING`,
+    [SERVER_ID],
+  );
+  createdServer = inserted.rowCount === 1;
+
   const secret = config.app.auth.modAccessToken.secret;
   const options = { audience: JWT_AUDIENCE_MOD, expiresInSeconds: 300 };
   playerToken = await signTestJwt(
@@ -108,6 +117,7 @@ beforeEach(async () => {
 
 afterAll(async () => {
   await clearTreasuries();
+  if (createdServer) await Q.server.deleteAll({ id: SERVER_ID });
   await Q.player.deleteAll({ minecraftUuid: PLAYER });
   await new Promise((resolve) => server.close(resolve));
   await cleanupTestPool();
