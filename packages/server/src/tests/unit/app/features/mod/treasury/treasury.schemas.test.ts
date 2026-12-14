@@ -33,12 +33,29 @@ describe("TreasuryContributeBodySchema", () => {
     expect(parsed.block.id).toBeUndefined();
   });
 
+  it.each([0.001, 0.1, 0.3, 1.234, 19.99, 250, 999_999_999_999.999, 1e12])(
+    "accepts %s, a whole number of thousandths",
+    (amount) => {
+      const parsed = TreasuryContributeBodySchema.parse({
+        ...contribution,
+        amount,
+      });
+
+      expect(parsed.amount).toBe(amount);
+    },
+  );
+
   it.each([
-    ["more than 3 decimal places", 1.2345],
+    ["four decimal places", 1.2345],
+    ["a fifth decimal that would round away", 1.00001],
+    ["a fourth decimal that would round away", 1.0001],
+    ["an amount just under a thousandth", 0.00099],
     ["an amount that rounds to zero", 0.0004],
+    ["a sum of doubles that is not the nearest double", 0.1 + 0.2],
     ["zero", 0],
     ["a negative amount", -5],
     ["an amount above the limit", 1_000_000_000_001],
+    ["infinity", Number.POSITIVE_INFINITY],
     ["a string", "12.5"],
   ])("rejects %s as the amount", (_label, amount) => {
     expect(

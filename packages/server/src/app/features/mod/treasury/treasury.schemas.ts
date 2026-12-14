@@ -1,4 +1,3 @@
-import { BalanceUtils } from "@/db/utils/balance";
 import { MC_UUID_REGEX } from "@/utils/zod-schemas";
 import { PARTY_MEMBER_RANKS } from "@createrington/shared/party";
 import { z } from "zod";
@@ -9,15 +8,13 @@ import {
 } from "@/app/features/mod/shared/sync-schemas";
 
 export const MAX_TREASURY_AMOUNT = 1_000_000_000_000;
+const AMOUNT_PRECISION = 1_000;
 export const TREASURY_HISTORY_DEFAULT_LIMIT = 10;
 export const TREASURY_HISTORY_MAX_LIMIT = 20;
 
-function isStorableAmount(value: number): boolean {
-  try {
-    return BalanceUtils.toStorage(value) > 0n;
-  } catch {
-    return false;
-  }
+function isWholeThousandths(value: number): boolean {
+  const thousandths = Math.round(value * AMOUNT_PRECISION);
+  return thousandths >= 1 && thousandths / AMOUNT_PRECISION === value;
 }
 
 const uuid = z
@@ -30,7 +27,7 @@ const amount = z
   .number()
   .positive()
   .max(MAX_TREASURY_AMOUNT)
-  .refine(isStorableAmount, {
+  .refine(isWholeThousandths, {
     message: "amount can have at most 3 decimal places",
   });
 

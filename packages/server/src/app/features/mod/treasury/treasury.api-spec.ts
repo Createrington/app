@@ -72,7 +72,7 @@ const AMOUNT: FieldSpec = {
   name: "amount",
   type: "double",
   description:
-    "Positive amount with at most 3 decimal places; more decimals, or an amount below 0.001, are rejected with 400",
+    "Positive amount in whole thousandths, at most 1,000,000,000,000. Nothing is rounded: send the double nearest to the intended value (build it from an integer count of thousandths, not from a running sum of doubles). Any other value, such as 1.00001, 0.0009 or 0.1 + 0.2 as computed, is rejected with 400",
 };
 
 const STATE_FIELDS: FieldSpec[] = [
