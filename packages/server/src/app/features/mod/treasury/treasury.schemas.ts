@@ -59,7 +59,7 @@ export const TreasuryQuerySchema = z.object({
 export type TreasuryQuery = z.infer<typeof TreasuryQuerySchema>;
 
 export const TreasuryHistoryQuerySchema = TreasuryQuerySchema.extend({
-  page: z.coerce.number().int().min(1).default(1),
+  beforeId: z.coerce.number().int().positive().optional(),
   limit: z.coerce
     .number()
     .int()

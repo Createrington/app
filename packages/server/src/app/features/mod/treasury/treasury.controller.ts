@@ -101,18 +101,20 @@ export class TreasuryController {
       serverId,
       query.teamId,
       query.limit + 1,
-      (query.page - 1) * query.limit,
+      query.beforeId,
     );
+    const entries = rows.slice(0, query.limit);
+    const hasMore = rows.length > query.limit;
 
     respondSuccess(res, {
-      message: `Treasury history page ${query.page} retrieved for team ${query.teamId}`,
+      message: `${entries.length} treasury history entries retrieved for team ${query.teamId}`,
       data: {
-        entries: rows.slice(0, query.limit).map((entry) => ({
+        entries: entries.map((entry) => ({
           ...entry,
           createdAt: entry.createdAt.toISOString(),
         })),
-        page: query.page,
-        hasMore: rows.length > query.limit,
+        hasMore,
+        nextBeforeId: hasMore ? entries[entries.length - 1].id : null,
       },
     });
   }

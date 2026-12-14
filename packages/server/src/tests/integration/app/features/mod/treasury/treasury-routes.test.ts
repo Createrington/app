@@ -202,8 +202,8 @@ describe("treasury routes", () => {
       serverToken,
     );
     expect(history.body.data).toMatchObject({
-      page: 1,
       hasMore: false,
+      nextBeforeId: null,
       entries: [
         {
           operationId: body.operationId,

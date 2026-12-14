@@ -107,23 +107,27 @@ describe("TreasuryDissolutionBodySchema", () => {
 });
 
 describe("TreasuryHistoryQuerySchema", () => {
-  it("defaults to the first page of 10 and reads numbers from query strings", () => {
-    expect(TreasuryHistoryQuerySchema.parse({ teamId: TEAM })).toMatchObject({
-      page: 1,
-      limit: 10,
-    });
+  it("defaults to the newest 10 entries and reads numbers from query strings", () => {
+    const newest = TreasuryHistoryQuerySchema.parse({ teamId: TEAM });
+    expect(newest.limit).toBe(10);
+    expect(newest.beforeId).toBeUndefined();
+
     expect(
       TreasuryHistoryQuerySchema.parse({
         teamId: TEAM,
-        page: "3",
+        beforeId: "412",
         limit: "20",
       }),
-    ).toMatchObject({ page: 3, limit: 20 });
+    ).toMatchObject({ beforeId: 412, limit: 20 });
   });
 
-  it("rejects more than 20 entries per page", () => {
+  it.each([
+    ["more than 20 entries per page", { limit: "21" }],
+    ["a beforeId of zero", { beforeId: "0" }],
+    ["a beforeId that is not a number", { beforeId: "latest" }],
+  ])("rejects %s", (_label, overrides) => {
     expect(
-      TreasuryHistoryQuerySchema.safeParse({ teamId: TEAM, limit: "21" })
+      TreasuryHistoryQuerySchema.safeParse({ teamId: TEAM, ...overrides })
         .success,
     ).toBe(false);
   });

@@ -220,34 +220,35 @@ describe("TreasuryController.getHistory", () => {
     type: "contribution_cash",
     createdAt: new Date("2026-12-14T10:00:00.000Z"),
   });
-  const query = { teamId: TEAM, page: 2, limit: 2 };
 
-  it("asks for one entry more than the page and reports more pages when it comes back", async () => {
-    repo.getHistory.mockResolvedValue([entry(1), entry(2), entry(3)]);
-    const res = validated({ query });
+  it("asks for one entry more than the page and hands back where to continue", async () => {
+    repo.getHistory.mockResolvedValue([entry(9), entry(8), entry(7)]);
+    const res = validated({ query: { teamId: TEAM, beforeId: 10, limit: 2 } });
 
     await TreasuryController.getHistory(fakeReq(), res);
 
-    expect(repo.getHistory).toHaveBeenCalledWith(1, TEAM, 3, 2);
+    expect(repo.getHistory).toHaveBeenCalledWith(1, TEAM, 3, 10);
     expect(res.json.mock.calls[0][0].data).toEqual({
-      page: 2,
       hasMore: true,
+      nextBeforeId: 8,
       entries: [
-        { ...entry(1), createdAt: "2026-12-14T10:00:00.000Z" },
-        { ...entry(2), createdAt: "2026-12-14T10:00:00.000Z" },
+        { ...entry(9), createdAt: "2026-12-14T10:00:00.000Z" },
+        { ...entry(8), createdAt: "2026-12-14T10:00:00.000Z" },
       ],
     });
   });
 
-  it("reports no more pages when the last page is exactly full", async () => {
-    repo.getHistory.mockResolvedValue([entry(1), entry(2)]);
-    const res = validated({ query });
+  it("reports nothing older when the last page is exactly full", async () => {
+    repo.getHistory.mockResolvedValue([entry(2), entry(1)]);
+    const res = validated({ query: { teamId: TEAM, limit: 2 } });
 
     await TreasuryController.getHistory(fakeReq(), res);
 
+    expect(repo.getHistory).toHaveBeenCalledWith(1, TEAM, 3, undefined);
     expect(res.json.mock.calls[0][0].data).toMatchObject({
       hasMore: false,
-      entries: [{ id: 1 }, { id: 2 }],
+      nextBeforeId: null,
+      entries: [{ id: 2 }, { id: 1 }],
     });
   });
 });

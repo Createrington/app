@@ -33,12 +33,19 @@ export class ServerPartyTreasuryTransactionQueries extends ServerPartyTreasuryTr
     super(db);
   }
 
-  /** History of a treasury, newest first, with the actor and source of each entry's operation. */
+  /**
+   * History of a treasury, newest first, with the actor and source of each
+   * entry's operation. beforeId continues after an entry already read: only
+   * older entries come back, so entries posted meanwhile never shift a page.
+   */
   async getHistory(
     treasuryId: number,
     limit: number,
-    offset: number,
+    beforeId?: number,
   ): Promise<TreasuryHistoryEntry[]> {
+    const params: number[] = [treasuryId, limit];
+    if (beforeId !== undefined) params.push(beforeId);
+
     const result = await this.runQuery<TreasuryHistoryRow>(
       "get treasury history",
       `SELECT
@@ -59,9 +66,10 @@ export class ServerPartyTreasuryTransactionQueries extends ServerPartyTreasuryTr
       JOIN server_party_treasury_operation o ON o.id = t.operation_id
       LEFT JOIN player p ON p.minecraft_uuid = o.actor_uuid
       WHERE t.treasury_id = $1
+        ${beforeId !== undefined ? "AND t.id < $3" : ""}
       ORDER BY t.id DESC
-      LIMIT $2 OFFSET $3`,
-      [treasuryId, limit, offset],
+      LIMIT $2`,
+      params,
     );
     return this.mapRowsToEntities(result.rows);
   }

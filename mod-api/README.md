@@ -138,7 +138,7 @@ client.post(Endpoints.CURRENCY_PAY, gson.toJson(req), PayResponse.class, playerU
 | `TreasuryDissolutionCompleteRequest` | `String operationId`, `String teamId`, `String teamName`, `@Nullable Integer serverId`, `@Nullable String actorUuid`, `@Nullable String actorRank` |
 | `TreasuryDissolutionCompleteResponse` | `double forfeited`, `TreasuryStateData treasury` |
 | `TreasuryHistoryEntry` | `int id`, `String operationId`, `String type`, `double amount`, `double balanceBefore`, `double balanceAfter`, `@Nullable String purpose`, `@Nullable Boolean officerSpending`, `String source`, `@Nullable String actorUuid`, `@Nullable String actorName`, `@Nullable String actorRank`, `String createdAt` |
-| `TreasuryHistoryResponse` | `List<TreasuryHistoryEntry> entries`, `int page`, `boolean hasMore` |
+| `TreasuryHistoryResponse` | `List<TreasuryHistoryEntry> entries`, `boolean hasMore`, `@Nullable Integer nextBeforeId` |
 | `TreasuryOfficerSpendingRequest` | `String operationId`, `String teamId`, `String teamName`, `@Nullable Integer serverId`, `String rank`, `TreasuryBlockData block`, `boolean enabled` |
 | `TreasuryOfficerSpendingResponse` | `TreasuryStateData treasury` |
 | `TreasuryOperationEntry` | `String type`, `double amount`, `double balanceAfter` |

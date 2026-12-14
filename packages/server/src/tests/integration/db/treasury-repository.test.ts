@@ -126,9 +126,7 @@ describe("TreasuryRepository (integration)", () => {
         status: "active",
         revision: 0,
       });
-      expect(await treasuryRepo.getHistory(serverId, teamId, 10, 0)).toEqual(
-        [],
-      );
+      expect(await treasuryRepo.getHistory(serverId, teamId, 10)).toEqual([]);
     });
   });
 
@@ -159,7 +157,7 @@ describe("TreasuryRepository (integration)", () => {
       expect(personal.idempotencyKey).toBe(operation.operationId);
       expect(personal.description).toBe("Contribution to Brass Works");
 
-      const history = await treasuryRepo.getHistory(serverId, teamId, 10, 0);
+      const history = await treasuryRepo.getHistory(serverId, teamId, 10);
       expect(history).toHaveLength(1);
       expect(history[0]).toMatchObject({
         operationId: operation.operationId,
@@ -184,9 +182,9 @@ describe("TreasuryRepository (integration)", () => {
       expect(second.result).toEqual(first.result);
       expect(await balanceRepo.getAmount(MEMBER)).toBe(200);
       expect((await treasuryRepo.get(serverId, teamId)).balance).toBe(100);
-      expect(
-        await treasuryRepo.getHistory(serverId, teamId, 10, 0),
-      ).toHaveLength(1);
+      expect(await treasuryRepo.getHistory(serverId, teamId, 10)).toHaveLength(
+        1,
+      );
     });
 
     it("applies an operation once when the same request arrives twice at the same time", async () => {
@@ -283,7 +281,6 @@ describe("TreasuryRepository (integration)", () => {
         serverId,
         teamId,
         10,
-        0,
       );
       expect(older.balanceBefore).toBe(0);
       expect(newer.balanceBefore).toBe(older.balanceAfter);
@@ -300,7 +297,7 @@ describe("TreasuryRepository (integration)", () => {
         treasury: { balance: 40 },
       });
       expect(await balanceRepo.getAmount(MEMBER)).toBe(300);
-      const [entry] = await treasuryRepo.getHistory(serverId, teamId, 10, 0);
+      const [entry] = await treasuryRepo.getHistory(serverId, teamId, 10);
       expect(entry).toMatchObject({
         type: "contribution_cash",
         source: "block",
@@ -314,7 +311,7 @@ describe("TreasuryRepository (integration)", () => {
       const outcome = await treasuryRepo.depositCash(operation, 12.5);
 
       expect(dataOf(outcome).treasury.balance).toBe(12.5);
-      const [entry] = await treasuryRepo.getHistory(serverId, teamId, 10, 0);
+      const [entry] = await treasuryRepo.getHistory(serverId, teamId, 10);
       expect(entry).toMatchObject({
         type: "contribution_cash",
         source: "automation",
@@ -400,7 +397,7 @@ describe("TreasuryRepository (integration)", () => {
         officerSpending: true,
         revision: 1,
       });
-      const [entry] = await treasuryRepo.getHistory(serverId, teamId, 10, 0);
+      const [entry] = await treasuryRepo.getHistory(serverId, teamId, 10);
       expect(entry).toMatchObject({
         type: "permission_change",
         amount: 0,
@@ -419,9 +416,9 @@ describe("TreasuryRepository (integration)", () => {
       );
 
       expect(dataOf(outcome).treasury.revision).toBe(1);
-      expect(
-        await treasuryRepo.getHistory(serverId, teamId, 10, 0),
-      ).toHaveLength(1);
+      expect(await treasuryRepo.getHistory(serverId, teamId, 10)).toHaveLength(
+        1,
+      );
     });
   });
 
@@ -477,7 +474,7 @@ describe("TreasuryRepository (integration)", () => {
         forfeited: 100,
         treasury: { balance: 0, status: "archived" },
       });
-      const [entry] = await treasuryRepo.getHistory(serverId, teamId, 10, 0);
+      const [entry] = await treasuryRepo.getHistory(serverId, teamId, 10);
       expect(entry).toMatchObject({
         type: "forfeit",
         amount: -100,
@@ -510,9 +507,7 @@ describe("TreasuryRepository (integration)", () => {
         forfeited: 0,
         treasury: { status: "archived", balance: 0 },
       });
-      expect(await treasuryRepo.getHistory(serverId, teamId, 10, 0)).toEqual(
-        [],
-      );
+      expect(await treasuryRepo.getHistory(serverId, teamId, 10)).toEqual([]);
       const late = await treasuryRepo.contribute(playerRequest(member), 50);
       expect(codeOf(late)).toBe(TREASURY_ERROR_CODES.archived);
     });
@@ -564,6 +559,36 @@ describe("TreasuryRepository (integration)", () => {
 
       expect(codeOf(late)).toBe(TREASURY_ERROR_CODES.archived);
       expect(await storedName()).toBe("Before");
+    });
+  });
+
+  describe("getHistory", () => {
+    it("continues after an entry, so deposits posted meanwhile neither repeat nor skip one", async () => {
+      const deposit = (amount: number) =>
+        treasuryRepo.depositCash({ ...request(), block: BLOCK }, amount);
+      for (const amount of [1, 2, 3, 4, 5]) await deposit(amount);
+
+      const first = await treasuryRepo.getHistory(serverId, teamId, 2);
+      expect(first.map((entry) => entry.amount)).toEqual([5, 4]);
+
+      await deposit(6);
+      await deposit(7);
+
+      const second = await treasuryRepo.getHistory(
+        serverId,
+        teamId,
+        2,
+        first[1].id,
+      );
+      expect(second.map((entry) => entry.amount)).toEqual([3, 2]);
+
+      const third = await treasuryRepo.getHistory(
+        serverId,
+        teamId,
+        2,
+        second[1].id,
+      );
+      expect(third.map((entry) => entry.amount)).toEqual([1]);
     });
   });
 

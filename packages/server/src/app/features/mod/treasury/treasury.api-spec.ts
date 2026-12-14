@@ -163,21 +163,22 @@ export default defineApiSpec({
       path: "/history",
       name: "TreasuryHistory",
       description:
-        "Paginated history of a party's account, newest first: contributions, purchases, permission changes and the forfeit written when the account is archived.",
+        "History of a party's account, newest first: contributions, purchases, permission changes and the forfeit written when the account is archived. Pages continue from an entry, not from a page number: send the nextBeforeId of the previous answer as beforeId. Entries posted while someone reads (a conveyor feeding the Treasury) never shift or repeat a page.",
       query: [
         TEAM_ID,
         SERVER_ID,
         {
-          name: "page",
+          name: "beforeId",
           type: "int",
           nullable: true,
-          description: "1-indexed page number (default: 1)",
+          description:
+            "Return only entries older than the entry with this id; omit for the newest entries",
         },
         {
           name: "limit",
           type: "int",
           nullable: true,
-          description: "Items per page (default: 10, max: 20)",
+          description: "Entries per page (default: 10, max: 20)",
         },
       ],
       response: {
@@ -254,8 +255,18 @@ export default defineApiSpec({
               },
             },
           },
-          { name: "page", type: "int" },
-          { name: "hasMore", type: "boolean" },
+          {
+            name: "hasMore",
+            type: "boolean",
+            description: "Whether older entries exist",
+          },
+          {
+            name: "nextBeforeId",
+            type: "int",
+            nullable: true,
+            description:
+              "The beforeId that continues after this page, null when hasMore is false",
+          },
         ],
       },
     },

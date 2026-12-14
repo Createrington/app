@@ -448,12 +448,12 @@ export class TreasuryRepository {
     }));
   }
 
-  /** History of a party's account, newest first, empty when the party has no account. */
+  /** History of a party's account, newest first and only entries older than beforeId when given; empty when the party has no account. */
   async getHistory(
     serverId: number,
     teamId: string,
     limit: number,
-    offset: number,
+    beforeId?: number,
   ): Promise<TreasuryHistoryItem[]> {
     const treasury = await Q.server.party.treasury.find({ serverId, teamId });
     if (!treasury) return [];
@@ -461,7 +461,7 @@ export class TreasuryRepository {
     const entries = await Q.server.party.treasury.transaction.getHistory(
       treasury.id,
       limit,
-      offset,
+      beforeId,
     );
 
     return entries.map((entry) => ({
