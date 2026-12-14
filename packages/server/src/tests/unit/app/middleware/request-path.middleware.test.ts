@@ -1,5 +1,13 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
-import express from "express";
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  afterAll,
+  beforeEach,
+  vi,
+} from "vitest";
+import express, { type Request, type Response } from "express";
 import { request, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -15,6 +23,13 @@ import { errorHandler } from "@/app/middleware/error-handler";
 
 let server: Server;
 let port: number;
+const trpcMount = vi.fn((_req: Request, res: Response) => {
+  res.json({ ok: true });
+});
+
+beforeEach(() => {
+  trpcMount.mockClear();
+});
 
 beforeAll(async () => {
   const app = express();
@@ -22,9 +37,7 @@ beforeAll(async () => {
   app.get("/api/launcher/updates/:platform/:version", (req, res) => {
     res.json({ version: req.params.version });
   });
-  app.use("/trpc", (req, res) => {
-    res.json({ procedure: req.path.slice(req.path.lastIndexOf("/") + 1) });
-  });
+  app.use("/trpc", trpcMount);
   app.use(errorHandler);
   server = app.listen(0, "127.0.0.1");
   await new Promise<void>((resolve) => server.once("listening", resolve));
@@ -53,10 +66,10 @@ describe("rejectAmbiguousPath", () => {
     "/trpc/%2e%2e/api/launcher/auth/owner.launcherReleases.list",
     "/trpc/x/..%2f..%2fapi/launcher/auth/owner.launcherReleases.list",
   ])("answers 400 before %s reaches the tRPC mount", async (path) => {
-    const { status, body } = await rawGet(path);
+    const { status } = await rawGet(path);
 
     expect(status).toBe(400);
-    expect(body).not.toContain("owner.launcherReleases.list");
+    expect(trpcMount).not.toHaveBeenCalled();
   });
 
   it("lets a launcher update check with a dotted version through", async () => {
@@ -74,5 +87,6 @@ describe("rejectAmbiguousPath", () => {
     );
 
     expect(status).toBe(200);
+    expect(trpcMount).toHaveBeenCalledOnce();
   });
 });

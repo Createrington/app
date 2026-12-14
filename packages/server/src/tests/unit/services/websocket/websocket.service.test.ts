@@ -491,6 +491,6 @@ describe("WebSocketService handshake path", () => {
     "/socket.io/../api/launcher/auth/?EIO=4&transport=polling",
     "/socket.io/%2e%2e/api/launcher/auth/?EIO=4&transport=polling",
   ])("refuses a handshake on %s", async (path) => {
-    expect(await rawGet(path)).not.toBe(200);
+    expect(await rawGet(path)).toBe(403);
   });
 });
