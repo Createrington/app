@@ -97,22 +97,22 @@ export class TreasuryController {
     const { query } = getValidated<{ query: TreasuryHistoryQuery }>(res);
     const serverId = resolveServerId(req, query.serverId, "Treasury history");
 
-    const entries = await treasuryRepo.getHistory(
+    const rows = await treasuryRepo.getHistory(
       serverId,
       query.teamId,
-      query.limit,
+      query.limit + 1,
       (query.page - 1) * query.limit,
     );
 
     respondSuccess(res, {
       message: `Treasury history page ${query.page} retrieved for team ${query.teamId}`,
       data: {
-        entries: entries.map((entry) => ({
+        entries: rows.slice(0, query.limit).map((entry) => ({
           ...entry,
           createdAt: entry.createdAt.toISOString(),
         })),
         page: query.page,
-        hasMore: entries.length === query.limit,
+        hasMore: rows.length > query.limit,
       },
     });
   }

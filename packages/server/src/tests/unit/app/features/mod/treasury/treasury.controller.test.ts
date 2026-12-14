@@ -215,25 +215,39 @@ describe("TreasuryController.getReceipt", () => {
 });
 
 describe("TreasuryController.getHistory", () => {
-  it("reports more pages when the page came back full", async () => {
-    const entry = {
-      id: 1,
-      type: "contribution_cash",
-      createdAt: new Date("2026-12-14T10:00:00.000Z"),
-    };
-    repo.getHistory.mockResolvedValue([entry, { ...entry, id: 2 }]);
-    const res = validated({ query: { teamId: TEAM, page: 2, limit: 2 } });
+  const entry = (id: number) => ({
+    id,
+    type: "contribution_cash",
+    createdAt: new Date("2026-12-14T10:00:00.000Z"),
+  });
+  const query = { teamId: TEAM, page: 2, limit: 2 };
+
+  it("asks for one entry more than the page and reports more pages when it comes back", async () => {
+    repo.getHistory.mockResolvedValue([entry(1), entry(2), entry(3)]);
+    const res = validated({ query });
 
     await TreasuryController.getHistory(fakeReq(), res);
 
-    expect(repo.getHistory).toHaveBeenCalledWith(1, TEAM, 2, 2);
-    expect(res.json.mock.calls[0][0].data).toMatchObject({
+    expect(repo.getHistory).toHaveBeenCalledWith(1, TEAM, 3, 2);
+    expect(res.json.mock.calls[0][0].data).toEqual({
       page: 2,
       hasMore: true,
       entries: [
-        { id: 1, createdAt: "2026-12-14T10:00:00.000Z" },
-        { id: 2, createdAt: "2026-12-14T10:00:00.000Z" },
+        { ...entry(1), createdAt: "2026-12-14T10:00:00.000Z" },
+        { ...entry(2), createdAt: "2026-12-14T10:00:00.000Z" },
       ],
+    });
+  });
+
+  it("reports no more pages when the last page is exactly full", async () => {
+    repo.getHistory.mockResolvedValue([entry(1), entry(2)]);
+    const res = validated({ query });
+
+    await TreasuryController.getHistory(fakeReq(), res);
+
+    expect(res.json.mock.calls[0][0].data).toMatchObject({
+      hasMore: false,
+      entries: [{ id: 1 }, { id: 2 }],
     });
   });
 });
