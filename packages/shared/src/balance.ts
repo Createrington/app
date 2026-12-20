@@ -13,6 +13,7 @@ export const BALANCE_TRANSACTION_TYPES = [
   "lottery_entry",
   "lottery_win",
   "lottery_refund",
+  "treasury_contribution",
 ] as const;
 
 export type BalanceTransactionType = (typeof BALANCE_TRANSACTION_TYPES)[number];

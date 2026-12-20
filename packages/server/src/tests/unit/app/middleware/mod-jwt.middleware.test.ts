@@ -22,10 +22,11 @@ vi.mock("@/db", () => ({ Q: { player: { find: findMock } } }));
 import {
   __resetPlayerExistsCacheForTests,
   requireKnownPlayer,
+  requireServerToken,
   verifyModJWT,
 } from "@/app/middleware/mod-jwt.middleware";
 import type { Request, NextFunction } from "express";
-import { UnauthorizedError } from "@/errors";
+import { ForbiddenError, UnauthorizedError } from "@/errors";
 import { fakeReq, fakeRes } from "@/tests/helpers/http";
 
 const MOD_SECRET = "test-mod-secret-please-do-not-use-in-prod";
@@ -273,6 +274,42 @@ describe("requireKnownPlayer", () => {
     ).rejects.toBeInstanceOf(UnauthorizedError);
 
     expect(findMock).not.toHaveBeenCalled();
+    expect(called()).toBe(false);
+  });
+});
+
+describe("requireServerToken", () => {
+  const reqWith = (modAuth: unknown): Request =>
+    ({ modAuth }) as unknown as Request;
+
+  it("admits a token that carries no player", () => {
+    const { next, errors, called } = collectNext();
+
+    requireServerToken(reqWith({ aud: "createrington.mod" }), fakeRes(), next);
+
+    expect(errors).toHaveLength(0);
+    expect(called()).toBe(true);
+  });
+
+  it("refuses a token signed for a player", () => {
+    const { next, called } = collectNext();
+
+    expect(() =>
+      requireServerToken(
+        reqWith({ uuid: "u1", name: "n", aud: "createrington.mod" }),
+        fakeRes(),
+        next,
+      ),
+    ).toThrow(ForbiddenError);
+    expect(called()).toBe(false);
+  });
+
+  it("refuses a request that was never authenticated", () => {
+    const { next, called } = collectNext();
+
+    expect(() =>
+      requireServerToken(reqWith(undefined), fakeRes(), next),
+    ).toThrow(UnauthorizedError);
     expect(called()).toBe(false);
   });
 });

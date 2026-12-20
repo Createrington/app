@@ -8,7 +8,7 @@ export const economyMetricsRouter = router({
   overview: adminProcedure
     .meta({
       description:
-        "Get economy overview: total balance, player count, average balance",
+        "Get economy overview: total in circulation (players plus team treasuries), the part team treasuries hold, player count, average player balance",
     })
     .query(async () => {
       return await metricsService.getEconomyOverview();

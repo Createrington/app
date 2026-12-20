@@ -10,6 +10,7 @@ import { PlayerLabel } from "@/components/player-label";
 import { TeamTagPlate } from "@/features/team-tag/components/team-tag-plate";
 import type { RouterOutput } from "@/lib/trpc";
 import { PartyMembersPanel } from "./party-members-panel";
+import type { Treasury } from "./treasury-dialog";
 
 export type PartyRow = RouterOutput["admin"]["parties"]["list"][number];
 export type PartySortKey = "name" | "memberCount" | "claimCount" | "syncedAt";
@@ -23,6 +24,8 @@ export function PartiesTable({
   expandedId,
   onToggle,
   onShowClaims,
+  treasuries,
+  onShowTreasury,
 }: {
   parties: PartyRow[];
   loading: boolean;
@@ -31,6 +34,8 @@ export function PartiesTable({
   expandedId: number | null;
   onToggle: (id: number) => void;
   onShowClaims: (partyId: number) => void;
+  treasuries: ReadonlyMap<string, Treasury>;
+  onShowTreasury: (teamId: string) => void;
 }) {
   const sortable = (key: PartySortKey) => ({
     sorted: sort.key === key ? sort.dir : (false as const),
@@ -155,7 +160,9 @@ export function PartiesTable({
       renderExpanded={(party) => (
         <PartyMembersPanel
           partyId={party.id}
+          treasury={treasuries.get(party.teamId)}
           onShowClaims={() => onShowClaims(party.id)}
+          onShowTreasury={() => onShowTreasury(party.teamId)}
         />
       )}
     />

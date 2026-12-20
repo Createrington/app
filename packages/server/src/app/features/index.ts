@@ -7,6 +7,7 @@ import serversRoutes from "./servers/servers.routes";
 import modpacksRoutes from "./modpacks/modpacks.routes";
 import currencyRoutes from "./mod/currency/currency.routes";
 import partiesRoutes from "./mod/parties/parties.routes";
+import treasuryRoutes from "./mod/treasury/treasury.routes";
 import presenceRoutes from "./mod/presence/presence.routes";
 import messageRoutes from "./user/message/message.routes";
 import galleryRoutes from "./gallery/gallery.routes";
@@ -29,6 +30,7 @@ export function registerRoutes(app: Express): void {
   app.use(`${API_PREFIX}/modpacks`, modpacksRoutes);
   app.use(`${API_PREFIX}/currency`, currencyRoutes);
   app.use(`${API_PREFIX}/parties`, partiesRoutes);
+  app.use(`${API_PREFIX}/treasury`, treasuryRoutes);
   app.use(`${API_PREFIX}/presence`, presenceRoutes);
   app.use(`${API_PREFIX}/messages`, messageRoutes);
   app.use(`${API_PREFIX}/gallery`, galleryRoutes);

@@ -244,7 +244,10 @@ function generateEndpointsFile(specs: readonly ApiModuleSpec[]): string {
 
 function endpointConstantName(moduleName: string, ep: EndpointSpec): string {
   // e.g. Currency + "/history" → CURRENCY_HISTORY
-  const pathPart = ep.path.replace(/^\//, "").replace(/\//g, "_").toUpperCase();
+  const pathPart = ep.path
+    .replace(/^\//, "")
+    .replace(/[/-]/g, "_")
+    .toUpperCase();
 
   const prefix = moduleName.toUpperCase();
 

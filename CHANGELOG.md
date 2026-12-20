@@ -1,3 +1,19 @@
+## v1.88.0 (2026-12-20)
+
+### @createrington/server (1.87.0 → 1.88.0)
+- [add] Add team treasuries: a shared account per party that members fund from their balance, bills or conveyors, with a ledger, officer spending and disbanding, served to the mods under `/api/treasury` (mod API 2.3.0)
+- [add] Add admin endpoints that list a server's treasury accounts and every request the game server sent to one, with its answer and ledger rows
+- [change] Count money held in team treasuries in the admin economy overview's total in circulation, which now also reports the treasury part on its own
+- [security] Refuse request paths with dot segments, doubled or encoded slashes or backslashes, so a proxy path allowlist cannot be bypassed
+- [chore] Replace `copyfiles` with a built-in asset copy script in the build and bump `semver`, clearing the `pnpm audit` findings
+
+### @createrington/client (0.2.112 → 0.2.113)
+- [add] Show party treasuries on the admin parties page, with each account's balance and status and a filterable ledger of the requests it received
+- [chore] Bump vite to 7.3.8, which fixes a critical dev server remote code execution finding from `pnpm audit`
+
+### @createrington/shared (1.19.4 → 1.20.0)
+- [add] Add the treasury status, operation, transaction and source types, and the `treasury_contribution` balance transaction type
+
 ## v1.87.2 (2026-12-14)
 
 ### @createrington/client (0.2.111 → 0.2.112)

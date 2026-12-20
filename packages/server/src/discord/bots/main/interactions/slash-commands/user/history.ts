@@ -32,6 +32,7 @@ const typeLabels: Record<BalanceTransactionType, string> = {
   lottery_entry: "Lottery Entry",
   lottery_win: "Lottery Win",
   lottery_refund: "Lottery Refund",
+  treasury_contribution: "Treasury Contribution",
 };
 
 const data = new SlashCommandBuilder()

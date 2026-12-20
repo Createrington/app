@@ -10,3 +10,4 @@ export * from "./validation.middleware";
 export * from "./rate-limit.middleware";
 export * from "./request-logger.middleware";
 export * from "./header-secret.middleware";
+export * from "./request-path.middleware";
